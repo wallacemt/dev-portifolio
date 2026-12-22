@@ -1,5 +1,6 @@
 import { API, ownerId, setupAuth } from "@/lib/axios";
-import { AiConfigResponse, OwnerDataOptionalRequest, OwnerResponse, UpdateAiConfigRequest } from "@/types/owner";
+import { AiConfigResponse, OwnerDataOptionalRequest, OwnerHeroUpdate, OwnerResponse, UpdateAiConfigRequest } from "@/types/owner";
+import { ownerRequest } from "./ownerRequest";
 
 export const getOwner = async (language: string = "pt"): Promise<OwnerResponse> => {
   try {
@@ -30,6 +31,8 @@ export const updateOwner = async (data: OwnerDataOptionalRequest): Promise<Owner
     throw error;
   }
 };
+
+export const updateOwnerHero = (data: OwnerHeroUpdate) => ownerRequest<unknown>("put", "/owner/private/update", data);
 
 export const getAiConfig = async (): Promise<AiConfigResponse> => {
   try {

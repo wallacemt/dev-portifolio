@@ -32,7 +32,7 @@ export function AccountContent({ owner, onUpdate }: AccountContentProps) {
 
   const formatDate = (dateString: string | Date) => {
     if (!dateString) return "Data não informada";
-    return new Date(dateString).toLocaleDateString("pt-BR");
+    return new Date(dateString).toLocaleDateString("pt-BR", { timeZone: "UTC" });
   };
 
   const calculateAge = (birthDate: string | Date) => {
@@ -51,10 +51,10 @@ export function AccountContent({ owner, onUpdate }: AccountContentProps) {
     <>
       <Card className="w-full max-w-4xl mx-auto bg-roxo600">
         <CardHeader className="pb-6">
-          <div className="flex items-start justify-between">
-            <div className="flex mx-auto justify-center items-center gap-6">
+          <div className="flex flex-col items-center gap-4 md:flex-row md:items-start md:justify-between">
+            <div className="flex min-w-0 flex-wrap mx-auto justify-center items-center gap-6">
               {owner.avatar && (
-                <div className="relative">
+                <div className="relative shrink-0">
                   <Image
                     src={owner.avatar}
                     alt={owner.name}
