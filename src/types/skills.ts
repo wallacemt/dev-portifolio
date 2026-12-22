@@ -91,3 +91,13 @@ export interface SkillAdd {
 }
 
 export type SkillUpdate = Partial<SkillAdd>;
+
+/** Opções do admin: valor gravado → rótulo. */
+export const SKILL_TYPES: Record<string, string> = {
+  framework: "Framework", programmingLanguage: "Linguagem", technology: "Tecnologia", database: "Banco de dados", lib: "Biblioteca",
+  bundler: "Bundler", cloud: "Nuvem", docs: "Documentação", tools: "Ferramenta", packageManager: "Gerenciador de pacotes", orm: "ORM",
+  AI: "Inteligência artificial", containerTool: "Contêineres", test: "Testes",
+};
+export const STACKS: Record<string, string> = {
+  frontend: "Frontend", backend: "Backend", mobile: "Mobile", desktop: "Desktop", design: "Design", devops: "DevOps", other: "Outra",
+};

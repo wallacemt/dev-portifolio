@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API, ownerId } from "@/lib/axios";
+import { API, ownerId, setupAuth } from "@/lib/axios";
+import { errorMessage } from "@/services/ownerRequest";
 import type { Meta } from "@/types/projects";
 
-export type OwnerCollection = "projects" | "skills" | "formations" | "badges" | "certifications";
+export type OwnerCollection = "projects" | "skills" | "formations" | "badges" | "certifications" | "leads";
 
 export function ownerListParams(query: Record<string, string>) {
   return { ...Object.fromEntries(Object.entries(query).filter(([, value]) => value !== "")), limit: 10, language: "pt" };
@@ -41,9 +42,13 @@ export function useOwnerList<T>(collection: OwnerCollection) {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    API.get(`/${collection}/owner/${ownerId}`, {
-      params: ownerListParams(query), signal: controller.signal,
-    }).then(({ data }) => {
+    // Leads são dados pessoais: só existem na rota privada.
+    const isPrivate = collection === "leads";
+    (isPrivate ? setupAuth() : Promise.resolve("")).then(() =>
+      API.get(isPrivate ? `/${collection}/private` : `/${collection}/owner/${ownerId}`, {
+        params: ownerListParams(query), signal: controller.signal,
+      })
+    ).then(({ data }) => {
       if (controller.signal.aborted) return;
       const result = data[collection] as T[];
       const pagination = data.meta as Meta;
@@ -54,8 +59,8 @@ export function useOwnerList<T>(collection: OwnerCollection) {
       }
       setItems(result);
       setMeta(pagination);
-    }).catch(() => {
-      if (!controller.signal.aborted) setError("Não foi possível carregar a lista. Tente novamente.");
+    }).catch((reason) => {
+      if (!controller.signal.aborted) setError(errorMessage(reason, "Não foi possível carregar a lista. Tente novamente."));
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });

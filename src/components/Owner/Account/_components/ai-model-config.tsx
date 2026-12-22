@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { Bot } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getAiConfig, updateAiConfig } from "@/services/ownerApi";
 import { getAiModels } from "@/services/utilisApi";
 import { AiModel } from "@/types/utilis";
+import { EmptyState } from "../../owner-kit";
 
 export function AiModelConfig() {
   const [isAvailable, setIsAvailable] = useState(false);
@@ -35,7 +37,7 @@ export function AiModelConfig() {
         if (!isMounted) return;
         setModels(aiModels);
       } catch {
-        // ponytail: falha ao consultar config de IA é tratada como indisponível — a seção some, sem toast de erro no load.
+        // ponytail: falha ao consultar a config é tratada como indisponível.
         if (isMounted) setIsAvailable(false);
       } finally {
         if (isMounted) setIsLoading(false);
@@ -62,10 +64,13 @@ export function AiModelConfig() {
     }
   };
 
-  if (isLoading || !isAvailable) return null;
+  if (isLoading) return <Skeleton className="h-40 max-w-4xl" />;
+  if (!isAvailable) {
+    return <EmptyState icon={<Bot />} title="Modelo de IA indisponível">A API está sem a chave do provedor de IA ou não respondeu.</EmptyState>;
+  }
 
   return (
-    <Card className="w-full max-w-4xl mx-auto bg-roxo600 mt-6">
+    <Card className="max-w-4xl bg-roxo600">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot className="h-5 w-5" />

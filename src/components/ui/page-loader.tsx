@@ -18,7 +18,7 @@ export const PageLoader = ({ children }: { children: React.ReactNode }) => {
     return <DevLoader />;
   }
 
-  return <div className="overflow-x-hidden flex flex-col min-h-screen">{children}</div>;
+  return <div className="overflow-x-clip flex flex-col min-h-screen">{children}</div>;
 };
 
 const DevLoader = () => {
@@ -42,15 +42,16 @@ const DevLoader = () => {
         style={{ userSelect: "none" }}
       >
         {[...Array(50)].map((_, i) => {
-          const x = Math.random() * 90 + 5;
-          const y = Math.random() * 90 + 5;
+          // Posições fixas: valores aleatórios aqui divergem entre servidor e navegador.
+          const x = ((i * 37) % 90) + 5;
+          const y = ((i * 53) % 90) + 5;
           return (
             <div
-              key={i + Math.random().toString(36)}
+              key={i}
               className={`binary-code animate-pulse absolute`}
               style={{ top: `${y}%`, left: `${x}%` }}
             >
-              {[1010101, 1100110, 1001001, 1110001, 1011010][Math.floor(Math.random() * 5)].toString()}
+              {[1010101, 1100110, 1001001, 1110001, 1011010][i % 5].toString()}
             </div>
           );
         })}

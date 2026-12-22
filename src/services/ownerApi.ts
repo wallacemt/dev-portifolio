@@ -1,5 +1,6 @@
 import { API, ownerId, setupAuth } from "@/lib/axios";
-import { AiConfigResponse, OwnerDataOptionalRequest, OwnerResponse, UpdateAiConfigRequest } from "@/types/owner";
+import { AdminOverview, AiConfigResponse, OwnerDataOptionalRequest, OwnerHeroUpdate, OwnerResponse, UpdateAiConfigRequest } from "@/types/owner";
+import { ownerRequest } from "./ownerRequest";
 
 export const getOwner = async (language: string = "pt"): Promise<OwnerResponse> => {
   try {
@@ -22,14 +23,14 @@ export const verifySecretWord = async (secretWord: string): Promise<{ message: s
 };
 
 export const updateOwner = async (data: OwnerDataOptionalRequest): Promise<OwnerResponse> => {
-  try {
-    setupAuth();
-    const response = await API.put(`/owner/private/update`, data);
-    return response.data as OwnerResponse;
-  } catch (error) {
-    throw error;
-  }
+  return await ownerRequest<OwnerResponse>("put", "/owner/private/update", data);
 };
+
+export const getAdminOverview = () => ownerRequest<AdminOverview>("get", "/owner/private/overview");
+/** Visitantes dos últimos 30 dias por id de projeto; projeto sem métricas não aparece. */
+export const getProjectVisits = () => ownerRequest<Record<string, number>>("get", "/owner/private/project-visits");
+
+export const updateOwnerHero = (data: OwnerHeroUpdate) => ownerRequest<unknown>("put", "/owner/private/update", data);
 
 export const getAiConfig = async (): Promise<AiConfigResponse> => {
   try {

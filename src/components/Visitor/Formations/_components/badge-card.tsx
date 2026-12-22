@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { ptBR, enUS } from "date-fns/locale";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { day } from "./certification-card";
 import { RotateImage } from "@/components/ui/rotate-image";
 import { ScrollArea } from "../../../ui/scroll-area";
 
@@ -50,7 +51,7 @@ export function BadgeCard({ badge, language = "pt", className }: BadgeCardProps)
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Calendar className="h-3 w-3" />
-            <time dateTime={badge.issueDate}>{format(new Date(badge.issueDate), "MMM yyyy", { locale })}</time>
+            <time dateTime={badge.issueDate}>{format(day(badge.issueDate), "MMM yyyy", { locale })}</time>
           </div>
 
           {badge.badgeUrl && (

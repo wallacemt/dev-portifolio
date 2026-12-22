@@ -1,9 +1,9 @@
 "use client";
 
-import { Certification as CertificationType } from "@/types/badges";
+import { Certification as CertificationType, CertificationTexts } from "@/types/badges";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Award, ExternalLink, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { Calendar, Award, ExternalLink, Download, CheckCircle2, AlertCircle, Hourglass } from "lucide-react";
 import { format, isAfter } from "date-fns";
 import { ptBR, enUS } from "date-fns/locale";
 import { RotateImage } from "@/components/ui/rotate-image";
@@ -12,9 +12,21 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 interface CertificationCardProps {
   certification: CertificationType;
   language?: string;
+  texts?: Pick<CertificationTexts, "status" | "target">;
 }
 
-export function CertificationCard({ certification, language = "pt" }: CertificationCardProps) {
+/** Usado no admin, que é só em português; o visitante recebe os textos da API. */
+const DEFAULT_TEXTS = {
+  status: { obtained: "Obtida", in_progress: "Em preparação", planned: "Planejada" },
+  target: "Previsão: {date}",
+};
+
+/** As datas são gravadas à meia-noite UTC; ler o dia ao meio-dia local evita cair no mês anterior. */
+export const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
+
+export function CertificationCard({ certification, language = "pt", texts }: CertificationCardProps) {
+  const { status = DEFAULT_TEXTS.status, target = DEFAULT_TEXTS.target } = texts ?? {};
+  const obtained = certification.status === "obtained" || !certification.status;
   const locale = language === "pt" ? ptBR : enUS;
   const isValid = certification.expirationDate
     ? isAfter(new Date(certification.expirationDate), new Date())
@@ -34,7 +46,13 @@ export function CertificationCard({ certification, language = "pt" }: Certificat
                 <CardTitle className="text-lg leading-snug group-hover:text-primary transition-colors">
                   {certification.title}
                 </CardTitle>
-                <Badge
+                {!obtained && (
+                  <Badge variant="secondary" className="shrink-0 text-[10px] gap-1 px-1.5 py-0">
+                    <Hourglass className="h-2.5 w-2.5" />
+                    {status[certification.status]}
+                  </Badge>
+                )}
+                {obtained && <Badge
                   variant={isValid ? "default" : "destructive"}
                   className="shrink-0 text-[10px] gap-1 px-1.5 py-0"
                 >
@@ -42,7 +60,7 @@ export function CertificationCard({ certification, language = "pt" }: Certificat
                   {isValid
                     ? language === "pt" ? "Válida" : "Valid"
                     : language === "pt" ? "Expirada" : "Expired"}
-                </Badge>
+                </Badge>}
               </div>
               <CardDescription className="flex items-center gap-1 text-xs">
                 <Award className="h-3 w-3 shrink-0" />
@@ -67,14 +85,18 @@ export function CertificationCard({ certification, language = "pt" }: Certificat
         <div className="flex flex-col gap-2.5 pt-2 border-t border-border/50">
           {/* Datas */}
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3 w-3 shrink-0" />
-              {format(new Date(certification.issueDate), "MMM yyyy", { locale })}
-            </span>
+            {(certification.issueDate || certification.targetDate) && (
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-3 w-3 shrink-0" />
+                {certification.issueDate
+                  ? format(day(certification.issueDate), "MMM yyyy", { locale })
+                  : target.replace("{date}", format(day(certification.targetDate as string), "MMM yyyy", { locale }))}
+              </span>
+            )}
             {certification.expirationDate && (
               <span className={!isValid ? "text-destructive font-medium" : ""}>
                 {language === "pt" ? "até" : "until"}{" "}
-                {format(new Date(certification.expirationDate), "MMM yyyy", { locale })}
+                {format(day(certification.expirationDate), "MMM yyyy", { locale })}
               </span>
             )}
           </div>

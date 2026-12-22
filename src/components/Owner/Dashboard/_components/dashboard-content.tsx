@@ -1,15 +1,20 @@
 "use client";
+
 import { useState } from "react";
-import { ChartAreaInteractive } from "@/components/ui/chart-area-interactive";
-import { SectionCards } from "@/components/ui/section-cards";
-import { SiteHeader } from "@/components/ui/site-header";
-import { LiveBadge } from "@/components/ui/live-badge";
-import { AnalyticsSummaryResponse, AnalyticsRealTimeResponse } from "@/types/analytics";
-import { analyticsSummary } from "@/services/analytics";
-import { useAnalyticsStream } from "@/hooks/useAnalyticsStream";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { MoveRight, RefreshCcw } from "lucide-react";
+import { subDays } from "date-fns";
+import { ChartNoAxesCombined, LayoutDashboard, RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LiveBadge } from "@/components/ui/live-badge";
+import { useAnalyticsStream } from "@/hooks/useAnalyticsStream";
+import { analyticsDashboard, analyticsSummary } from "@/services/analytics";
+import { errorMessage } from "@/services/ownerRequest";
+import type { AnalyticsRealTimeResponse, AnalyticsSummaryResponse } from "@/types/analytics";
+import { LoadError, OwnerPage } from "../../owner-kit";
+import { useLoad } from "../../use-load";
+import { AnalyticsTrendChart } from "./analytics-trend-chart";
+import { AttentionList } from "./attention-list";
+import { VisitorTiles } from "./visitor-tiles";
 
 interface DashboardData {
   summary: AnalyticsSummaryResponse | null;
@@ -17,66 +22,51 @@ interface DashboardData {
   error: string | null;
 }
 
-interface DashboardContentProps {
-  initialData: DashboardData;
-}
+const CHART_DAYS = 30;
+const loadTrend = () => analyticsDashboard(subDays(new Date(), CHART_DAYS), new Date());
 
-export const DashboardContent = ({ initialData }: DashboardContentProps) => {
-  const [summary, setSummary] = useState<AnalyticsSummaryResponse | null>(initialData.summary);
-  const [error, setError] = useState<string | null>(initialData.error);
-  const [isLoading, setIsLoading] = useState(false);
+export const DashboardContent = ({ initialData }: { initialData: DashboardData }) => {
+  const [summary, setSummary] = useState(initialData.summary);
+  const [error, setError] = useState(initialData.error);
+  const [refreshing, setRefreshing] = useState(false);
   const { data: streamData, status, refresh } = useAnalyticsStream();
-
-  const realTime: AnalyticsRealTimeResponse | null = streamData ?? initialData.realTime;
+  const trend = useLoad(loadTrend);
 
   const refreshData = async () => {
+    setRefreshing(true);
     try {
-      setIsLoading(true);
-      await Promise.all([analyticsSummary().then(setSummary), refresh()]);
+      await Promise.all([analyticsSummary().then(setSummary), refresh(), trend.reload()]);
       setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao atualizar dados");
+    } catch (reason) {
+      setError(errorMessage(reason));
     } finally {
-      setIsLoading(false);
+      setRefreshing(false);
     }
   };
 
-  const data = { summary, realTime, error };
-
   return (
-    <>
-      <SiteHeader title="Dashboard" />
-      <div className="flex flex-1 flex-col">
-        <div className="flex items-center gap-4 justify-end px-4">
-          <LiveBadge status={status} />
-
-          {status !== "live" && (
-            <Button
-              onClick={refreshData}
-              disabled={isLoading}
-              className="flex items-center hover:bg-roxo500 text-white gap-2 bg-roxo300"
-            >
-              {isLoading ? <RefreshCcw className="h-4 w-4 animate-spin" /> : <RefreshCcw className="h-4 w-4" />}
-              {isLoading ? "Atualizando..." : "Atualizar Dados"}
-            </Button>
+    <OwnerPage
+      title="Dashboard" icon={<LayoutDashboard className="size-6" />} description="O que precisa de você e como o portfólio está indo."
+      actions={<>
+        <LiveBadge status={status} />
+        {status !== "live" && <Button variant="outline" onClick={refreshData} disabled={refreshing}><RefreshCcw className={refreshing ? "animate-spin" : ""} />Atualizar</Button>}
+        <Button asChild variant="outline"><Link href="/owner/dashboard/analyze"><ChartNoAxesCombined />Análise detalhada</Link></Button>
+      </>}
+    >
+      <div className="space-y-8">
+        <AttentionList />
+        <section aria-labelledby="visitors" className="space-y-3">
+          <h2 id="visitors" className="text-lg font-semibold">Visitantes</h2>
+          {error ? <LoadError message={error} onRetry={refreshData} /> : (
+            <>
+              <VisitorTiles summary={summary} realTime={streamData ?? initialData.realTime} />
+              {trend.error
+                ? <LoadError message={trend.error} onRetry={trend.reload} />
+                : <AnalyticsTrendChart dailyStats={trend.data?.dailyStats} isLoading={!trend.data} />}
+            </>
           )}
-
-          <Link
-            href="/owner/dashboard/analyze"
-            className="flex items-center gap-2 text-sm font-medium bg-roxo100 p-2 rounded-lg text-gray-900 hover:text-gray-700 dark:text-gray-100 dark:hover:text-gray-300 hover:bg-roxo300"
-          >
-            Ver Detalhes <MoveRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <SectionCards data={data} isLoading={isLoading} onRefresh={refreshData} streamStatus={status} />
-            <div className="px-4 lg:px-6">
-              <ChartAreaInteractive data={data} isLoading={isLoading} />
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
-    </>
+    </OwnerPage>
   );
 };

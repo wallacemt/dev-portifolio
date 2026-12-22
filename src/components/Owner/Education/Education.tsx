@@ -1,21 +1,15 @@
 import { notFound } from "next/navigation";
-import { CrudState } from "@/types/utilis";
 import { getFormations } from "@/services/formationApi";
-import { Formation } from "@/types/formations";
+import type { Formation } from "@/types/formations";
+import type { CrudState } from "@/types/utilis";
 import { FormationClientManager } from "./EducationClientManager";
 
 export async function EducationPageCRUD({ state }: { state: CrudState }) {
-  const { state: formationState, id } = await state;
-
-  let formations: Formation[] = [];
-  let editFormation: Formation | null = null;
-  if (formationState === "edit" && id) {
-    ({ formations } = await getFormations());
-    editFormation = formations.find((f) => f.id === id) || null;
-    if (!editFormation) {
-      notFound();
-    }
+  const { state: mode, id } = await state;
+  let editing: Formation | null = null;
+  if (mode === "edit" && id) {
+    editing = (await getFormations()).formations.find((formation) => formation.id === id) ?? null;
+    if (!editing) notFound();
   }
-
-  return <FormationClientManager formation={formations} currentState={formationState} editFormation={editFormation} />;
+  return <FormationClientManager key={`${mode}-${id}`} initial={mode === "create" ? "new" : editing} />;
 }

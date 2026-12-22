@@ -1,5 +1,5 @@
 import { API, ownerId, setupAuth, SimpleResponse } from "@/lib/axios";
-import { FormationAddFormData, FormationUpdateFormData } from "@/lib/validations/formations";
+import type { FormationPayload } from "@/lib/validations/formations";
 import { Formation, FormationResponse } from "@/types/formations";
 export const getFormations = async (language: string = "pt"): Promise<FormationResponse> => {
   try {
@@ -10,7 +10,7 @@ export const getFormations = async (language: string = "pt"): Promise<FormationR
   }
 };
 
-export const postFormation = async (data: FormationAddFormData): Promise<Formation> => {
+export const postFormation = async (data: FormationPayload): Promise<Formation> => {
   try {
     setupAuth();
     const res = await API.post("/formations/private/create", data);
@@ -22,7 +22,7 @@ export const postFormation = async (data: FormationAddFormData): Promise<Formati
   }
 };
 
-export const putFormation = async (id: string, data: FormationUpdateFormData): Promise<Formation> => {
+export const putFormation = async (id: string, data: FormationPayload): Promise<Formation> => {
   try {
     setupAuth();
     const res = await API.put(`/formations/private/${id}/update`, data);

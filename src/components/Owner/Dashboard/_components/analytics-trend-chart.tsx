@@ -1,113 +1,42 @@
 "use client";
 
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { type ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AnalyticsResponse } from "@/types/analytics";
-
-interface AnalyticsTrendChartProps {
-  dailyStats: AnalyticsResponse["dailyStats"] | undefined;
-  isLoading: boolean;
-}
+import type { AnalyticsResponse } from "@/types/analytics";
 
 const chartConfig = {
-  totalVisitors: {
-    label: "Visitantes",
-    color: "hsl(var(--primary))",
-  },
-  pageViews: {
-    label: "Visualizações",
-    color: "hsl(var(--chart-2))",
-  },
+  pageViews: { label: "Visualizações", color: "var(--chart-2)" },
+  totalVisitors: { label: "Visitas", color: "var(--textura-roxo-1-1-hex)" },
 } satisfies ChartConfig;
 
-export function AnalyticsTrendChart({ dailyStats, isLoading }: AnalyticsTrendChartProps) {
-  if (isLoading) {
-    return (
-      <Card className="@container/card bg-gradient-to-t from-roxo100/5 to-card shadow-xs">
-        <CardHeader>
-          <CardTitle>Tendência do Período</CardTitle>
-          <CardDescription>Visitantes e visualizações por dia</CardDescription>
-        </CardHeader>
-        <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-          <Skeleton className="h-[250px] w-full" />
-        </CardContent>
-      </Card>
-    );
-  }
+const day = (value: string, options: Intl.DateTimeFormatOptions) => new Date(value).toLocaleDateString("pt-BR", { day: "numeric", timeZone: "UTC", ...options });
 
-  if (!dailyStats?.length) {
-    return (
-      <Card className="@container/card bg-gradient-to-t from-roxo100/5 to-card shadow-xs">
-        <CardHeader>
-          <CardTitle>Tendência do Período</CardTitle>
-          <CardDescription>Visitantes e visualizações por dia</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground text-center py-4">Nenhum dado disponível para o gráfico</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+export function AnalyticsTrendChart({ dailyStats, isLoading }: { dailyStats: AnalyticsResponse["dailyStats"] | undefined; isLoading: boolean }) {
   return (
-    <Card className="@container/card bg-gradient-to-t from-roxo100/5 to-card shadow-xs">
+    <Card className="bg-roxo600">
       <CardHeader>
-        <CardTitle>Tendência do Período</CardTitle>
-        <CardDescription>Visitantes e visualizações por dia</CardDescription>
+        <CardTitle>Tendência do período</CardTitle>
+        <CardDescription>Visitas e visualizações por dia</CardDescription>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
-          <AreaChart data={dailyStats}>
-            <defs>
-              <linearGradient id="fillTotalVisitors" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-totalVisitors)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-totalVisitors)" stopOpacity={0.1} />
-              </linearGradient>
-              <linearGradient id="fillPageViews" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-pageViews)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-pageViews)" stopOpacity={0.1} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(value) =>
-                new Date(value).toLocaleDateString("pt-BR", { month: "short", day: "numeric" })
-              }
-            />
-            <ChartTooltip
-              cursor={false}
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(value) =>
-                    new Date(value).toLocaleDateString("pt-BR", { month: "long", day: "numeric", year: "numeric" })
-                  }
-                  indicator="dot"
-                />
-              }
-            />
-            <Area
-              dataKey="totalVisitors"
-              type="natural"
-              fill="url(#fillTotalVisitors)"
-              stroke="var(--color-totalVisitors)"
-              stackId="a"
-            />
-            <Area
-              dataKey="pageViews"
-              type="natural"
-              fill="url(#fillPageViews)"
-              stroke="var(--color-pageViews)"
-              stackId="b"
-            />
-          </AreaChart>
-        </ChartContainer>
+      <CardContent className="px-2 sm:px-6">
+        {isLoading && <Skeleton className="h-[250px] w-full" />}
+        {!isLoading && !dailyStats?.length && <p className="py-4 text-center text-muted-foreground">Sem visitas no período.</p>}
+        {!isLoading && !!dailyStats?.length && (
+          <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+            <AreaChart data={dailyStats} margin={{ left: 0, right: 8 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} minTickGap={32} tickFormatter={(value) => day(value, { month: "short" })} />
+              <YAxis width={44} tickLine={false} axisLine={false} allowDecimals={false} tickFormatter={(value: number) => value.toLocaleString("pt-BR")} />
+              <ChartTooltip content={<ChartTooltipContent indicator="dot" labelFormatter={(value) => day(String(value), { month: "long", year: "numeric" })} />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              {(["pageViews", "totalVisitors"] as const).map((key) => (
+                <Area key={key} dataKey={key} type="monotone" fill={`var(--color-${key})`} fillOpacity={0.15} stroke={`var(--color-${key})`} strokeWidth={2} />
+              ))}
+            </AreaChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

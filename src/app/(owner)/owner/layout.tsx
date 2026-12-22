@@ -1,4 +1,3 @@
-import DarkVeil from "@/components/blocks/Backgrounds/DarkVeil/DarkVeilLazy";
 import { AppSidebar } from "@/components/ui/app-sidebar";
 import { PageLoader } from "@/components/ui/page-loader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -18,25 +17,22 @@ interface Props {
 }
 export default async function OwnerLayout({ children }: Props) {
   return (
-    <html lang="pt-BR" className={fontClasses}><body className="antialiased" suppressHydrationWarning><SharedProviders>
+    <html lang="pt-BR" className={fontClasses}><body className="bg-role-bg antialiased" suppressHydrationWarning><SharedProviders>
     <OwnerProvider>
       <PageLoader>
         <SidebarProvider
           style={
             {
-              "--sidebar-width": "calc(var(--spacing) * 72)",
+              "--sidebar-width": "calc(var(--spacing) * 64)",
               "--header-height": "calc(var(--spacing) * 12)",
             } as React.CSSProperties
           }
         >
           <Toaster richColors position="top-right" expand closeButton />
-          <div className="fixed inset-0 z-[-1]">
-            <DarkVeil speed={1.4} hueShift={0} noiseIntensity={0.02} warpAmount={0} />
-          </div>
           <AppSidebar variant="floating" />
-          <main className="flex-1">
+          <div className="min-w-0 flex-1">
             <SidebarInset>{children}</SidebarInset>
-          </main>
+          </div>
         </SidebarProvider>
       </PageLoader>
     </OwnerProvider>

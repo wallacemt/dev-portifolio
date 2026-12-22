@@ -10,6 +10,12 @@ export const FormationTypeValues = {
 
 export type FormationType = (typeof FormationTypeValues)[keyof typeof FormationTypeValues];
 
+/** Opções do admin: valor gravado → rótulo. */
+export const FORMATION_TYPES: Record<string, string> = {
+  technologist: "Tecnólogo", technical: "Técnico", bootcamp: "Bootcamp", course: "Curso", certificate: "Certificado",
+  posGraduation: "Pós-graduação", other: "Outro",
+};
+
 export interface Formation {
   id: string;
   title: string;
@@ -22,6 +28,7 @@ export interface Formation {
   type: string;
   certificationUrl: string;
   concluded: boolean;
+  showInTimeline: boolean;
 }
 
 export interface FormationResponse {

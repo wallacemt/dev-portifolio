@@ -10,6 +10,8 @@ interface AbboutProps {
 }
 
 export const Abbout = ({ owner, language }: AbboutProps) => {
+  // Currículo e foto podem ser apagados no admin.
+  const cvLink = language === "pt" ? owner.cvLinkPT : owner.cvLinkEN;
   return (
     <section
       className="w-full lg:w-screen mx-auto flex flex-col lg:flex-row items-center justify-center gap-10"
@@ -28,14 +30,16 @@ export const Abbout = ({ owner, language }: AbboutProps) => {
         </p>
 
         <div className="flex w-full gap-4">
-          <Link
-            href={language === "pt" ? owner.cvLinkPT : owner.cvLinkEN}
-            target="_blank"
-            className="px-4 py-2 bg-purple-primary border-purple-500 border text-white hover:bg-purple-700 transition flex items-center gap-2 rounded-xl"
-          >
-            {owner.buttons.curriculo}
-            <Download />
-          </Link>
+          {cvLink && (
+            <Link
+              href={cvLink}
+              target="_blank"
+              className="px-4 py-2 bg-purple-primary border-purple-500 border text-white hover:bg-purple-700 transition flex items-center gap-2 rounded-xl"
+            >
+              {owner.buttons.curriculo}
+              <Download />
+            </Link>
+          )}
           <Link
             href={`/watch/${language}/projects`}
             className="px-4 py-2   text-white rounded-lg  hover:bg-roxo700 hover:border border-white transition"
@@ -44,24 +48,26 @@ export const Abbout = ({ owner, language }: AbboutProps) => {
           </Link>
         </div>
       </div>
-      <div className="flex-shrink-0">
-        <TiltedCard
-          imageSrc={owner.avatar}
-          altText="Owner image"
-          className="hidden md:block"
-          captionText={owner.name}
-          containerHeight="480px"
-          imageHeight={"480px"}
-          containerWidth={"320px"}
-          rotateAmplitude={18}
-          scaleOnHover={1.1}
-          showMobileWarning={false}
-          showTooltip={true}
-          displayOverlayContent={true}
-          priority
-        />
-        <Image src={owner.avatar} priority width={280} height={380} alt="Owner image" className="md:hidden rounded-xl" />
-      </div>
+      {owner.avatar && (
+        <div className="flex-shrink-0">
+          <TiltedCard
+            imageSrc={owner.avatar}
+            altText="Owner image"
+            className="hidden md:block"
+            captionText={owner.name}
+            containerHeight="480px"
+            imageHeight={"480px"}
+            containerWidth={"320px"}
+            rotateAmplitude={18}
+            scaleOnHover={1.1}
+            showMobileWarning={false}
+            showTooltip={true}
+            displayOverlayContent={true}
+            priority
+          />
+          <Image src={owner.avatar} priority width={280} height={380} alt="Owner image" className="md:hidden rounded-xl" />
+        </div>
+      )}
     </section>
   );
 };
