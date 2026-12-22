@@ -13,7 +13,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BriefcaseBusiness, Code, Inbox, List, Plus, School, SmartphoneCharging } from "lucide-react";
+import { BriefcaseBusiness, Code, Heart, Inbox, List, Plus, School, SmartphoneCharging } from "lucide-react";
 import { IconCircleDashedLetterV, IconDashboard } from "@tabler/icons-react";
 import Link from "next/link";
 import { Separator } from "./separator";
@@ -97,6 +97,11 @@ const data = {
           icon: Plus,
         },
       ],
+    },
+    {
+      title: "Interesses",
+      url: "/owner/interests",
+      icon: Heart,
     },
   ],
 };
