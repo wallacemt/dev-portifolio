@@ -18,12 +18,13 @@ import { useLoad } from "../use-load";
 
 const SCOPES: Record<McpScope, string> = { read: "Só leitura", write: "Leitura e escrita" };
 const CAN = [
-  "Ler perfil, projetos, skills, formações, certificações, experiências e interesses",
+  "Resumir pendências, visitantes e métricas do portfólio e dos projetos",
+  "Ler perfil, projetos, skills, formações, certificações, badges, experiências e interesses",
   "Criar e editar esses conteúdos (com escrita); a tradução é automática",
-  "Ver as métricas dos projetos e configurar o Umami",
-  "Abrir o app publicado, capturar telas e atualizar a capa ou a galeria",
+  "Montar um projeto novo a partir do GitHub, capturar as telas do app e configurar o Umami",
+  "Ler os contatos recebidos, só se você permitir ao criar o token",
 ];
-const CANNOT = ["Excluir conteúdo", "Ver os contatos recebidos", "Mudar e-mail, senha ou palavra secreta", "Criar ou revogar tokens"];
+const CANNOT = ["Excluir conteúdo ou contatos", "Enviar respostas aos contatos", "Mudar e-mail, senha ou palavra secreta", "Criar ou revogar tokens"];
 const TOKEN_PLACEHOLDER = "SEU_TOKEN";
 
 const date = (value: string) => new Date(value).toLocaleDateString("pt-BR");
@@ -54,7 +55,7 @@ function CreateToken({ onCreated }: { onCreated: (value: string) => void }) {
     const days = Number(data.get("days"));
     setPending(true);
     try {
-      const { token } = await createMcpToken({ name: String(data.get("name")).trim(), scope: data.get("scope") as McpScope, expiresInDays: days || null });
+      const { token } = await createMcpToken({ name: String(data.get("name")).trim(), scope: data.get("scope") as McpScope, leads: data.has("leads"), expiresInDays: days || null });
       form.reset();
       onCreated(token.token);
     } catch (error) {
@@ -72,7 +73,14 @@ function CreateToken({ onCreated }: { onCreated: (value: string) => void }) {
       <Field label="Validade">
         <select name="days" className={selectClass} defaultValue="90"><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option><option value="">Sem validade</option></select>
       </Field>
-      <SubmitButton type="submit" pending={pending}>{!pending && <KeyRound />}Criar token</SubmitButton>
+      <label className="flex items-start gap-3 text-sm md:col-span-full">
+        <input type="checkbox" name="leads" className="mt-0.5 size-4 shrink-0 accent-role-action" aria-describedby="leads-hint" />
+        <span>
+          Permitir ver os contatos recebidos
+          <span id="leads-hint" className="block text-muted-foreground">Nome, e-mail, telefone e mensagem de quem escreveu serão enviados ao provedor do modelo de IA.</span>
+        </span>
+      </label>
+      <SubmitButton type="submit" className="md:col-start-4 md:row-start-1" pending={pending}>{!pending && <KeyRound />}Criar token</SubmitButton>
     </form>
   );
 }
@@ -85,6 +93,7 @@ function TokenRow({ token, onRevoke }: { token: McpToken; onRevoke: () => void }
         <p className="flex flex-wrap items-center gap-2">
           <span className="break-words font-medium">{token.name}</span>
           <Badge variant={token.scope === "write" ? "default" : "secondary"}>{SCOPES[token.scope]}</Badge>
+          {token.leads && <Badge variant="outline">Vê contatos</Badge>}
           {expired && <Badge variant="destructive">Expirado</Badge>}
         </p>
         <p className="text-sm text-muted-foreground">
