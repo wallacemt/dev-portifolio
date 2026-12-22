@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { NavMain } from "@/components/ui/nav-main";
+import { type NavGroup, NavMain } from "@/components/ui/nav-main";
 import { NavUser } from "@/components/ui/nav-user";
 import {
   Sidebar,
@@ -13,103 +13,31 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BriefcaseBusiness, Code, Heart, Inbox, List, Plug, Plus, School, SmartphoneCharging } from "lucide-react";
-import { IconCircleDashedLetterV, IconDashboard } from "@tabler/icons-react";
+import { BriefcaseBusiness, ChartNoAxesCombined, Code, Heart, Inbox, LayoutDashboard, Plug, School, SmartphoneCharging, User } from "lucide-react";
 import Link from "next/link";
 import { Separator } from "./separator";
 import { usePathname } from "next/navigation";
-import { DetailsCard } from "../Visitor/Projects/_components/details-card";
 import Image from "next/image";
 import { LeadsBadge } from "../Owner/Leads/leads-badge";
 
-const data = {
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/owner/dashboard",
-      icon: IconDashboard,
-      items: [
-        {
-          title: "Análise detalhada",
-          url: "/owner/dashboard/analyze",
-          icon: IconCircleDashedLetterV,
-        },
-      ],
-    },
-    {
-      title: "Contatos",
-      url: "/owner/leads",
-      icon: Inbox,
-      badge: <LeadsBadge />,
-    },
-    {
-      title: "Projetos",
-      url: "/owner/projects",
-      icon: Code,
-      items: [
-        {
-          title: "Ver todos",
-          url: "/owner/projects?state=all",
-          icon: List,
-        },
-        {
-          title: "Adicionar novo",
-          url: "/owner/projects?state=create",
-          icon: Plus,
-        },
-      ],
-    },
-    {
-      title: "Habilidades",
-      url: "/owner/skills",
-      icon: SmartphoneCharging,
-      items: [
-        {
-          title: "Ver todos",
-          url: "/owner/skills?state=all",
-          icon: List,
-        },
-        {
-          title: "Adicionar novo",
-          url: "/owner/skills?state=create",
-          icon: Plus,
-        },
-      ],
-    },
-    {
-      title: "Experiência",
-      url: "/owner/experience",
-      icon: BriefcaseBusiness,
-    },
-    {
-      title: "Formações",
-      url: "/owner/education",
-      icon: School,
-      items: [
-        {
-          title: "Ver todos",
-          url: "/owner/education?state=all",
-          icon: List,
-        },
-        {
-          title: "Adicionar novo",
-          url: "/owner/education?state=create",
-          icon: Plus,
-        },
-      ],
-    },
-    {
-      title: "Interesses",
-      url: "/owner/interests",
-      icon: Heart,
-    },
-    {
-      title: "Integração IA",
-      url: "/owner/integrations",
-      icon: Plug,
-    },
-  ],
-};
+const groups: NavGroup[] = [
+  { label: "Visão geral", items: [
+    { title: "Dashboard", url: "/owner/dashboard", icon: LayoutDashboard },
+    { title: "Análise detalhada", url: "/owner/dashboard/analyze", icon: ChartNoAxesCombined },
+    { title: "Contatos", url: "/owner/leads", icon: Inbox, badge: <LeadsBadge /> },
+  ] },
+  { label: "Conteúdo", items: [
+    { title: "Projetos", url: "/owner/projects", icon: Code },
+    { title: "Habilidades", url: "/owner/skills", icon: SmartphoneCharging },
+    { title: "Experiência", url: "/owner/experience", icon: BriefcaseBusiness },
+    { title: "Formações", url: "/owner/education", icon: School },
+    { title: "Interesses", url: "/owner/interests", icon: Heart },
+  ] },
+  { label: "Configurações", items: [
+    { title: "Perfil", url: "/owner/account", icon: User },
+    { title: "Integração IA", url: "/owner/integrations", icon: Plug },
+  ] },
+];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathName = usePathname();
@@ -126,7 +54,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             >
               <Link href="/owner" role="img" aria-label="Logo">
                 <h1
-                  className={`font-principal xl:text-4xl md:text-2xl text-[1.8rem] ${
+                  className={`font-principal text-2xl ${
                     state === "collapsed" ? "hidden" : "block"
                   }`}
                 >
@@ -146,8 +74,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <Separator />
       <SidebarContent className="relative z-1">
-        <NavMain items={data.navMain} />
-        <DetailsCard max={1} />
+        <NavMain groups={groups} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

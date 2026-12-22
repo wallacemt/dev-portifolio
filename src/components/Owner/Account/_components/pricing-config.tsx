@@ -68,7 +68,7 @@ export function PricingConfig() {
   ), "Faixas salvas");
 
   return (
-    <Card className="mx-auto mt-6 w-full max-w-4xl bg-roxo600">
+    <Card className="max-w-4xl bg-roxo600">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Wallet className="size-5" />Orçamento</CardTitle>
         <CardDescription>Faixas oferecidas no formulário de contato.</CardDescription>
@@ -105,9 +105,9 @@ export function PricingConfig() {
           </div>
           <Field label="Fontes da pesquisa" hint="Um link por linha"><Textarea rows={3} value={sources} onChange={(event) => setSources(event.target.value)} /></Field>
           <div><h3 className="mb-2 text-sm font-medium">O que os contatos informaram</h3><Distribution data={data} /></div>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-white/10 bg-roxo600 px-6 py-3">
             <SubmitButton variant="outline" pending={pending === "keep"} disabled={!!pending} onClick={() => run("keep", markPricingReviewed, "Revisão registrada")}>Mantive os valores</SubmitButton>
-            <SubmitButton pending={pending === "save"} disabled={!!pending || !!errors.BRL || !!errors.USD} onClick={save}>Salvar faixas</SubmitButton>
+            <SubmitButton variant="primary" pending={pending === "save"} disabled={!!pending || !!errors.BRL || !!errors.USD} onClick={save}>Salvar faixas</SubmitButton>
           </div>
         </>}
       </CardContent>

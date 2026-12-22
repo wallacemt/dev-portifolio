@@ -165,14 +165,14 @@ function NavUserContent() {
               <Link href={"/owner/account"}>
                 <DropdownMenuItem>
                   <IconUserCircle />
-                  Account
+                  Perfil
                 </DropdownMenuItem>
               </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <IconLogout />
-              Log out
+              Sair
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

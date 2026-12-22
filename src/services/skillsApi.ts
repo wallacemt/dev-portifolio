@@ -1,5 +1,5 @@
 import { API, ownerId, setupAuth, SimpleResponse } from "@/lib/axios";
-import { SkillAddFormData, SkillUpdateFormData } from "@/lib/validations/skills";
+import type { SkillFormData } from "@/lib/validations/skills";
 import type { Skill, SkillResponse } from "@/types/skills";
 
 export const getSkills = async (language = "pt", page = 1, limit = 5): Promise<SkillResponse> => {
@@ -35,7 +35,7 @@ export const getSkillsTypes = async () => {
   }
 };
 
-export const postSkill = async (data: SkillAddFormData): Promise<Skill> => {
+export const postSkill = async (data: SkillFormData): Promise<Skill> => {
   try {
     setupAuth();
     const res = await API.post("/skills/private/create", data);
@@ -47,7 +47,7 @@ export const postSkill = async (data: SkillAddFormData): Promise<Skill> => {
   }
 };
 
-export const putSKill = async (id: string, data: SkillUpdateFormData): Promise<Skill> => {
+export const putSKill = async (id: string, data: SkillFormData): Promise<Skill> => {
   try {
     setupAuth();
     const res = await API.put(`/skills/private/${id}/update`, data);

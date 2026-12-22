@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { cloneElement, type HTMLAttributes, isValidElement, type ReactNode, useId, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/ui/site-header";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/services/ownerRequest";
 
@@ -23,7 +26,7 @@ export function OwnerPage({ title, icon, description, actions, children }: {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <SiteHeader title={title} icon={icon} />
-          <p className="pl-8 text-sm font-semibold text-white">{description}</p>
+          <p className="px-4 text-sm text-muted-foreground lg:px-6">{description}</p>
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -35,13 +38,19 @@ export function OwnerPage({ title, icon, description, actions, children }: {
 export function Field({ label, hint, error, className, children }: {
   label: string; hint?: ReactNode; error?: string; className?: string; children: ReactNode;
 }) {
+  const id = useId();
+  // Dica e erro ficam fora do <label> para não virar parte do nome do campo.
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const control = isValidElement<HTMLAttributes<HTMLElement>>(children)
+    ? cloneElement(children, { id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })
+    : children;
   return (
-    <label className={cn("flex flex-col gap-1.5 text-sm [color-scheme:dark]", className)}>
-      <span className="font-medium">{label}</span>
-      {children}
-      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      {error && <span role="alert" className="text-sm text-red-400">{error}</span>}
-    </label>
+    <div className={cn("flex flex-col gap-1.5 text-sm [color-scheme:dark]", className)}>
+      <label htmlFor={id} className="font-medium">{label}</label>
+      {control}
+      {hint && <span id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</span>}
+      {error && <span id={`${id}-error`} role="alert" className="text-sm text-red-400">{error}</span>}
+    </div>
   );
 }
 
@@ -68,8 +77,11 @@ export function ChipsInput({ label, hint, error, values, onChange, suggestions =
   const id = useId();
   const [draft, setDraft] = useState("");
   const add = () => {
-    const value = lowercase ? draft.trim().toLowerCase() : draft.trim();
-    if (value && !values.includes(value)) onChange([...values, value]);
+    const text = lowercase ? draft.trim().toLowerCase() : draft.trim();
+    // Aceita colar uma lista no formato ["a", "b"].
+    const added = /^\[[\s\S]*\]$/.test(text) ? text.slice(1, -1).split(",").map((item) => item.trim().replace(/^["']|["']$/g, "")) : [text];
+    const next = [...new Set([...values, ...added.filter(Boolean)])];
+    if (next.length > values.length) onChange(next);
     setDraft("");
   };
   return (
@@ -104,6 +116,56 @@ export function ChipsInput({ label, hint, error, values, onChange, suggestions =
       )}
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       {error && <span role="alert" className="text-sm text-red-400">{error}</span>}
+    </div>
+  );
+}
+
+/** Botão só com ícone: o nome vai para o leitor de tela e para a dica. */
+export function IconButton({ label, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild><Button size="icon" aria-label={label} {...props} /></TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export interface OwnerTab { value: string; label: string; content: ReactNode }
+
+/** Abas com link próprio (?tab=). `keepMounted` preserva formulários com alterações ao trocar de aba. */
+export function OwnerTabs({ tabs, keepMounted }: { tabs: OwnerTab[]; keepMounted?: boolean }) {
+  const requested = useSearchParams().get("tab");
+  const value = tabs.some((tab) => tab.value === requested) ? (requested as string) : tabs[0].value;
+  const select = (next: string) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", next);
+    window.history.replaceState(null, "", `?${params}`);
+  };
+  return (
+    <Tabs value={value} onValueChange={select} className="gap-6">
+      <div className="overflow-x-auto border-b border-white/10">
+        <TabsList className="h-auto rounded-none bg-transparent p-0">
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value} className="cursor-pointer rounded-none border-0 border-b-2 px-4 py-2.5 text-muted-foreground data-[state=active]:border-role-action data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-role-action dark:data-[state=active]:bg-transparent">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      {tabs.map((tab) => (
+        <TabsContent key={tab.value} value={tab.value} forceMount={keepMounted || undefined} className="data-[state=inactive]:hidden">{tab.content}</TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+/** Barra de salvar sempre à vista nos formulários de página inteira. */
+export function SaveBar({ dirty, pending, onDiscard, children }: { dirty: boolean; pending: boolean; onDiscard: () => void; children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-white/10 bg-roxo600 px-6 py-3">
+      <p role="status" className="mr-auto text-xs text-muted-foreground">{dirty ? "Alterações não salvas" : ""}</p>
+      {dirty && <Button type="button" variant="outline" disabled={pending} onClick={onDiscard}>Descartar</Button>}
+      <SubmitButton type="submit" variant="primary" pending={pending} disabled={!dirty}>{children}</SubmitButton>
     </div>
   );
 }

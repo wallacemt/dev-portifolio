@@ -6,6 +6,8 @@ export interface AdminProject {
   techs: string[];
   screenshots: string[];
   previewImage: string;
+  logoUrl: string | null;
+  videos: string[];
   deployment: string | null;
   frontend: string | null;
   backend: string | null;

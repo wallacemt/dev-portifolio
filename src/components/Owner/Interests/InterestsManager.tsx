@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { deleteInterest, getInterests, reorderInterests, saveInterest } from "@/services/interestsApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Interest, InterestCategory } from "@/types/interest";
-import { ConfirmDialog, EmptyState, LoadError, OwnerPage } from "../owner-kit";
+import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { InterestForm } from "./interest-form";
 
@@ -55,9 +55,9 @@ function InterestRow({ item, onEdit, onDelete, onToggle }: { item: Interest; onE
         {item.note && <p className="break-words text-sm text-muted-foreground">{item.note}</p>}
       </div>
       <div className="flex shrink-0 gap-1 sm:gap-2">
-        <Button variant="outline" size="icon" aria-label={item.active ? `Ocultar ${item.title}` : `Mostrar ${item.title}`} onClick={onToggle}>{item.active ? <EyeOff /> : <Eye />}</Button>
-        <Button variant="outline" size="icon" aria-label={`Editar ${item.title}`} onClick={onEdit}><Edit /></Button>
-        <Button variant="destructive" size="icon" aria-label={`Excluir ${item.title}`} onClick={onDelete}><Trash2 /></Button>
+        <IconButton variant="outline" label={item.active ? `Ocultar ${item.title}` : `Mostrar ${item.title}`} onClick={onToggle}>{item.active ? <EyeOff /> : <Eye />}</IconButton>
+        <IconButton variant="outline" label={`Editar ${item.title}`} onClick={onEdit}><Edit /></IconButton>
+        <IconButton variant="ghost" label={`Excluir ${item.title}`} onClick={onDelete}><Trash2 className="text-red-400" /></IconButton>
       </div>
     </li>
   );
@@ -98,7 +98,7 @@ export function InterestsManager() {
   return (
     <OwnerPage
       title="Além do código" icon={<Heart className="size-6" />} description="Interesses exibidos na landing. Arraste para ordenar."
-      actions={<Button onClick={() => setEditing("new")}><Plus />Novo interesse</Button>}
+      actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus />Novo interesse</Button>}
     >
       {error && <LoadError message={error} onRetry={reload} />}
       {!data && loading && <Skeleton className="h-60 w-full" />}

@@ -4,14 +4,13 @@ import { useState } from "react";
 import Image from "next/image";
 import { Camera, ImageUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { captureProject, getAdminProject } from "@/services/projectInsights";
 import { errorMessage } from "@/services/ownerRequest";
 import { putProject } from "@/services/projects";
 import type { AdminProject, CaptureInput } from "@/types/projectInsights";
 import type { ProjectUpdate } from "@/types/projects";
-import { ChipsInput, ConfirmDialog, EmptyState, Field, SubmitButton, SwitchField, selectClass } from "../../owner-kit";
+import { ChipsInput, ConfirmDialog, EmptyState, IconButton, Field, SubmitButton, SwitchField, selectClass } from "../../owner-kit";
 
 const MAX_PATHS = 4;
 const INITIAL: CaptureInput = { paths: ["/"], target: "preview", mode: "append", viewport: "desktop", fullPage: false };
@@ -89,8 +88,8 @@ export function ProjectCaptures({ project, onChange }: { project: AdminProject; 
                     <Image src={url} alt={`Captura ${index + 1} de ${project.title}`} width={480} height={270} unoptimized className="aspect-video w-full object-cover object-top" />
                   </a>
                   <div className="flex justify-end gap-1 p-1">
-                    <Button variant="ghost" size="icon" title="Usar como capa" aria-label={`Usar captura ${index + 1} como capa`} onClick={() => update({ previewImage: url }).then(() => toast.success("Capa atualizada"), (error) => toast.error(errorMessage(error)))}><ImageUp /></Button>
-                    <Button variant="ghost" size="icon" title="Remover" aria-label={`Remover captura ${index + 1}`} onClick={() => setRemoving(url)}><Trash2 className="text-destructive" /></Button>
+                    <IconButton variant="ghost" label={`Usar captura ${index + 1} como capa`} onClick={() => update({ previewImage: url }).then(() => toast.success("Capa atualizada"), (error) => toast.error(errorMessage(error)))}><ImageUp /></IconButton>
+                    <IconButton variant="ghost" label={`Remover captura ${index + 1}`} onClick={() => setRemoving(url)}><Trash2 className="text-destructive" /></IconButton>
                   </div>
                 </li>
               ))}

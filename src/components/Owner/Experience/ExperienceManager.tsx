@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { deleteExperience, getExperiences, saveExperience } from "@/services/experienceApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Experience } from "@/types/experience";
-import { ConfirmDialog, EmptyState, LoadError, OwnerPage } from "../owner-kit";
+import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { ExperienceForm } from "./experience-form";
 
@@ -23,7 +23,7 @@ function ExperienceCard({ item, onEdit, onDelete, onToggle }: {
     <Card className={cn("bg-roxo600", !item.active && "opacity-60")}>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60">
-          <CardTitle className="flex flex-wrap items-center gap-2 font-principal">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             <span className="break-words">{item.role}</span>
             <Badge variant="secondary">{EXPERIENCE_TYPES[item.type]}</Badge>
             {item.featured && <Badge><Star />Destaque</Badge>}
@@ -34,14 +34,14 @@ function ExperienceCard({ item, onEdit, onDelete, onToggle }: {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" aria-label={item.featured ? "Tirar do destaque" : "Destacar na landing"} aria-pressed={item.featured} onClick={() => onToggle({ featured: !item.featured })}>
+          <IconButton variant="outline" label={item.featured ? "Tirar do destaque" : "Destacar na landing"} aria-pressed={item.featured} onClick={() => onToggle({ featured: !item.featured })}>
             <Star className={item.featured ? "fill-current" : ""} />
-          </Button>
-          <Button variant="outline" size="icon" aria-label={item.active ? "Ocultar do portfólio" : "Mostrar no portfólio"} onClick={() => onToggle({ active: !item.active })}>
+          </IconButton>
+          <IconButton variant="outline" label={item.active ? "Ocultar do portfólio" : "Mostrar no portfólio"} onClick={() => onToggle({ active: !item.active })}>
             {item.active ? <EyeOff /> : <Eye />}
-          </Button>
-          <Button variant="outline" size="icon" aria-label={`Editar ${item.role}`} onClick={onEdit}><Edit /></Button>
-          <Button variant="destructive" size="icon" aria-label={`Excluir ${item.role}`} onClick={onDelete}><Trash2 /></Button>
+          </IconButton>
+          <IconButton variant="outline" label={`Editar ${item.role}`} onClick={onEdit}><Edit /></IconButton>
+          <IconButton variant="ghost" label={`Excluir ${item.role}`} onClick={onDelete}><Trash2 className="text-red-400" /></IconButton>
         </div>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -70,7 +70,7 @@ export function ExperienceManager() {
   return (
     <OwnerPage
       title="Experiência" icon={<BriefcaseBusiness className="size-6" />} description="Trabalhos, freelas e projetos da linha do tempo."
-      actions={<Button onClick={() => setEditing("new")}><Plus />Nova experiência</Button>}
+      actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus />Nova experiência</Button>}
     >
       {error && <LoadError message={error} onRetry={reload} />}
       {!data && loading && <div className="space-y-4"><Skeleton className="h-40 w-full" /><Skeleton className="h-40 w-full" /></div>}

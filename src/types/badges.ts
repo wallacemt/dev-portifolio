@@ -93,3 +93,5 @@ export interface UploadOptions {
   resourceType?: "image" | "raw" | "video" | "auto";
   allowedFormats?: string[];
 }
+
+export const CERTIFICATION_STATUS: Record<CertificationStatus, string> = { obtained: "Obtida", in_progress: "Em preparação", planned: "Planejada" };

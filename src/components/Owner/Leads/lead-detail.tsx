@@ -29,7 +29,7 @@ function Section({ title, rows }: { title: string; rows: [string, ReactNode][] }
   if (!filled.length) return null;
   return (
     <section className="border-t border-white/10 pt-4">
-      <h3 className="mb-2 font-principal text-lg">{title}</h3>
+      <h3 className="mb-2 font-semibold">{title}</h3>
       <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
         {filled.map(([label, value]) => (
           <div key={label} className="contents">

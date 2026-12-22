@@ -13,7 +13,7 @@ import { updateOwnerHero } from "@/services/ownerApi";
 import { errorMessage } from "@/services/ownerRequest";
 import { getAllProjects } from "@/services/projects";
 import type { OwnerResponse } from "@/types/owner";
-import { Field, SubmitButton, SwitchField, selectClass } from "../../owner-kit";
+import { Field, SaveBar, SwitchField, selectClass } from "../../owner-kit";
 import { useLoad } from "../../use-load";
 
 const STATUS = { available: "Disponível", limited: "Agenda limitada", unavailable: "Indisponível" } as const;
@@ -23,7 +23,7 @@ const loadProjects = () => getAllProjects().then(({ projects }) => projects);
 export function HeroConfig({ owner, onUpdate }: { owner: OwnerResponse; onUpdate: () => Promise<void> }) {
   const projects = useLoad(loadProjects);
   const values = useMemo(() => heroToForm(owner), [owner]);
-  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty } } = useForm<HeroFormData>({
+  const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting, isDirty } } = useForm<HeroFormData>({
     resolver: zodResolver(heroSchema),
     values,
   });
@@ -33,16 +33,16 @@ export function HeroConfig({ owner, onUpdate }: { owner: OwnerResponse; onUpdate
     try {
       await updateOwnerHero(heroToPayload(data));
       await onUpdate();
-      toast.success("Hero atualizado", { description: "As traduções são geradas em segundo plano." });
+      toast.success("Topo da landing atualizado", { description: "As traduções são geradas em segundo plano." });
     } catch (error) {
       toast.error(errorMessage(error));
     }
   };
 
   return (
-    <Card className="mx-auto mt-6 w-full max-w-4xl bg-roxo600">
+    <Card className="max-w-4xl bg-roxo600">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Sparkles className="size-5" />Hero da landing</CardTitle>
+        <CardTitle className="flex items-center gap-2"><Sparkles className="size-5" />Topo da landing</CardTitle>
         <CardDescription>Escreva em português: tagline, manifesto e legenda são traduzidos automaticamente.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -97,7 +97,7 @@ export function HeroConfig({ owner, onUpdate }: { owner: OwnerResponse; onUpdate
             )}
           </fieldset>
 
-          <div className="flex justify-end"><SubmitButton type="submit" pending={isSubmitting} disabled={!isDirty}>Salvar hero</SubmitButton></div>
+          <SaveBar dirty={isDirty} pending={isSubmitting} onDiscard={() => reset()}>Salvar topo</SaveBar>
         </form>
       </CardContent>
     </Card>
