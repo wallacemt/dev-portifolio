@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, Eye, EyeOff, Calendar, Loader2, ExternalLink } from "lucide-react";
+import { ChartNoAxesCombined, Edit, Trash2, Eye, EyeOff, Calendar, Loader2, ExternalLink } from "lucide-react";
 import { Project } from "@/types/projects";
 import { putProjectHandleActivate, deleteProject } from "@/services/projects";
 import { toast } from "sonner";
 import { GithubLogoIcon } from "@phosphor-icons/react";
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import Image from "next/image";
+import Link from "next/link";
 
 interface ProjectCrudCardProps {
   project: Project;
@@ -72,7 +73,10 @@ export function ProjectCrudCard({ project, onEdit, onUpdate }: ProjectCrudCardPr
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1 max-h-14 overflow-auto">{project.description.content}</p>
             </div>
-            <div className="flex gap-2 ml-4">
+            <div className="flex flex-wrap justify-end gap-2 ml-4">
+              <Button asChild size="sm">
+                <Link href={`/owner/projects/${project.id}`}><ChartNoAxesCombined className="h-4 w-4" />Detalhes</Link>
+              </Button>
               <Button variant="outline" size="sm" onClick={() => onEdit(project)}>
                 <Edit className="h-4 w-4" />
               </Button>

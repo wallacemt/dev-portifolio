@@ -2,7 +2,7 @@
 
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnalyticsResponse } from "@/types/analytics";
 
@@ -14,11 +14,11 @@ interface AnalyticsTrendChartProps {
 const chartConfig = {
   totalVisitors: {
     label: "Visitantes",
-    color: "hsl(var(--primary))",
+    color: "var(--textura-roxo-1-1-hex)",
   },
   pageViews: {
     label: "Visualizações",
-    color: "hsl(var(--chart-2))",
+    color: "var(--chart-2)",
   },
 } satisfies ChartConfig;
 
@@ -78,7 +78,7 @@ export function AnalyticsTrendChart({ dailyStats, isLoading }: AnalyticsTrendCha
               tickMargin={8}
               minTickGap={32}
               tickFormatter={(value) =>
-                new Date(value).toLocaleDateString("pt-BR", { month: "short", day: "numeric" })
+                new Date(value).toLocaleDateString("pt-BR", { month: "short", day: "numeric", timeZone: "UTC" })
               }
             />
             <ChartTooltip
@@ -86,12 +86,13 @@ export function AnalyticsTrendChart({ dailyStats, isLoading }: AnalyticsTrendCha
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) =>
-                    new Date(value).toLocaleDateString("pt-BR", { month: "long", day: "numeric", year: "numeric" })
+                    new Date(value).toLocaleDateString("pt-BR", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
                   }
                   indicator="dot"
                 />
               }
             />
+            <ChartLegend content={<ChartLegendContent />} />
             <Area
               dataKey="totalVisitors"
               type="natural"

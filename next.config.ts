@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-src 'self' https://www.youtube.com https://open.spotify.com https://challenges.cloudflare.com; frame-ancestors 'none'" }] }];
+    const csp = (frameSrc: string) => [{ key: "Content-Security-Policy", value: `frame-src ${frameSrc}; frame-ancestors 'none'` }];
+    return [
+      { source: "/:path*", headers: csp("'self' https://www.youtube.com https://open.spotify.com https://challenges.cloudflare.com") },
+      // O admin mostra o app publicado de cada projeto em um iframe com sandbox. A última regra que casa vence.
+      { source: "/owner/:path*", headers: csp("'self' https:") },
+    ];
   },
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,

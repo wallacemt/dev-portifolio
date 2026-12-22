@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CalendarIcon, AlertCircle } from "lucide-react";
 import { type DateRange } from "react-day-picker";
-import { addDays, format, isAfter, isBefore, isValid } from "date-fns";
+import { addDays, endOfDay, format, isAfter, isBefore, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 import { cn } from "@/lib/utils";
@@ -31,8 +31,11 @@ export function DateRangePicker({
   disabled = false,
   maxDays,
   minDate,
-  maxDate = new Date(),
+  maxDate: maxDateProp,
 }: DateRangePickerProps) {
+  // Referência estável: uma data nova a cada render refazia a validação em laço infinito.
+  const [today] = React.useState(() => endOfDay(new Date()));
+  const maxDate = maxDateProp ?? today;
   const [range, setRange] = React.useState<DateRange | undefined>(value);
   const [errors, setErrors] = React.useState<string[]>([]);
   const [isOpen, setIsOpen] = React.useState(false);
