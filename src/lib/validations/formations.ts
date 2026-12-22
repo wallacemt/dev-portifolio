@@ -17,6 +17,7 @@ export const formationSchema = z.object({
   certificationUrl: z.string().optional().refine((val) => !val || z.string().url().safeParse(val).success, {
     message: "A URL da certificação deve ser válida",
   }),
+  showInTimeline: z.boolean().optional(),
   ownerId: z.string().min(1, { message: "O id do owner deve ser válido" }),
 });
 export const formationSchemaOptional = formationSchema.partial();

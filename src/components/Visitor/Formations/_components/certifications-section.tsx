@@ -1,13 +1,13 @@
 "use client";
 
-import { Certification } from "@/types/badges";
+import { Certification, CertificationTexts } from "@/types/badges";
 import { CertificationCard } from "./certification-card";
 import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 
 interface CertificationsSectionProps {
   certifications: Certification[];
-  texts: { title: string; description: string };
+  texts: CertificationTexts;
   language: string;
 }
 
@@ -48,7 +48,7 @@ export function CertificationsSection({ certifications, language, texts }: Certi
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.1 * index }}
             >
-              <CertificationCard certification={certification} language={language} />
+              <CertificationCard certification={certification} language={language} texts={texts} />
             </motion.div>
           ))}
         </motion.div>

@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { ownerId } from "@/lib/axios";
 import { FileUpload } from "@/components/ui/file-upload";
 import {  FormationTypeValues } from "@/types/formations";
+import { SwitchField } from "../../owner-kit";
 import { Calendar22 } from "@/components/ui/calendar-22";
 interface FormationAddProps {
   onSuccess?: (redirect: boolean) => void;
@@ -209,6 +210,13 @@ export function FormationAdd({ onSuccess }: FormationAddProps) {
             />
             {errors.certificationUrl && <p className="text-sm text-red-500">{errors.certificationUrl.message}</p>}
           </div>
+
+          <SwitchField
+            label="Mostrar na linha do tempo"
+            hint="Por padrão entram só tecnólogo, técnico e pós-graduação"
+            checked={watch("showInTimeline") ?? ["technologist", "technical", "posGraduation"].includes(watch("type"))}
+            onChange={(value) => setValue("showInTimeline", value)}
+          />
 
           <div className="flex justify-end gap-4">
             <Button type="button" variant="outline" onClick={() => reset()} disabled={isLoading}>

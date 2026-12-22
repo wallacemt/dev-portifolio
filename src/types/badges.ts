@@ -27,15 +27,22 @@ export interface BadgeInput {
   badgeUrl?: string;
 }
 
+export type CertificationStatus = "obtained" | "in_progress" | "planned";
+
 export interface Certification {
   id: string;
   title: string;
   description: string;
   issuer: string;
-  issueDate: string;
+  status: CertificationStatus;
+  /** Nula enquanto a certificação não foi obtida. */
+  issueDate: string | null;
+  targetDate: string | null;
+  featured: boolean;
+  showInTimeline: boolean;
   expirationDate?: string;
   credentialId?: string;
-  credentialUrl: string;
+  credentialUrl: string | null;
   badgeImageUrl?: string;
   certificateFile?: string;
   ownerId: string;
@@ -46,16 +53,30 @@ export interface CertificationInput {
   title: string;
   description: string;
   issuer: string;
+  status: CertificationStatus;
+  /** "" limpa o campo no backend. */
   issueDate: string;
+  targetDate: string;
+  featured: boolean;
+  showInTimeline: boolean;
   expirationDate?: string;
   credentialId?: string;
   credentialUrl: string;
   badgeImageUrl?: string;
   certificateFile?: string;
 }
+
+export interface CertificationTexts {
+  title: string;
+  description: string;
+  status?: Record<CertificationStatus, string>;
+  /** Contém o marcador {date}. */
+  target?: string;
+}
+
 export interface CertificationResponse {
   certifications: Certification[];
-  texts: { title: string; description: string };
+  texts: CertificationTexts;
 }
 
 export interface UploadResult {

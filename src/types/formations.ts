@@ -22,6 +22,7 @@ export interface Formation {
   type: string;
   certificationUrl: string;
   concluded: boolean;
+  showInTimeline: boolean;
 }
 
 export interface FormationResponse {

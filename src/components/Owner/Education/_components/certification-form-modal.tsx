@@ -19,19 +19,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileUpload } from "@/components/ui/file-upload";
 import { createCertification, updateCertification } from "@/services/certificationApi";
 import { Certification } from "@/types/badges";
+import { Field, selectClass, SwitchField } from "../../owner-kit";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-const certificationSchema = z.object({
+export const certificationSchema = z.object({
   title: z.string().min(3, "Título deve ter no mínimo 3 caracteres"),
   description: z.string().min(10, "Descrição deve ter no mínimo 10 caracteres"),
   issuer: z.string().min(2, "Emissor deve ter no mínimo 2 caracteres"),
-  issueDate: z.string().min(1, "Data de emissão é obrigatória"),
+  status: z.enum(["obtained", "in_progress", "planned"]),
+  issueDate: z.string(),
+  targetDate: z.string(),
+  featured: z.boolean(),
+  showInTimeline: z.boolean(),
   expirationDate: z.string().optional(),
   credentialId: z.string().optional(),
-  credentialUrl: z.string().url("URL da credencial inválida"),
+  credentialUrl: z.string().url("URL da credencial inválida").or(z.literal("")),
   badgeImageUrl: z.string().url("URL da imagem do badge inválida").optional().or(z.literal("")),
   certificateFile: z.string().url("URL do certificado PDF inválida").optional().or(z.literal("")),
+}).superRefine((data, ctx) => {
+  if (data.status !== "obtained") return;
+  if (!data.issueDate) ctx.addIssue({ code: "custom", path: ["issueDate"], message: "Data de emissão é obrigatória" });
+  if (!data.credentialUrl) ctx.addIssue({ code: "custom", path: ["credentialUrl"], message: "URL da credencial é obrigatória" });
 });
 
 type CertificationFormData = z.infer<typeof certificationSchema>;
@@ -54,6 +63,10 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
       title: certification?.title || "",
       description: certification?.description || "",
       issuer: certification?.issuer || "",
+      status: certification?.status || "obtained",
+      targetDate: certification?.targetDate?.slice(0, 10) || "",
+      featured: certification?.featured ?? false,
+      showInTimeline: certification?.showInTimeline ?? true,
       issueDate: certification?.issueDate ? new Date(certification.issueDate).toISOString().split("T")[0] : "",
       expirationDate: certification?.expirationDate
         ? new Date(certification.expirationDate).toISOString().split("T")[0]
@@ -65,7 +78,12 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
     },
   });
 
-  const onSubmit = async (data: CertificationFormData) => {
+  const status = form.watch("status");
+  const obtained = status === "obtained";
+
+  const onSubmit = async (form: CertificationFormData) => {
+    // Campo que não se aplica ao status vai vazio, para o backend limpar o valor antigo.
+    const data = form.status === "obtained" ? { ...form, targetDate: "" } : { ...form, issueDate: "", expirationDate: "" };
     setIsLoading(true);
     try {
       if (isEditing) {
@@ -158,7 +176,20 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Situação">
+                <select className={selectClass} {...form.register("status")}>
+                  <option value="obtained">Obtida</option>
+                  <option value="in_progress">Em preparação</option>
+                  <option value="planned">Planejada</option>
+                </select>
+              </Field>
+              {!obtained && (
+                <Field label="Previsão" hint="Opcional"><Input type="date" {...form.register("targetDate")} /></Field>
+              )}
+            </div>
+
+            {obtained && <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="issueDate"
@@ -187,7 +218,7 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
                   </FormItem>
                 )}
               />
-            </div>
+            </div>}
 
             <FormField
               control={form.control}
@@ -209,7 +240,7 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
               name="credentialUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL da Credencial *</FormLabel>
+                  <FormLabel>URL da Credencial{obtained && " *"}</FormLabel>
                   <FormControl>
                     <Input placeholder="https://www.credly.com/badges/..." {...field} />
                   </FormControl>
@@ -270,6 +301,11 @@ export function CertificationFormModal({ isOpen, onClose, onSuccess, certificati
                 </FormItem>
               )}
             />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SwitchField label="Destaque" hint="Aparece também na landing" checked={form.watch("featured")} onChange={(value) => form.setValue("featured", value)} />
+              <SwitchField label="Mostrar na linha do tempo" checked={form.watch("showInTimeline")} onChange={(value) => form.setValue("showInTimeline", value)} />
+            </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>

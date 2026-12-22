@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Formation, FormationTypeValues } from "@/types/formations";
 import { FormationUpdateFormData, formationSchemaOptional } from "@/lib/validations/formations";
 import { putFormation } from "@/services/formationApi";
+import { SwitchField } from "../../owner-kit";
 import { Calendar22 } from "@/components/ui/calendar-22";
 
 interface FormationEditModalProps {
@@ -50,6 +51,7 @@ export function FormationEditModal({ formation, isOpen, onClose, onSuccess }: Fo
         description: formation.description || "",
         type: formation.type || "",
         certificationUrl: formation.certificationUrl || "",
+        showInTimeline: formation.showInTimeline,
       };
       reset(formData);
     }
@@ -200,6 +202,12 @@ export function FormationEditModal({ formation, isOpen, onClose, onSuccess }: Fo
               />
               {errors.certificationUrl && <p className="text-sm text-red-500">{errors.certificationUrl.message}</p>}
             </div>
+
+            <SwitchField
+              label="Mostrar na linha do tempo"
+              checked={watch("showInTimeline") ?? false}
+              onChange={(value) => setValue("showInTimeline", value)}
+            />
 
             <div className="flex justify-end gap-4 pt-4 border-t">
               <Button

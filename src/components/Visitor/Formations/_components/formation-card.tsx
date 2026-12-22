@@ -43,6 +43,7 @@ export function FormationCard({ formation, index, texts, isActive = false, onHov
     return date.toLocaleDateString(language === "pt" ? "pt-BR" : "en-US", {
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
   };
 

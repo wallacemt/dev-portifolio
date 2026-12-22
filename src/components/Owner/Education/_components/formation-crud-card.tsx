@@ -38,7 +38,7 @@ export function FormationCrudCard({ formation, onEdit, onUpdate }: FormationCrud
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "Data não informada";
-    return new Date(dateString).toLocaleDateString("pt-BR");
+    return new Date(dateString).toLocaleDateString("pt-BR", { timeZone: "UTC" });
   };
 
   async function formationConclude() {
@@ -70,9 +70,9 @@ export function FormationCrudCard({ formation, onEdit, onUpdate }: FormationCrud
       <Card className="w-full max-w-xl mx-auto bg-roxo600">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <CardTitle className="flex items-center gap-2">
-                <span className="font-principal truncate">{formation.title}</span>
+            <div className="min-w-0 flex-1">
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                <span className="min-w-0 break-words font-principal">{formation.title}</span>
                 <Badge variant="default" className="text-xs">
                   {getFormationTypeLabel(formation.type)}
                 </Badge>

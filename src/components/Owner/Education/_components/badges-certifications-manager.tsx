@@ -215,26 +215,26 @@ export function BadgesAndCertificationsManager() {
         </CardContent>
       </Card>
 
-      {/* Modals */}
-      <BadgeFormModal
-        isOpen={badgeModalOpen}
+      {/* Montados só quando abertos: o formulário lê o item em edição ao montar. */}
+      {badgeModalOpen && <BadgeFormModal
+        isOpen
         onClose={handleBadgeModalClose}
         onSuccess={() => {
           onUpdate();
           handleBadgeModalClose();
         }}
         badge={editingBadge}
-      />
+      />}
 
-      <CertificationFormModal
-        isOpen={certificationModalOpen}
+      {certificationModalOpen && <CertificationFormModal
+        isOpen
         onClose={handleCertificationModalClose}
         onSuccess={() => {
           onUpdate();
           handleCertificationModalClose();
         }}
         certification={editingCertification}
-      />
+      />}
 
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="flex flex-col gap-4">
