@@ -31,8 +31,8 @@ export function OwnerListControls({ list, collection }: { list: ListState; colle
   return <div className="mb-4 space-y-3">
     <div className="flex flex-wrap items-end gap-3">
       <div className="flex min-w-48 flex-1 flex-col gap-1">
-        <label htmlFor={id} className="text-sm">Buscar {({ projects: "projetos", skills: "skills", formations: "formações", badges: "badges", certifications: "certificações" })[collection]}</label>
-        <Input id={id} type="search" value={list.search} onChange={event => list.setSearch(event.target.value)} placeholder={collection === "formations" ? "Curso ou instituição" : collection === "skills" ? "Título ou stack" : collection === "projects" ? "Título ou descrição" : "Título ou emissor"} />
+        <label htmlFor={id} className="text-sm">Buscar {({ projects: "projetos", skills: "skills", formations: "formações", badges: "badges", certifications: "certificações", leads: "contatos" })[collection]}</label>
+        <Input id={id} type="search" value={list.search} onChange={event => list.setSearch(event.target.value)} placeholder={collection === "formations" ? "Curso ou instituição" : collection === "skills" ? "Título ou stack" : collection === "projects" ? "Título ou descrição" : collection === "leads" ? "Nome, empresa ou e-mail" : "Título ou emissor"} />
       </div>
       {collection === "projects" && <>
         {select("tech", "Tecnologia", techs.map(tech => [tech, tech]))}
@@ -47,10 +47,15 @@ export function OwnerListControls({ list, collection }: { list: ListState; colle
         {select("type", "Tipo", Object.entries(FormationTypeValues))}
         {select("concluded", "Situação", [["Concluída", "true"], ["Em andamento", "false"]])}
       </>}
-      <div className="flex gap-1" role="group" aria-label="Visualização">
+      {collection === "leads" && <>
+        {select("kind", "Tipo", [["Projeto", "project"], ["Recrutador", "recruiter"]])}
+        {select("enriched", "Detalhes", [["Com detalhes", "true"], ["Sem detalhes", "false"]])}
+        {select("leadLanguage", "Idioma", ["pt", "en", "es", "fr", "it", "ja", "ko", "zh"].map(code => [code.toUpperCase(), code]))}
+      </>}
+      {collection !== "leads" && <div className="flex gap-1" role="group" aria-label="Visualização">
         <Button variant="outline" size="icon" aria-label="Visualização em grade" aria-pressed={list.view === "grid"} onClick={() => list.changeView("grid")}><LayoutGrid /></Button>
         <Button variant="outline" size="icon" aria-label="Visualização em lista" aria-pressed={list.view === "list"} onClick={() => list.changeView("list")}><List /></Button>
-      </div>
+      </div>}
     </div>
     {list.error && <div role="alert" className="flex flex-wrap items-center gap-2"><span>{list.error}</span><Button variant="outline" onClick={list.refresh}>Tentar novamente</Button></div>}
     <div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">

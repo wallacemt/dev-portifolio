@@ -4,13 +4,15 @@ import { useRouter } from "next/navigation";
 import { useOwner } from "@/contexts/OwnerContext";
 import { AccountContent } from "./_components/account-content";
 import { HeroConfig } from "./_components/hero-config";
+import { PricingConfig } from "./_components/pricing-config";
 import { AiModelConfig } from "./_components/ai-model-config";
 import { SiteHeader } from "@/components/ui/site-header";
 import { User } from "lucide-react";
 import Link from "next/link";
+import { getOwner } from "@/services/ownerApi";
 
 export function AccountOwner() {
-  const { owner, handleOwner } = useOwner();
+  const { owner, setOwner, handleOwner } = useOwner();
   const router = useRouter();
 
   const handleUpdate = async () => {
@@ -44,7 +46,8 @@ export function AccountOwner() {
       </div>
 
       <AccountContent owner={owner} onUpdate={handleUpdate} />
-      {owner.id && <HeroConfig owner={owner} onUpdate={handleUpdate} />}
+      {owner.id && <HeroConfig owner={owner} onUpdate={async () => setOwner(await getOwner())} />}
+      <PricingConfig />
       <AiModelConfig />
     </div>
   );

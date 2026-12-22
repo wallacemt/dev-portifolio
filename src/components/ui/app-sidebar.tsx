@@ -13,13 +13,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Code, List, Plus, School, SmartphoneCharging } from "lucide-react";
+import { Code, Inbox, List, Plus, School, SmartphoneCharging } from "lucide-react";
 import { IconCircleDashedLetterV, IconDashboard } from "@tabler/icons-react";
 import Link from "next/link";
 import { Separator } from "./separator";
 import { usePathname } from "next/navigation";
 import { DetailsCard } from "../Visitor/Projects/_components/details-card";
 import Image from "next/image";
+import { LeadsBadge } from "../Owner/Leads/leads-badge";
 
 const data = {
   navMain: [
@@ -34,6 +35,12 @@ const data = {
           icon: IconCircleDashedLetterV,
         },
       ],
+    },
+    {
+      title: "Contatos",
+      url: "/owner/leads",
+      icon: Inbox,
+      badge: <LeadsBadge />,
     },
     {
       title: "Projetos",

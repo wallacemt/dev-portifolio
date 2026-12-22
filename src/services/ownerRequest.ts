@@ -4,6 +4,8 @@ type Method = "get" | "post" | "put" | "delete";
 
 export function errorMessage(error: unknown, fallback = "Não foi possível concluir. Tente novamente."): string {
   const { response, message } = (error ?? {}) as { response?: { data?: { error?: string } }; message?: string };
+  // Código que a API usa quando falta uma variável de ambiente.
+  if (response?.data?.error === "unavailable") return "Recurso não configurado no servidor: confira as variáveis de ambiente da API.";
   if (response) return response.data?.error || fallback;
   // Erros do axios sem resposta ("Network Error") chegam em inglês e não ajudam o dono.
   return error instanceof Error && !("isAxiosError" in error) ? message || fallback : fallback;

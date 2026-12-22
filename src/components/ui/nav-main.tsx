@@ -27,6 +27,7 @@ export function NavMain({
     url: string;
     icon?: LucideIcon | Icon;
     isActive?: boolean;
+    badge?: React.ReactNode;
     items?: {
       icon?: LucideIcon | React.ComponentType;
       title: string;
@@ -85,12 +86,18 @@ export function NavMain({
               </Collapsible>
             ) : (
               <SidebarMenuItem key={item.title}>
-                <Link href={item.url}>
-                  <SidebarMenuButton tooltip={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  size="lg"
+                  className={`${pathName === item.url && "bg-roxo300/80"} flex items-center font-principal text-lg lg:text-2xl`}
+                >
+                  <Link href={item.url}>
                     {item.icon && <item.icon />}
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </Link>
+                    <span className={side.state == "collapsed" ? "hidden" : ""}>{item.title}</span>
+                    {side.state != "collapsed" && item.badge}
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             )
           )}
