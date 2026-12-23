@@ -12,6 +12,7 @@ import Link from "next/link";
 import GitHubCalendar from "react-github-calendar";
 import { Separator } from "@/components/ui/separator";
 import { ownerGithubUsername } from "@/lib/axios";
+import { siteReleaseUrl, siteVersion } from "@/lib/version";
 import { NavbarItens } from "@/types/utilis";
 
 interface FooterProps {
@@ -118,6 +119,9 @@ export const FooterContent = ({ menuItens, language }: FooterProps) => {
             </span>
           </span>
           <DevicesIcon size={16} className="text-roxo100 animate-pulse" />
+          <Link href={siteReleaseUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline-offset-4 hover:underline">
+            v{siteVersion}
+          </Link>
         </div>
 
         <p className="text-xs text-center">
