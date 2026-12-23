@@ -18,6 +18,7 @@ import Link from "next/link";
 import { Separator } from "./separator";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import { AppVersion } from "../Owner/app-version";
 import { LeadsBadge } from "../Owner/Leads/leads-badge";
 
 const groups: NavGroup[] = [
@@ -78,6 +79,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter>
         <NavUser />
+        <AppVersion />
       </SidebarFooter>
     </Sidebar>
   );
