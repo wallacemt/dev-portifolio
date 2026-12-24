@@ -37,26 +37,23 @@ export const NavItems = ({ menuItens, languages, language }: NavItemsProps) => {
   return (
     <>
       <nav
-        className="nav-glass mt-4 w-full max-w-full lg:max-w-fit mx-auto rounded-full px-6 py-3 flex items-center lg:justify-between gap-4 justify-center backdrop-blur-xs shadow-lg border border-border pointer-events-auto h-12 relative z-30 glass"
+        className="nav-glass mt-4 w-full max-w-full lg:max-w-fit mx-auto rounded-full px-6 py-3 flex items-center lg:justify-between gap-4 justify-center border border-border pointer-events-auto h-12 relative z-30 glass"
         style={{ userSelect: "none" }}
       >
-        <Link href="/" role="img" title="Home">
+        <Link href="/">
           <h1 className="font-principal xl:text-4xl md:text-2xl text-[1.8rem]">
             Wallace<span className="text-Destaque">.Dev</span>
           </h1>
         </Link>
-        <Separator orientation="vertical" className="border-1 border-roxo100/50" />
+        <Separator orientation="vertical" className="hidden border-1 border-roxo100/50 lg:block" />
         <ul className="hidden lg:flex gap-8 items-center justify-center">
           {menuItens.map((item, index) => (
-            <li
-              key={index}
-              className={`hover:text-roxo100 ${pathName.endsWith(item.path) ? "border-b-2 border-roxo100" : ""} ${
-                isHome && item.path === "/" ? "border-b-2 border-roxo100" : ""
-              } lg:text-lg transition-colors text-foreground hover:font-bold hover:border-b-2 font-secundaria`}
-            >
+            <li key={index}>
               <Link
                 href={`${item.path === "/" ? "/" : `/watch/${language}${item.path}`}`}
                 onClick={handleNavClick(item.path)}
+                className="nav-link"
+                aria-current={pathName.endsWith(item.path) || (isHome && item.path === "/") ? "page" : undefined}
               >
                 {item.name}
               </Link>

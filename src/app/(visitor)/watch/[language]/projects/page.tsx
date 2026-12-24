@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { ProjectTimelineSkeleton } from "@/components/Visitor/Projects/_components/project-card-skeleton";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import ProjectTimeline from "@/components/Visitor/Projects/Projects";
 import { Suspense } from "react";
 import {
@@ -72,7 +72,7 @@ export default async function Projects({ params, searchParams }: ProjectsProps) 
   return (
     <>
       <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<ProjectTimelineSkeleton />}>
+      <Suspense fallback={<PageWaiting />}>
         <ProjectTimeline language={language} filters={filters} />
       </Suspense>
     </>

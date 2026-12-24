@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import VideosContent from "@/components/Visitor/Videos/Videos";
 import {
   generateMetadata as generateSEOMetadata,
@@ -64,7 +65,7 @@ export default async function VideosPage({ params }: VideosPageProps) {
   return (
     <>
       <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<div className="w-full max-w-6xl mx-auto px-4 md:px-12 py-16 animate-pulse h-96" />}>
+      <Suspense fallback={<PageWaiting />}>
         <VideosContent language={language} />
       </Suspense>
     </>

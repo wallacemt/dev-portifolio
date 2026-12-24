@@ -1,103 +1,109 @@
 "use client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Project } from "@/types/projects";
-
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-
-import { Separator } from "@/components/ui/separator";
-import { DetailsCard } from "./details-card";
-import { CollapsibleItems } from "./collapsible-items";
-import BlurText from "@/components/blocks/TextAnimations/BlurText/BlurText";
-import { OptimizedImage } from "../../SEO/OptimizedImage";
-import { youtubeEmbedUrl } from "@/utilis/youtube";
+import { ArrowUpRightIcon, PlayIcon } from "@phosphor-icons/react";
+import Image from "next/image";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { Project } from "@/types/projects";
 import { formatProjectDate } from "@/utilis/project-date";
+import { youtubeEmbedUrl } from "@/utilis/youtube";
+import { slideClick } from "../../Hero/scene-audio";
+import { useVideoYield } from "../../Radio/use-video-yield";
+import { VideoCover } from "../../Videos/_components/video-cover";
+import "../../Page/pages.css";
+
 interface ProjectModalProps {
   project: Project;
   open: boolean;
   setOpen: () => void;
+  dateLabels?: { updatedAt: string; addedAt: string };
 }
-export function ProjectModal({ project, open, setOpen }: ProjectModalProps) {
+
+/** A capa de um vídeo a partir do endereço dele. */
+const coverOf = (video: string) => `https://i.ytimg.com/vi/${youtubeEmbedUrl(video).split("/").pop()}/hqdefault.jpg`;
+
+/** Ficha do filme: as cenas de um lado, a sinopse e os créditos do outro. */
+export function ProjectModal({ project, open, setOpen, dateLabels }: ProjectModalProps) {
   const { language } = useLanguage();
-  // ponytail: fallback for legacy records the backend hasn't migrated to `videos` yet
+  const player = useVideoYield();
+  // Registros antigos ainda não têm `videos`.
   const videos = project.videos?.length ? project.videos : project.previewVideoUrl ? [project.previewVideoUrl] : [];
-  const dateText = formatProjectDate(project, language);
+  const scenes = [...videos.map((src) => ({ src, video: true })), ...(project.screenshots.length ? project.screenshots : [project.previewImage]).filter(Boolean).map((src) => ({ src, video: false }))];
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const scene = scenes[at];
+  const links = Object.values(project.links.content).filter(({ url }) => url);
+  const show = (index: number) => {
+    slideClick();
+    setAt(index);
+    setPlaying(false);
+  };
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          fullscreen
-          className="overflow-y-auto  overflow-x-hidden flex flex-col gap-6 bg-gradient-to-b from-roxo600 to-60% to-roxo700"
-        >
-          <DialogHeader className="">
-            <DialogTitle className="text-center font-principal -mb-4 mt-6 md:mt-0 md:mb-0 text-xl md:text-3xl">
-              <BlurText
-                text={project.title}
-                className="text-Destaque flex items-center justify-center"
-                delay={150}
-                animateBy="words"
-                direction="top"
-              />
-            </DialogTitle>
-          </DialogHeader>
-          <Separator />
-
-          <div className="flex flex-col relative  min-w-full">
-            <DetailsCard />
-            <div className="max-w-6xl p-2 mx-auto gap-2 space-y-4">
-              <Carousel
-                className="w-full max-w-4xl mx-auto"
-                opts={{ loop: videos.length > 0 }}
-                autoplay={videos.length === 0 ? { dalay: 7500 } : undefined}
-              >
-                <CarouselContent>
-                  {videos.map((video) => (
-                    <CarouselItem key={video}>
-                      <div className=" flex items-center justify-center p-2">
-                        <iframe
-                          className="w-full h-[30rem]"
-                          src={youtubeEmbedUrl(video)}
-                          title={project.title}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        ></iframe>
-                      </div>
-                    </CarouselItem>
-                  ))}
-                  {project.screenshots.map((img) => (
-                    <CarouselItem key={project.id + img}>
-                      <OptimizedImage
-                        src={img}
-                        title={project.title}
-                        alt={project.title}
-                        width={1200}
-                        height={0}
-                        className="w-full max-h-4xl md:h-[25rem] rounded-lg shadow-lg"
-                      />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="md:inline-flex hidden" />
-                <CarouselNext className="md:inline-flex hidden" />
-              </Carousel>
-
-              <Separator />
-              <div className="flex flex-col relative  gap-8 space-y-4 max-w-4xl mx-auto">
-                <CollapsibleItems title={project.description.title} type={"text"} project={project} />
-                <CollapsibleItems title={project.techs.title} type={"badges"} project={project} />
-                <CollapsibleItems title={project.links.title} type="buttons" project={project} />
-                <CollapsibleItems title={project.skills.title} type="images" project={project} />
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent fullscreen data-lenis-prevent aria-describedby={undefined} className="block overflow-x-hidden overflow-y-auto border-0 bg-roxo700">
+        <div className="film-sheet">
+          <div className="min-w-0">
+            {scene && (
+              <div className="film-sheet-screen">
+                {!scene.video ? (
+                  <Image key={scene.src} src={scene.src} alt={`${project.title}, ${at + 1}/${scenes.length}`} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-contain" />
+                ) : playing ? (
+                  <iframe ref={player} src={`${youtubeEmbedUrl(scene.src)}?autoplay=1&rel=0&enablejsapi=1`} title={project.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="size-full" />
+                ) : (
+                  <button type="button" className="tube-picture" onClick={() => setPlaying(true)} aria-label={`YouTube: ${project.title}`}>
+                    <VideoCover src={coverOf(scene.src)} sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+                    <span className="tube-play" aria-hidden="true"><PlayIcon weight="fill" /></span>
+                  </button>
+                )}
               </div>
-              {dateText && (
-                <section className="flex w-fit absolute right-0 bottom-2 items-center gap-2 px-3 py-1 bg-card border border-border rounded-full">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  <span className="text-xs">{dateText}</span>
-                </section>
-              )}
-            </div>
+            )}
+            {scenes.length > 1 && (
+              <ul className="film-sheet-strip">
+                {scenes.map(({ src, video }, index) => (
+                  <li key={src}>
+                    <button type="button" onClick={() => show(index)} aria-pressed={index === at} aria-label={`${index + 1}/${scenes.length}`}>
+                      <Image src={video ? coverOf(src) : src} alt="" fill sizes="120px" className="object-cover object-top" />
+                      {video && <PlayIcon aria-hidden="true" weight="fill" className="absolute inset-0 m-auto text-xl text-[#fbf3e8] drop-shadow" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+
+          <div className="flex min-w-0 flex-col gap-6">
+            <div>
+              <DialogTitle className="font-principal text-left text-4xl leading-[1.05] text-balance text-foreground md:text-5xl">{project.title}</DialogTitle>
+              <p className="mt-3 text-sm text-foreground/70">{formatProjectDate(project, language, dateLabels)}</p>
+            </div>
+            <p className="leading-relaxed whitespace-pre-line text-foreground/90">{project.description.content}</p>
+            {links.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                {links.map(({ title, url }, index) => (
+                  <a key={title} href={url} target="_blank" rel="noopener noreferrer" className={`btn ${index ? "btn-quiet" : "btn-outline"}`}>{title} <ArrowUpRightIcon aria-hidden="true" /></a>
+                ))}
+              </div>
+            )}
+            {project.techs.content.length > 0 && (
+              <section>
+                <h3 className="mb-1 text-sm font-semibold text-roxo100">{project.techs.title}</h3>
+                <p className="leading-relaxed text-foreground/85">{project.techs.content.join(", ")}</p>
+              </section>
+            )}
+            {project.skills.content.length > 0 && (
+              <section>
+                <h3 className="mb-3 text-sm font-semibold text-roxo100">{project.skills.title}</h3>
+                <ul className="flex flex-wrap gap-x-5 gap-y-3">
+                  {project.skills.content.map((skill) => (
+                    <li key={skill.id} className="flex items-center gap-2 text-sm text-foreground/90"><Image src={skill.image} alt="" width={24} height={24} className="h-6 w-6 object-contain" />{skill.title}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

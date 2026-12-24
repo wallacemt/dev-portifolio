@@ -62,6 +62,8 @@ export interface UpdateAiConfigRequest {
 type OverviewItem = { id: string; title: string };
 export interface AdminOverview {
   newLeads: number;
+  /** Ausente enquanto a API não tiver as avaliações. */
+  pendingReviews?: number;
   projects: {
     total: number;
     active: number;

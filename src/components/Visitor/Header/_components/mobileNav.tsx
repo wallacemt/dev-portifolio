@@ -44,7 +44,7 @@ export const MobileNav = ({ menuItens, languages }: MobileNavProps) => {
     section.scrollIntoView({ behavior: "smooth" });
   };
   return (
-    <div className=" lg:hidden block z-50">
+    <div className="pointer-events-auto z-50 block lg:hidden">
       <button onClick={() => setIsOpen(true)} className="absolute cursor-pointer top-5 right-6 p-2 z-50 text-foreground">
         <PanelRightClose size={24} />
       </button>
@@ -65,7 +65,7 @@ export const MobileNav = ({ menuItens, languages }: MobileNavProps) => {
           },
           bmMenu: {
             background: "var(--color-roxo700)",
-            padding: "3rem 2rem",
+            padding: "5.5rem 2rem 3rem",
             fontFamily: "var(--font-title)",
 
             fontSize: "1.25rem",
@@ -88,27 +88,25 @@ export const MobileNav = ({ menuItens, languages }: MobileNavProps) => {
           },
         }}
       >
-        <>
-          {languages && (
-            <div className=" absolute top-4 left-4">
-              <LanguageSelector translations={languages.translation[0]} />
-            </div>
-          )}
-          {menuItens.map((item, index) => (
-            <Link
-              href={`${item.path === "/" ? "/" : `/watch/${language}${item.path}`}`}
-              key={index}
-              onClick={handleNavClick(item.path)}
-              className={`hover:text-roxo300 hover:scale-105 cursor-pointer w-full hover:border-Destaque glass rounded-2xl px-4 py-2 ${
-                pathName.endsWith(item.path) ? "ring-2 ring-Destaque" : ""
-              } ${
-                isHome && item.path === "/" ? "ring-2 ring-Destaque" : ""
-              } transition-colors text-xl text-center`}
-            >
-              {item.name}
-            </Link>
-          ))}
-        </>
+        {languages && (
+          <div className=" absolute top-4 left-4">
+            <LanguageSelector translations={languages.translation[0]} />
+          </div>
+        )}
+        {menuItens.map((item, index) => (
+          <Link
+            href={`${item.path === "/" ? "/" : `/watch/${language}${item.path}`}`}
+            key={index}
+            onClick={handleNavClick(item.path)}
+            className={`hover:text-roxo300 hover:scale-105 cursor-pointer w-full hover:border-Destaque glass rounded-2xl px-4 py-2 ${
+              pathName.endsWith(item.path) ? "ring-2 ring-Destaque" : ""
+            } ${
+              isHome && item.path === "/" ? "ring-2 ring-Destaque" : ""
+            } transition-colors text-xl text-center`}
+          >
+            {item.name}
+          </Link>
+        ))}
       </Menu>
     </div>
   );

@@ -1,0 +1,150 @@
+/* Um fundo por seção. Todos somem nas bordas de cima e de baixo, para uma tela escorrer na outra. */
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  pointer-events: none;
+}
+.backdrop :is(img, canvas) {
+  object-fit: cover;
+}
+
+.backdrop-staff {
+  background: radial-gradient(70% 60% at 85% 60%, #13315c8c, transparent), linear-gradient(#0f0624, #0d1238 60%, #0f0624);
+}
+.backdrop-staff svg {
+  position: absolute;
+  bottom: 4%;
+  width: 100%;
+  height: 52%;
+  overflow: visible;
+}
+.backdrop-staff path {
+  fill: none;
+  stroke: #9fc3ff;
+  stroke-opacity: calc(0.3 - var(--n) * 0.035);
+  transform: translateY(var(--y));
+}
+
+.backdrop-ribbons {
+  background: linear-gradient(#0f0624, #2b1038 40%, #5a2038 74%, #1f0b2e);
+}
+.backdrop-ribbons i {
+  position: absolute;
+  top: -4%;
+  left: var(--at);
+  width: clamp(14px, 1.7vw, 28px);
+  height: var(--long);
+  background: linear-gradient(90deg, #0000003d, transparent 40% 60%, #ffffff1f), var(--cloth);
+  opacity: calc(0.12 + mod(var(--n), 3) * 0.05);
+  filter: blur(calc(2px + mod(var(--n), 3) * 2px));
+  transform-origin: top;
+}
+
+.backdrop-hand {
+  background: linear-gradient(90deg, #0f0624, #1a0b14);
+}
+.backdrop-hand img {
+  left: auto !important;
+  width: min(100%, 62vw) !important;
+  object-position: 50% 42%;
+  opacity: 0.5;
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.backdrop-window {
+  background: linear-gradient(120deg, #1c0b33, #452046 55%, #5c2a3d);
+}
+.backdrop-window > div {
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.2%;
+  width: min(46vw, 760px);
+  aspect-ratio: 1.15;
+  transform: perspective(900px) rotateY(-16deg) skewY(9deg);
+  filter: blur(7px);
+  opacity: 0.5;
+}
+.backdrop-window i {
+  background: linear-gradient(160deg, #ffd79a, #f39a5e);
+}
+.backdrop-window svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.backdrop-window path {
+  fill: #4a2145;
+  transform: translate(60px, 200px) rotate(var(--turn));
+}
+
+.backdrop-shore {
+  background: #1a0b33;
+}
+/* A caixa tem a proporção da pintura: cobre a tela e as pessoas ficam na areia. */
+.backdrop-shore {
+  container-type: size;
+}
+.backdrop-shore > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+}
+.backdrop-shore :is(img, canvas) {
+  opacity: 0.8;
+}
+.backdrop-shore::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0f0624e6, #0f062499 34%, #0f062433 62%, #0f0624b3);
+}
+
+@media (max-width: 767px) {
+  .backdrop-hand img {
+    width: 100% !important;
+    opacity: 0.3;
+  }
+  .backdrop-window > div {
+    right: -12%;
+    width: 92vw;
+    opacity: 0.32;
+  }
+}
+
+/* Só se mexe a seção que está em cena. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-on] > .backdrop-staff path {
+    animation: staff-flow calc(26s + var(--n) * 5s) linear infinite;
+  }
+  [data-on] > .backdrop-ribbons i {
+    animation: ribbon-sway calc(5s + mod(var(--n), 5) * 0.9s) ease-in-out calc(var(--n) * -0.7s) infinite alternate;
+  }
+  [data-on] > .backdrop-window path {
+    animation: leaf-shadow calc(5s + var(--n) * 0.8s) ease-in-out calc(var(--n) * -1.1s) infinite alternate;
+  }
+}
+@keyframes staff-flow {
+  from { transform: translate(0, var(--y)); }
+  to { transform: translate(-960px, var(--y)); }
+}
+@keyframes ribbon-sway {
+  from { transform: rotate(-2.2deg) skewY(-2deg); }
+  to { transform: rotate(3.4deg) skewY(3deg); }
+}
+@keyframes leaf-shadow {
+  from { transform: translate(60px, 200px) rotate(calc(var(--turn) - 3deg)); }
+  to { transform: translate(66px, 196px) rotate(calc(var(--turn) + 4deg)); }
+}

@@ -6,7 +6,7 @@ import { SUPPORTED_LANGUAGES } from "@/lib/geo-language";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteURL();
 
-  const routes = ["", "/projects", "/skills", "/formation", "/services", "/videos"];
+  const routes = ["", "/projects", "/skills", "/formation", "/services", "/videos", "/reviews"];
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
 

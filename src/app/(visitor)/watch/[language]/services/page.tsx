@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { ServicesSkeleton } from "@/components/Visitor/OwnerServices/_components/services-skeleton";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import { Services } from "@/components/Visitor/OwnerServices/Services";
 import { Suspense } from "react";
 import {
@@ -70,7 +70,7 @@ export default async function OwnerServices({ params }: OwnerServicesProps) {
   return (
     <>
       <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<ServicesSkeleton />}>
+      <Suspense fallback={<PageWaiting />}>
         <Services language={language} />
       </Suspense>
     </>

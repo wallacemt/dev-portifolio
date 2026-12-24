@@ -1,0 +1,479 @@
+/* Páginas internas: cada uma é um lugar da cidade ou do quarto. */
+
+/* O <main> encolhe até o conteúdo: aqui ele ocupa a tela, e a arte passa por baixo do menu. */
+main:has(> .panel-free) {
+  width: 100%;
+}
+main:has(> .panel-free.panel-bleed, > .page-top) {
+  width: 100%;
+  margin-top: -64px;
+  padding-top: 0;
+}
+.page-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(26rem, 74svh, 46rem);
+  overflow: hidden;
+  mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+}
+.page-hero-art {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.page-hero-art :is(img, canvas) {
+  object-fit: cover;
+}
+.page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0f062480, transparent 26%), linear-gradient(80deg, #0f0624e0 8%, #0f062473 46%, transparent 70%);
+}
+.page-hero-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(0.75rem, 2svh, 1.25rem);
+  width: min(100% - 48px, 72rem);
+  margin-inline: auto;
+  padding: 96px 0 clamp(2.5rem, 8svh, 5rem);
+}
+.page-hero-studio :is(img, canvas) {
+  object-position: 100% 92%;
+}
+.page-hero-church :is(img, canvas) {
+  object-position: 80% 42%;
+}
+.page-hero-photo {
+  background: linear-gradient(90deg, #0f0624, #1a0b14);
+}
+.page-hero-photo .page-hero-art {
+  left: auto;
+  width: min(100%, 58vw);
+  mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent, #000 45%);
+  mask-composite: intersect;
+}
+.page-hero-photo img {
+  object-position: 50% 48%;
+}
+.page-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(1.5rem, 4vw, 2.75rem);
+  margin-top: 0.5rem;
+}
+.page-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.page-stats dt {
+  color: #fbf3e8d9;
+  font-size: 0.9rem;
+}
+.page-stats dd {
+  color: var(--ambar);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+/* Projetos: título na tela do cinema, filtros na plateia. */
+.film.title-card {
+  display: grid;
+  place-items: center;
+  padding: 6%;
+  background:
+    radial-gradient(circle, transparent 0 40%, #ffffff14 40.3% 40.8%, transparent 41.1%),
+    radial-gradient(90% 90% at 50% 45%, #6a35ad, #2a0f54);
+}
+.title-card h1 {
+  grid-area: 1 / 1;
+  color: #fff4df;
+  font-size: clamp(2rem, 5.6vw, 6.25rem);
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 0.6em #ffdca866;
+}
+.page-filters {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 26rem;
+}
+.page-filters :is(input, select) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #fbf3e859;
+  border-radius: 8px;
+  background: #0f0624cc;
+  color: #fbf3e8;
+  font-size: 1rem;
+  text-transform: none;
+}
+.page-filters select option {
+  background: #1a0c36;
+}
+.page-filters ::placeholder {
+  color: #fbf3e8bf;
+}
+.page-filters :focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.page-filters .btn {
+  justify-self: start;
+}
+.reels {
+  display: grid;
+  gap: clamp(3rem, 8svh, 5.5rem) clamp(1.75rem, 4vw, 3.5rem);
+}
+/* Película com os furos em cima e embaixo. */
+.reel-strip {
+  display: block;
+  width: 100%;
+  padding-block: 20px;
+  background:
+    linear-gradient(#0b0418, #0b0418) 0 20px / 100% calc(100% - 40px) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #f4ead829 9px 21px, transparent 21px 30px) 0 6px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #f4ead829 9px 21px, transparent 21px 30px) 0 calc(100% - 6px) / 100% 8px no-repeat,
+    #0b0418;
+  transition: background-position 0.9s var(--soft);
+}
+.reel-strip:focus-visible,
+.tape:focus-visible,
+.film-sheet-strip button:focus-visible,
+.skill summary:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+.reel-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9.5;
+}
+.reel-text {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding-top: 1.25rem;
+}
+@media (hover: hover) {
+  .reel-strip:hover {
+    /* O filme anda um quadro. */
+    background-position: 0 20px, 30px 6px, 30px calc(100% - 6px), 0 0;
+  }
+}
+
+/* Ficha do projeto */
+.film-sheet {
+  display: grid;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: 4rem 0 3rem;
+}
+.film-sheet-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #0b0418;
+}
+.film-sheet-strip {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.film-sheet-strip button {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 56px;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity 0.4s;
+}
+.film-sheet-strip button:is([aria-pressed="true"], :hover, :focus-visible) {
+  opacity: 1;
+}
+.film-sheet-strip button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ambar);
+}
+
+/* Habilidades: cordas por área. */
+.stacks {
+  display: grid;
+  gap: clamp(3rem, 9svh, 6rem);
+}
+.stacks section {
+  display: grid;
+  gap: 1.25rem;
+}
+.stacks h2 {
+  color: #fbf3e8;
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1.08;
+}
+.stacks ul {
+  display: grid;
+  align-items: start;
+  column-gap: 2.5rem;
+}
+.skill summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 64px;
+  list-style: none;
+}
+.skill summary::-webkit-details-marker {
+  display: none;
+}
+.skill-name {
+  flex: 1;
+  color: #fbf3e8;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.skill svg {
+  position: absolute;
+  inset: auto 0 -9px;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+  pointer-events: none;
+}
+.skill svg path {
+  fill: none;
+  stroke: #e6c79a80;
+  stroke-width: 1.4;
+}
+/* A vibração aparece por cima da corda parada. */
+.skill svg path + path {
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+.skill[open] svg path {
+  stroke: var(--ambar);
+  stroke-width: 2.2;
+}
+.skill .string-peg {
+  width: 38px;
+}
+.skill .string-peg img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+}
+.skill[open] .string-peg {
+  rotate: 24deg;
+}
+.skill-more {
+  padding: 1rem 0 1.25rem;
+  color: #fbf3e8d9;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Serviços: uma pincelada por linha. */
+.works li {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 6svh, 3.5rem);
+  scroll-margin-top: 80px;
+}
+.works li + li {
+  border-top: 1px solid #fbf3e826;
+}
+.works h2 {
+  position: relative;
+  width: fit-content;
+  padding-bottom: 0.5rem;
+  color: #fbf3e8;
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  line-height: 1.1;
+}
+.works h2 svg {
+  position: absolute;
+  inset: auto 0 -0.35rem;
+  width: 100%;
+  height: 16px;
+  overflow: visible;
+}
+.works path {
+  fill: none;
+  stroke: var(--paint);
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.works dl {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.works dt {
+  color: var(--textura-roxo-1-1-hex);
+  font-size: 0.875rem;
+}
+.works dd {
+  color: #fbf3e8;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Formação: os anos na margem. */
+.studies li {
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  padding-block: clamp(1.75rem, 5svh, 2.75rem);
+}
+.studies li + li {
+  border-top: 1px solid #fbf3e826;
+}
+.studies-years {
+  color: var(--ambar);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.studies h2 {
+  color: #fbf3e8;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.studies-school {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block: 0.5rem 0.75rem;
+  color: var(--textura-roxo-1-1-hex);
+}
+.studies-school img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.studies-facts {
+  color: #fbf3e8d9;
+}
+
+/* Vídeos: a prateleira de fitas. */
+.tapes {
+  display: grid;
+  gap: 2.25rem 1.75rem;
+}
+.tape {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+}
+/* Lombada da fita, com a etiqueta à esquerda. */
+.tape-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  border-left: 14px solid #4a2a86;
+  aspect-ratio: 16 / 9;
+  background: #160a2a;
+  box-shadow: inset 1px 0 #ffffff1f, 0 22px 30px -22px #05010f;
+}
+.tape[aria-current] .tape-cover {
+  border-left-color: var(--ambar);
+}
+.tape-title {
+  color: #fbf3e8;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+  .page-hero::after {
+    background: linear-gradient(#0f062480, transparent 30%, #0f0624cc 62%, #0f0624e6);
+  }
+  .page-hero-photo .page-hero-art {
+    width: 100%;
+    mask-image: linear-gradient(#000 45%, transparent 92%);
+  }
+  .page-hero-studio :is(img, canvas) {
+    object-position: 82% 60%;
+  }
+}
+@media (min-width: 640px) {
+  .stacks ul,
+  .tapes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 768px) {
+  .page-hero-text {
+    padding-inline: 3rem;
+  }
+  .works li {
+    grid-template-columns: 1.7fr 1fr;
+    gap: 3rem;
+  }
+  .studies li {
+    grid-template-columns: 11rem 1fr 11rem;
+  }
+}
+@media (min-width: 1024px) {
+  .reels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reels li:first-child {
+    grid-column: 1 / -1;
+  }
+  .reels li:first-child .reel {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .film-sheet {
+    grid-template-columns: 1.65fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .stacks section {
+    grid-template-columns: 15rem 1fr;
+    gap: 3rem;
+  }
+  .stacks h2 {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+  }
+  .tapes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .works path {
+    stroke-dasharray: 1;
+    animation: brush 1s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 32%;
+  }
+  .page-hero-art {
+    animation: hero-settle 2.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+}
+@keyframes brush {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hero-settle {
+  from { scale: 1.06; }
+}

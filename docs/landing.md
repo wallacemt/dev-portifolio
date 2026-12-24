@@ -1,0 +1,230 @@
+# Landing e páginas internas: como alterar e expandir
+
+As [páginas internas](#páginas-internas) usam as mesmas peças. A landing tem duas partes:
+
+- **Hero** (`src/components/Visitor/Hero/`): o quarto em Salvador, com hora real, som e objetos.
+- **Seções** (`src/components/Visitor/Landing/`): uma lista em `landing-sections.tsx`.
+
+## Seções
+
+`LANDING_PANELS` define as telas e a ordem delas. Cada tela tem uma seção, ou duas quando são curtas (Trajetória e números). Cada seção carrega sozinha: se uma falhar ou demorar, as outras continuam.
+
+| Quero | Faço |
+|---|---|
+| Reordenar | Mudo a posição na lista |
+| Tirar | Removo o item da lista |
+| Esconder quando não há conteúdo | O `Component` devolve `null` |
+| Adicionar | Sigo os passos abaixo |
+
+### Uma tela por seção
+
+Cada item da lista vira um `Panel` com a altura do dispositivo. Se o conteúdo não couber, o painel cresce.
+
+| Onde | Como a página anda |
+|---|---|
+| Computador com mouse, a partir de 1024×600 | Um gesto da roda ou do teclado leva à próxima tela (`stage.tsx`). Painel mais alto que a tela rola livre até o fim |
+| Toque | Encaixe do próprio navegador (`scroll-snap`, em `stage.css`) |
+| Janela baixa ou menos movimento | Rolagem comum |
+
+Para o conteúdo caber, use medidas ligadas à altura (`svh`), como em `.string-row`. No celular, prefira o trilho lateral (`rail`) a empilhar cartões. Confira em 1440×900, 1366×650, 768×1024, 375×812 e 375×667.
+
+**Coreografia:** marque o elemento com `act` e dê a ordem de entrada em `--i`. O movimento padrão é subir; `act-title` sobe de trás de uma máscara. Tudo isso fica em `stage.css`, e as animações próprias de cada cena, em `scenes.css`; não use `whileInView` nas seções.
+
+### Adicionar uma seção (ex.: ebooks, cursos, roupas)
+
+1. Crie o visual em `Landing/_components/<nome>-section.tsx`. Para uma seção com pintura, copie `latest-video-section.tsx` e veja "Cenas pintadas".
+2. Se os dados vêm da API, crie a busca em `src/services/`.
+3. Adicione os textos no backend, em `src/i18n/<idioma>.json`, chave `landing`, nos 8 idiomas, e o tipo em `LandingTexts` (`src/services/uiTexts.ts`).
+4. Registre na lista:
+
+```tsx
+{
+  id: "ebooks",
+  anchor: "ebooks", // para links "#ebooks"
+  sections: [
+    {
+      id: "ebooks",
+      Component: ({ language }) =>
+        withRetry(language, "sectionError", () => getEbooks(language), (ebooks, texts) =>
+          ebooks.length ? <EbooksSection ebooks={ebooks} texts={texts} /> : null,
+        ),
+    },
+  ],
+},
+```
+
+Para vender, comece com imagem, texto, preço e link para uma plataforma de venda. Carrinho, pagamento e estoque pedem um projeto próprio, não uma seção.
+
+### Cenas pintadas (cinema e TV)
+
+Os projetos passam em um cinema ao ar livre e o último vídeo, na TV do quarto. As duas usam `PaintedStage`: uma pintura com uma tela em branco, e o conteúdo de verdade por cima. A cor do que está na tela ilumina a parede.
+
+Cada cena tem duas artes em `painted-scenes.ts`: `wide` (janela deitada, texto ao lado) e `tall` (celular e tablet em pé, texto embaixo). Para trocar uma arte:
+
+1. A tela em branco precisa ser vista de frente, em 16:9, sem nada na frente dela.
+2. Salve em `public/landing/`, com nome novo se a antiga já foi publicada.
+3. Meça a tela em pixels e atualize `screen`.
+
+Em pé, quando falta altura para o texto, a arte sobe e escurece atrás dele. Os limites são `--text-h` e `--lift-max`, no início do `scenes.css`: ajuste-os se o texto da seção crescer.
+
+- **Cinema** (`featured-projects-section.tsx`): mostra a capa e as capturas de cada projeto, na ordem do painel. Tocar na tela passa para a próxima.
+- **TV** (`latest-video-section.tsx` e a página de vídeos): os botões pintados funcionam. O de cima liga e desliga, o de baixo troca de canal; o estado fica em `Videos/_components/television.tsx`. O YouTube só carrega depois do clique. O gato em cima dela é um sprite (`VisitingCat`), não faz parte da pintura.
+
+### Sobre
+
+A foto, a frase e o texto ficam em `Abbout/` (`Portrait.tsx`, `about.css`). As fotos são `public/landing/retrato-*.jpg`; a frase é o texto `landing` do backend e o resumo vem do painel (**Conta**). Os botões e o currículo ficam só no hero.
+
+As fotos passam sozinhas a cada 6,5 s, com uma fusão lenta. Param com o mouse, o foco, o botão de pausa ou fora da tela, e não andam para quem pede menos movimento. Para incluir uma foto, ponha o arquivo em `public/landing/` e um item na lista de `Abbout/index.tsx`.
+
+### Recados (avaliações)
+
+Os arquivos ficam em `Visitor/Reviews/`. Na landing, um varal de cordéis (`Clothesline.tsx`) anda sozinho com os 24 recados mais recentes; para com o mouse, o foco, um recado aberto ou o botão de pausa, e pode ser arrastado (`use-moving-line.ts`). Com menos de 4 recados, ou com movimento reduzido, ele fica parado. "Ver todos" leva a `/watch/<idioma>/reviews`, com filtros na URL e 24 recados por vez (`review-wall.tsx`). Quem escreve escolhe a figura e a cor do papel, com prévia (`review-form.tsx`). As figuras ficam em `woodcut.tsx` (três em SVG e doze em `public/reviews/xilogravuras.webp`, folha 4×3) e as cores, em `review-dialog.tsx`. As duas listas precisam ser iguais às de `REVIEW_FIGURES` e `REVIEW_COLORS`, no `reviewValidation.ts` do backend. Recado sem escolha recebe uma combinação pela posição.
+
+Todo recado chega como pendente e só aparece depois de publicado em `/owner/reviews`. Ele é exibido no idioma em que foi escrito: são dados pessoais, não vão para a tradução.
+
+### Fundos
+
+Cada seção sem pintura tem um fundo próprio em `backdrops.tsx`, posto como primeiro item do painel.
+
+### Trajetória
+
+Uma partitura (`journey-section.tsx`): cada trabalho ou formação é uma nota que começa no mês de início e dura o mesmo que a etapa. O conteúdo vem do painel, em **Experiência** e **Formação**, até 8 etapas; trabalhos têm prioridade. Sem data de fim, ou com a formação não concluída, a nota vai até hoje. O logotipo vem da formação, e os números sobem até o valor quando a tela aparece (`tally.tsx`). As contas ficam em `journey.ts`, testadas em `tests/journey.test.js`.
+
+### Certificações e selos
+
+Medalhas penduradas em fitas do Bonfim (`awards-section.tsx`), com o conteúdo de **Certificações** (até 4) e **Badges** (até 5). Certificação vencida sai da landing sozinha. O link leva à credencial.
+
+### Dados para recrutadores
+
+A tela de contato mostra a que você está aberto e o prazo de resposta (os dois vêm de **Conta**), além da cidade, que é um texto do backend (`landing.basedIn`).
+
+### Cordas da stack
+
+Cada tecnologia é uma corda (`skills-highlights-section.tsx`): quanto mais projetos, mais grave, mais grossa e mais à direita fica a marcação. Clicar ou tocar em uma corda sempre soa; passar o mouse por cima só soa com o som do site ligado. O nome leva aos projetos daquela tecnologia.
+
+### Além do código
+
+O conteúdo vem do painel, em **Interesses**: uma sala por categoria (`beyond-code-section.tsx`) e um quadro por item, que passa sozinho a cada 6 s. Todo item ativo aparece: primeiro os "No momento", depois os favoritos e o resto. Categoria vazia não aparece; sem nenhum item, a seção some.
+
+O quadro é achado pelo título em `interest-art.ts` e fica em `public/interests/quadros/`. São pinturas que lembram a obra, sem capa nem personagem oficial. Título novo sem quadro usa o objeto da categoria (`CATEGORY_OBJECT`); renomear um item no painel exige ajustar o título nesse arquivo. O player do Spotify só carrega depois do clique.
+
+## Hero
+
+Quase tudo está em `Hero/scene.config.ts`.
+
+### Trocar a arte
+
+1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra.
+2. Se a arte antiga já foi publicada, use um **nome de arquivo novo** e atualize o `scene.config.ts`: as imagens ficam em cache por um ano.
+3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `RECORD`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
+4. A tela do cavalete e a dica do disco têm posição própria em `hero.module.css` (`.paint`, `.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
+
+### Adicionar um objeto
+
+1. Adicione o item em `OBJECTS`, com `id` e `rect`. Se ele não está pintado na arte, coloque um PNG transparente em `public/hero/` e informe `image`.
+2. Inclua o `id` no tipo `ObjectId`.
+3. Dê a ele um destino (`href: "#ebooks"`) ou uma reação em `actions`, no `HeroScene.tsx`.
+4. Adicione o rótulo em `hero.scene.<id>` nos 8 idiomas do backend e em `SCENE_FALLBACK`. Ele é o nome lido por leitores de tela.
+
+### Rádio
+
+`Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe a música. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
+
+- As faixas ficam em `TRACK_SETS`, no `scene.config.ts`. A primeira combina com a hora em Salvador; depois todas se revezam, sem repetir a última (`queue.ts`, testado em `tests/radio.test.js`).
+- Um vídeo tocando pausa a rádio (`use-video-yield.ts`).
+- O cartão pausa, pula, lista as músicas que já tocaram (clique para voltar a uma) e leva à música inteira no YouTube Music, por busca de título e artista.
+- Fechar o cartão com o nome da faixa faz ele não abrir mais sozinho.
+
+Os arquivos ficam em `public/audio/hero/` e são **ignorados pelo git**: hoje são gravações comerciais, sem licença para publicação. Sem o arquivo, o site funciona só com o som ambiente. Com a licença resolvida, tire a regra do `.gitignore`.
+
+### Som de cada seção
+
+`Panel` recebe `cue`: o som toca quando a tela aparece, se o som do site estiver ligado, e a música baixa um pouco. Os sons são gerados no navegador, em `Radio/cues.ts`. Mar, chuva, agulha, violino e gato ficam em `Hero/scene-audio.ts`.
+
+### Imagens que se mexem
+
+`LivingImage` (`Visitor/Living/`) desenha a pintura com WebGL e move só o que a máscara marca: mar, nuvens e folhas. A máscara é um PNG do mesmo enquadramento da arte (`mascara-*.png`). Trocou a arte, refaça a máscara. Sem WebGL ou com menos movimento, fica a imagem parada.
+
+### Vista da janela
+
+Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá para olhar em volta com o mouse, o dedo ou as setas e aproximar com a roda; as contas ficam em `look-around.ts`, testadas em `tests/look-around.test.js`. Sem ninguém mexer, os controles somem e a vista passeia sozinha. Esc fecha.
+
+### Pessoas, barcos e aves
+
+`Living/Life.tsx` põe figuras sobre as pinturas: `ShoreLife` na praia e `StreetLife` na rua. Posições e tamanhos são em % da arte, então trocou a arte, ajuste-os. As folhas `public/life/*.webp` têm 4×2 casas quadradas, com os pés na base da casa. De noite ou com chuva, a praia esvazia.
+
+### Barra de rolagem
+
+`Atmosphere/ScrollString.tsx` substitui a barra do navegador por uma corda de violino, com um traste por tela. Solta entre duas telas, ela leva à mais próxima (`nearestStop`, em `lib/panel-stops.ts`).
+
+### Horários
+
+Ficam em `scene-time.ts`: quando anoitece, e em que período cada faixa toca. Para conferir qualquer hora, abra `/watch/pt?hora=2.5` (2h30 da madrugada).
+
+### Clima
+
+A chuva só aparece quando chove de verdade em Salvador. `src/services/weather.ts` consulta a Open-Meteo (sem chave, guardada por 10 minutos) e `/api/weather` confirma no navegador. Se a consulta falhar, o céu fica limpo. O clima muda a paisagem, o som, o relógio digital da janela (`DeskClock.tsx`) e a rua do contato.
+
+Para conferir, abra `/watch/pt?clima=chuva` ou `?clima=limpo`; combina com a hora: `?hora=23&clima=chuva`.
+
+### Gato
+
+`cat-moods.ts` tem as folhas de quadros (`CAT_SHEETS`), os estados (`CAT_MOODS`) e o que cada clique provoca (`catReaction`). Uma folha é uma imagem com quadros do mesmo tamanho, lado a lado e com as patas na mesma linha. A posição no parapeito é `CAT`, no `scene.config.ts`.
+
+### Cena final
+
+A rua do contato fica em `Landing/_components/landing-cta-section.tsx`, com `rua-noite-limpa.jpg` no computador e `rua-noite-limpa-celular.jpg` no celular. Quando chove, entram `rua.jpg` e `rua-celular.jpg`. O texto fica do lado escuro da arte. Nuvens, lua, luz da janela e violonista ficam em `street.css`, em % da arte. A máscara da rua marca só a água: folhas marcadas entortavam as paredes.
+
+### Abertura
+
+`SceneIntro.tsx` mantém a cortina fechada até os músicos estarem prontos. As quatro cordas mostram o que falta: página, arte do quarto, gato e música (`use-overture.ts`). Com tudo carregado, as cordas vibram, a cortina se recolhe, o disco voa até a vitrola e o nome pousa no título.
+
+Os tempos ficam no topo do arquivo: `FIRST` (primeira vez: no mínimo 3,6 s fechada e 1,5 s em "Tudo pronto"), `AGAIN` (página recarregada na mesma visita) e `MAX_MS` (12 s, para conexão muito lenta). Regras a manter:
+
+- é uma cortina sobre o conteúdo, nunca no lugar dele: buscadores precisam do texto no HTML;
+- termina com um clique ou Esc, e não se repete ao voltar de outra página do site;
+- música que falha ou modo de economia de dados não seguram a cortina;
+- não aparece para quem pede menos movimento.
+
+### Rodapé
+
+`components/Visitor/Footer/` aparece em todas as páginas. Cada janela da fachada é um dia no GitHub, das semanas mais recentes que cabem na tela. Os textos vêm do contexto `footer` do backend, e `FOOTER_FALLBACK` cobre a falta dele. O gato na cama é `sleepy-cat.tsx`, com os quadros em `public/life/gato-cama.webp`.
+
+### Fitas e botão de som
+
+Os textos abaixo do nome ficam em fitas do Bonfim: `<Ribbon color="rosa | amarela | azul">`. As cores estão em `.ribbon`, no `hero.module.css`. O botão de som é o ícone de disco em `SoundButton.tsx`.
+
+## Páginas internas
+
+Cada página é um lugar. O visual delas fica em `Visitor/Page/pages.css`, e os painéis usam `free`: altura livre e rolagem comum.
+
+| Página | Lugar | Arquivo principal |
+|---|---|---|
+| Projetos | Cinema; cada projeto é uma película | `Projects/Projects.tsx` |
+| Habilidades | Violino; cada habilidade é uma corda que vibra e toca | `Skills/Skills.tsx` |
+| Serviços | Ateliê; cada serviço tem uma pincelada, prazo e valores | `OwnerServices/Services.tsx` |
+| Formação | Igreja na ladeira; estudos por ano e medalhas | `Formations/Formations.tsx` |
+| Vídeos | TV do quarto; a fita escolhida toca nela | `Videos/_components/video-shelf.tsx` |
+
+- Abertura com pintura ou foto: `PageHero` (`art`, `cue`, título e descrição).
+- Os rótulos vêm do contexto `pages` do backend; `PAGES_FALLBACK` cobre a falta dele. `getPageTexts` traz esses e os da landing.
+- A ficha do projeto (`project-modal-view.tsx`) é a mesma na landing e na página de projetos.
+
+## Aparência
+
+As cores, os botões e os cursores da área pública ficam em `src/app/globals.css`, sob `.visitor`. O admin não é afetado.
+
+| Uso | Classe |
+|---|---|
+| Ação principal, uma por tela | `btn btn-primary` |
+| Ação secundária | `btn btn-outline` ou `btn btn-quiet` |
+| Botão só com ícone | `btn btn-icon` |
+| Link no texto ou no fim da seção | `link-line` |
+| Cartão com luz que segue o cursor | `lit` |
+
+- Título de seção: `Landing/_components/section-heading.tsx`.
+- Fontes: `visitorClasses`, em `src/components/shared-head.tsx` (Bodoni Moda nos títulos, Libre Franklin no texto).
+- Rolagem suave, luz do cursor e estrela do clique: `components/Visitor/Atmosphere/Atmosphere.tsx`. Ficam desligadas para quem pede menos movimento.
+- Cursores: `public/cursor/`.
+- Dica junto ao cursor: atributo `data-tip` no elemento, com o texto já traduzido (`Atmosphere/cursor-tip.ts`).
+- O menu some ao descer a página e volta ao subir (`Header/_components/hiding-header.tsx`).

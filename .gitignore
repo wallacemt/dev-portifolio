@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# faixas do hero: gravações comerciais, só entram no git com licença (docs/landing.md)
+/public/audio/hero/*.mp3

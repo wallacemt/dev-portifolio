@@ -1,5 +1,6 @@
 "use client";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import { htmlLang } from "@/lib/html-lang";
 import { Formation } from "@/types/formations";
 import { useFormations } from "../../Formations/useFormations";
 import { FormationStats } from "../../Formations/_components/formation-stats";
@@ -15,18 +16,12 @@ interface LandingStatsSectionProps {
   language: string;
 }
 
-export function LandingStatsSection({ formations, texts }: LandingStatsSectionProps) {
+export function LandingStatsSection({ formations, texts, language }: LandingStatsSectionProps) {
   const { getFormationStats } = useFormations();
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5 }}
-      className="w-full max-w-6xl mx-auto px-4 md:px-12 py-8"
-    >
-      <FormationStats stats={getFormationStats(formations)} texts={{ stats: texts }} />
-    </motion.section>
+    <div className="act [&>dl]:mb-0 [&>dl]:gap-y-2 [&_dd]:text-[clamp(1.9rem,min(4.4vw,7svh),3.6rem)] [&_dd]:leading-none" style={{ "--i": 8 } as CSSProperties}>
+      <FormationStats stats={getFormationStats(formations)} texts={{ stats: texts }} locale={htmlLang(language)} />
+    </div>
   );
 }

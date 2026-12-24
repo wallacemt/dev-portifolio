@@ -256,3 +256,280 @@
     backdrop-filter: blur(24px) saturate(1.6);
   }
 }
+
+/* ---------- Área pública ---------- */
+.visitor {
+  --foreground: #fbf3e8;
+  --Destaque: #ff6a4d;
+  --textura-roxo-1-hex: #c99bff;
+  --textura-roxo-1-1-hex: #d9b8ff;
+  --textura-roxo-2-hex: #8a43d6;
+  --textura-roxo-2-2-hex: #b57cf5;
+  --textura-roxo-3-hex: #2d1059;
+  --textura-roxo-4-hex: #1d0b3e;
+  --textura-roxo-5-hex: #0f0624;
+  /* Luz de abajur, brasa e bougainville: aparecem só onde há ação ou destaque. */
+  --ambar: #ffb865;
+  --brasa: #f2703d;
+  --rosa: #f08bb4;
+  --card: #1a0c36;
+  --popover: #1a0c36;
+  --border: #fbf3e81f;
+  --muted-foreground: #bfb0cf;
+  --glass-bg: #1d0b3e99;
+  --glass-highlight: #ffd9b01a;
+  --glass-border: #fbf3e81f;
+  --font-monoT: var(--font-textBody);
+  --soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-soft: 0 1px 2px #05010f4d, 0 18px 44px -22px #05010fb3;
+  accent-color: var(--ambar);
+}
+/* Arrastar na página não pinta o texto; campos e o que serve para copiar continuam selecionáveis. */
+.visitor {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.visitor :is(input, textarea, [contenteditable], a[href^="mailto:"], .selectable) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.visitor :is(img, a) {
+  -webkit-user-drag: none;
+}
+.visitor ::selection {
+  background: var(--ambar);
+  color: #1d0b3e;
+}
+.visitor .font-principal {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.visitor ::-webkit-scrollbar-thumb {
+  background-color: #8a43d6;
+}
+/* Chão comum das páginas; cada seção da landing põe o próprio fundo por cima. */
+.visitor-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60vw 50vh at 88% 8%, #f2703d1f, transparent 70%),
+    radial-gradient(70vw 60vh at 5% 95%, #8a43d62e, transparent 70%),
+    linear-gradient(#150a2c, #0f0624);
+}
+
+.site-header {
+  transition: translate 0.55s var(--soft);
+}
+.site-header[data-away="true"] {
+  translate: 0 -110%;
+}
+
+/* Dica junto ao ponteiro */
+.cursor-tip {
+  position: fixed;
+  z-index: 95;
+  top: 0;
+  left: 0;
+  max-width: min(20rem, 80vw);
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  background: #fbf3e8;
+  color: #241044;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.cursor-tip[data-on] {
+  opacity: 1;
+}
+
+@layer components {
+  .btn {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.5rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform 0.5s var(--soft), box-shadow 0.5s var(--soft), border-color 0.4s, background-color 0.4s;
+  }
+  /* A luz segue o ponteiro por dentro do botão. */
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120px circle at var(--mx) var(--my), #fff8, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  .btn:active {
+    transform: scale(0.975);
+    transition-duration: 0.12s;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .btn-primary {
+    background: linear-gradient(120deg, #ffd9a3, var(--ambar) 55%, #f79a5b);
+    color: #241044;
+    box-shadow: 0 10px 30px -14px #f2703d99;
+  }
+  .btn-primary:has(.btn-icon) {
+    padding-right: 0.5rem;
+  }
+  .btn-icon {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 9px;
+    border-radius: 50%;
+    background: #241044;
+    color: #ffe3bd;
+  }
+  .btn-outline {
+    border-color: #fbf3e840;
+    background-color: #1d0b3e59;
+    color: var(--foreground);
+  }
+  .btn-outline::before {
+    background: radial-gradient(140px circle at var(--mx) var(--my), #c99bff4d, transparent 70%);
+  }
+  .btn-quiet,
+  .link-line {
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 100% 1px no-repeat;
+    transition: background-size 0.6s var(--soft), color 0.4s;
+  }
+  .btn-quiet {
+    padding-inline: 0.2rem;
+    border-radius: 0;
+  }
+  .btn-quiet::before {
+    display: none;
+  }
+
+  .nav-link {
+    display: block;
+    padding-block: 0.35rem;
+    background: linear-gradient(var(--ambar), var(--ambar)) 50% 100% / 0 1.5px no-repeat;
+    transition: background-size 0.6s var(--soft), color 0.4s;
+  }
+  .nav-link[aria-current="page"] {
+    background-size: 100% 1.5px;
+  }
+  .nav-link:hover {
+    color: var(--ambar);
+    background-size: 60% 1.5px;
+  }
+
+  /* Cartão que acende na borda, perto do ponteiro. */
+  .lit {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    box-shadow: var(--shadow-soft);
+  }
+  .lit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--mx) var(--my), #ffc98a, #c99bff66 45%, #fbf3e81f 75%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.35;
+    transition: opacity 0.6s;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .btn:hover::before {
+      opacity: 0.6;
+    }
+    .lit:hover::after {
+      opacity: 0.8;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 12px 32px -14px #f2703db3;
+    }
+    .btn-outline:hover {
+      border-color: #ffb86599;
+    }
+    .btn-quiet:hover,
+    .link-line:hover {
+      background-size: 28% 1px;
+      color: var(--ambar);
+    }
+  }
+}
+
+/* Cursor: a ponta escura e marfim acende em âmbar no que é clicável; na cena, vira o gesto do objeto. */
+@media (hover: hover) and (pointer: fine) {
+  .visitor,
+  .visitor body {
+    cursor: url("/cursor/default.png") 3 3, auto;
+  }
+  .visitor :is(a, button, [role="button"], select, summary, label[for]):not(:disabled) {
+    cursor: url("/cursor/pointer.png") 3 3, pointer;
+  }
+  .visitor :is([data-object="violin"], .strings-board) {
+    cursor: url("/cursor/arco.png") 4 4, pointer;
+  }
+  .visitor [data-object="easel"] {
+    cursor: url("/cursor/pincel.png") 2 2, pointer;
+  }
+  .visitor [data-mood] {
+    cursor: url("/cursor/carinho.png") 16 16, pointer;
+  }
+  .visitor :is(input, textarea) {
+    cursor: text;
+  }
+}
+.click-star {
+  position: fixed;
+  z-index: 90;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  background: var(--ambar);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  pointer-events: none;
+  animation: click-star 0.55s var(--soft) forwards;
+}
+@keyframes click-star {
+  from { transform: scale(0.2) rotate(-20deg); opacity: 0.95; }
+  to { transform: scale(1.25) rotate(25deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visitor .btn,
+  .visitor .btn *,
+  .visitor .lit {
+    transition: none;
+  }
+  .click-star {
+    display: none;
+  }
+}
+
+
+/* O menu acompanha a página: precisa ser legível sobre qualquer seção. */
+.visitor .nav-glass {
+  background: linear-gradient(135deg, #ffffff14, transparent 55%), #1a0838bf;
+  backdrop-filter: blur(18px) saturate(1.4);
+}

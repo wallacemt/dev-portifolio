@@ -13,4 +13,6 @@ export interface Interest {
   embedUrl: string | null;
   active: boolean;
 }
+/** O que a área pública recebe. */
+export type PublicInterest = Omit<Interest, "translateTitle" | "active">;
 export type InterestInput = Omit<Interest, "id">;

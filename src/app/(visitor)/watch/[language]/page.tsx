@@ -1,8 +1,6 @@
 import { Metadata } from "next";
-import { Suspense } from "react";
-import { Abbout } from "@/components/Visitor/Abbout";
+import { Hero } from "@/components/Visitor/Hero/Hero";
 import { LandingExtras } from "@/components/Visitor/Landing/LandingExtras";
-import { LandingExtrasSkeleton } from "@/components/Visitor/Landing/_components/landing-extras-skeleton";
 import { getOwner } from "@/services/ownerApi";
 import { generateMetadata as generateSEOMetadata, getLanguageSpecificContent } from "@/lib/seo-utils";
 import { getSiteURL } from "@/lib/axios";
@@ -55,12 +53,11 @@ export default async function HomePage({ params }: { params: Promise<{ language:
     const { language } = await params;
     const ownerRes = await getOwner(language);
     return (
-      <>
-        <Abbout owner={ownerRes} language={language} />
-        <Suspense fallback={<LandingExtrasSkeleton />}>
-          <LandingExtras language={language} />
-        </Suspense>
-      </>
+      // O <main> encolhe até o conteúdo; a largura explícita (menos o p-6 dele) deixa o hero ocupar a tela.
+      <div className="w-[calc(100vw-48px)]">
+        <Hero owner={ownerRes} language={language} />
+        <LandingExtras owner={ownerRes} language={language} />
+      </div>
     );
   } catch (e) {
     console.error(e);

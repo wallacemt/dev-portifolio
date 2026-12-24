@@ -1,81 +1,133 @@
 "use client";
-import type { LandingTexts } from "@/services/uiTexts";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useCallback, useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { SkillWithCount } from "@/utilis/skill-project-count";
+import type { LandingTexts } from "@/services/uiTexts";
+import type { SkillWithCount } from "@/utilis/skill-project-count";
+import { isSoundOn, pluckNote } from "../../Hero/scene-audio";
+import { SectionHeading } from "./section-heading";
+import "../scenes.css";
 
 interface SkillsHighlightsSectionProps {
   texts: LandingTexts;
   skills: SkillWithCount[];
 }
 
-// Every 3rd tile spans two columns so the grid reads as an uneven bento
-// layout instead of a flat icon wall.
-function tileSpan(index: number) {
-  return index % 3 === 0 ? "sm:col-span-2" : "";
+/** Escala pentatônica: qualquer sequência de cordas soa bem. */
+const SCALE = [196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+const RING_MS = 1100;
+
+interface Ring {
+  start: number;
+  /** Onde a corda foi puxada, de 0 a 100, e com que força. */
+  x: number;
+  force: number;
 }
 
-
+/** Cada tecnologia é uma corda: quanto mais projetos, mais grave, mais grossa e mais longe vai a conta de âmbar. */
 export function SkillsHighlightsSection({ skills, texts }: SkillsHighlightsSectionProps) {
   const { language } = useLanguage();
-  return (
-    <section id="skills" className="w-full max-w-6xl mx-auto px-4 md:px-12 py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.5 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8"
-      >
-        <div className="max-w-xl">
-          <h2 className="text-3xl md:text-4xl font-principal text-foreground">
-            {texts.skillsTitle}
-          </h2>
-          <p className="text-foreground/70 mt-2">
-            {texts.skillsDescription}
-          </p>
-        </div>
-        <Link
-          href={`/watch/${language}/skills`}
-          className="shrink-0 text-roxo100 hover:text-roxo300 transition-colors font-medium"
-        >
-          {texts.viewAll}
-        </Link>
-      </motion.div>
+  const board = useRef<HTMLUListElement>(null);
+  const paths = useRef<(SVGPathElement | null)[]>([]);
+  const rings = useRef(new Map<number, Ring>());
+  const frame = useRef(0);
+  const last = useRef<{ y: number; time: number } | null>(null);
+  const most = Math.max(...skills.map(({ count }) => count));
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {skills.map(({ skill, count }, index) => (
-          <motion.div
-            key={skill.id}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.4, delay: index * 0.05 }}
-            whileHover={{ y: -4 }}
-            className={tileSpan(index)}
-          >
-            <Link
-              href={`/watch/${language}/projects?tech=${encodeURIComponent(skill.title)}`}
-              className="glass rounded-xl p-4 flex items-center gap-3 h-full hover:border-roxo100/50 hover:shadow-lg hover:shadow-roxo500/20 transition-[border-color,box-shadow] duration-300"
+  const ring = useCallback((index: number, x: number, force: number) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    rings.current.set(index, { start: performance.now(), x, force });
+    const draw = (now: number) => {
+      frame.current = 0;
+      for (const [i, { start, x, force }] of rings.current) {
+        const t = Math.max(0, now - start) / 1000;
+        const done = t * 1000 > RING_MS;
+        const bend = done ? 0 : force * Math.exp(-t * 4.2) * Math.cos(t * 2 * Math.PI * 13);
+        paths.current[i]?.setAttribute("d", `M0 20Q${x} ${20 + bend * 2} 100 20`);
+        if (done) rings.current.delete(i);
+      }
+      if (rings.current.size) frame.current = requestAnimationFrame(draw);
+    };
+    frame.current ||= requestAnimationFrame(draw);
+  }, []);
+
+  const play = (index: number, x: number, force: number, pressed: boolean) => {
+    ring(index, x, force);
+    if (pressed || isSoundOn()) pluckNote(SCALE[index % SCALE.length], pressed ? 0.22 : 0.12);
+  };
+
+  // Ao entrar em cena, um arpejo passa pelas cordas.
+  useEffect(() => {
+    const el = board.current;
+    if (!el) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      paths.current.forEach((_, index) => timers.push(setTimeout(() => ring(index, 30, 9), 900 + index * 90)));
+    }, { threshold: 0.4 });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    };
+  }, [ring]);
+
+  const stringAt = (index: number, clientX: number) => {
+    const box = paths.current[index]?.ownerSVGElement?.getBoundingClientRect();
+    if (!box) return null;
+    const x = ((clientX - box.left) / box.width) * 100;
+    return x < 0 || x > 100 ? null : { x, y: box.top + box.height / 2 };
+  };
+
+  // O mouse é o arco: toda corda que ele cruza soa, na força da passada.
+  const sweep = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    const before = last.current;
+    last.current = { y: event.clientY, time: event.timeStamp };
+    if (!before) return;
+    const speed = Math.abs(event.clientY - before.y) / Math.max(1, event.timeStamp - before.time);
+    skills.forEach((_, index) => {
+      const at = stringAt(index, event.clientX);
+      if (at && before.y < at.y !== event.clientY < at.y) play(index, at.x, Math.min(15, 5 + speed * 6), false);
+    });
+  };
+
+  return (
+    <>
+      <SectionHeading title={texts.skillsTitle} description={texts.skillsDescription} action={{ href: `/watch/${language}/skills`, label: texts.viewAll }} />
+
+      <ul ref={board} className="strings-board" onPointerMove={sweep} onPointerLeave={() => { last.current = null; }}>
+        {skills.map(({ skill, count }, index) => {
+          const noun = count === 1 ? texts.projectSingular : texts.projectPlural;
+          return (
+            <li
+              key={skill.id}
+              className="string-row act"
+              style={{ "--i": 3 + index * 0.6 } as CSSProperties}
+              onPointerDown={(event) => {
+                const at = stringAt(index, event.clientX);
+                if (at) play(index, at.x, 13, true);
+              }}
             >
-              <div className="shrink-0 w-11 h-11 rounded-full bg-roxo700/60 flex items-center justify-center">
-                <Image src={skill.image} alt={skill.title} width={24} height={24} className="w-6 h-6" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">{skill.title}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[0.65rem] uppercase tracking-wide text-roxo100/80 bg-roxo100/10 rounded-full px-2 py-0.5 truncate">
-                    {skill.stack}
-                  </span>
-                  <span className="text-[0.65rem] text-foreground/50 shrink-0">{count} {count === 1 ? texts.projectSingular : texts.projectPlural}</span>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+              <Link href={`/watch/${language}/projects?tech=${encodeURIComponent(skill.title)}`} aria-label={`${skill.title}, ${count} ${noun}`} className="string-name">
+                <span className="string-peg"><Image src={skill.image} alt="" width={22} height={22} /></span>
+                <span className="truncate">{skill.title}</span>
+              </Link>
+              <span className="string-line" aria-hidden="true" style={{ "--at": `${(count / most) * 88}%`, "--thick": `${2.6 - (index / skills.length) * 1.7}px` } as CSSProperties}>
+                <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <path ref={(el) => { paths.current[index] = el; }} d="M0 20Q50 20 100 20" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <i />
+              </span>
+              <span className="string-count" aria-hidden="true">{count} <span>{noun}</span></span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

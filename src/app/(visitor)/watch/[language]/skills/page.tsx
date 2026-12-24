@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Skills as SK } from "@/components/Visitor/Skills/Skills";
-import { SkillsContentSkeleton } from "@/components/Visitor/Skills/_components/skills-tabs-content-skeleton";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import { Suspense } from "react";
 import {
   generateMetadata as generateSEOMetadata,
@@ -68,7 +68,7 @@ export default async function Skills({ params }: SkillProps) {
   return (
     <>
       <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<SkillsContentSkeleton />}>
+      <Suspense fallback={<PageWaiting />}>
         <SK language={language} />
       </Suspense>
     </>

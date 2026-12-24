@@ -11,7 +11,7 @@ test("all supported visitor languages have matching date locales", () => {
 });
 
 test("visitor sections consume translated text instead of a Portuguese/English switch", () => {
-  for (const file of ["Landing/LandingExtras.tsx", "Landing/_components/featured-projects-section.tsx", "Landing/_components/skills-highlights-section.tsx", "Landing/_components/latest-video-section.tsx", "Videos/Videos.tsx", "Videos/_components/videos-header.tsx"]) {
+  for (const file of ["Landing/LandingExtras.tsx", "Landing/landing-sections.tsx", "Hero/HeroScene.tsx", "Landing/_components/featured-projects-section.tsx", "Landing/_components/skills-highlights-section.tsx", "Landing/_components/latest-video-section.tsx", "Videos/Videos.tsx", "Videos/_components/video-shelf.tsx", "Projects/Projects.tsx", "Projects/_components/project-list.tsx", "Skills/Skills.tsx", "OwnerServices/Services.tsx", "Formations/Formations.tsx"]) {
     expect(readFileSync(`src/components/Visitor/${file}`, "utf8")).not.toContain('language === "pt"');
   }
 });

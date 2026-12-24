@@ -14,8 +14,8 @@ export const LanguageSelector = ({ translations }: LanguageSelectorProps) => {
   return (
     <Select value={language} onValueChange={setLenguage} defaultValue={language}>
       <SelectTrigger
-        title="Language Selector"
-        className="w-[70px] capitalize bg-white dark:bg-roxo500  top-1 right-0 border rounded-md px-3 py-2 text-sm"
+        aria-label="Language"
+        className="w-[74px] rounded-full border border-[#fbf3e833] bg-transparent px-3 text-sm transition-colors duration-500 hover:border-[#ffb86599]"
       >
         <SelectValue placeholder="PT" defaultValue={language in translations ? language : "pt"} />
       </SelectTrigger>

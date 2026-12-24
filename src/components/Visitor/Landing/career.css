@@ -1,0 +1,484 @@
+/* Trajetória em partitura e certificações em fitas do Bonfim. */
+
+/* Partitura */
+.journey {
+  display: grid;
+  gap: clamp(1rem, 3svh, 2rem);
+}
+.score {
+  --row: clamp(32px, 4.8svh, 48px);
+  position: relative;
+  padding-bottom: 1.6rem;
+  /* Barra dupla: o presente. */
+  border-right: 5px double #fbf3e899;
+}
+.score-years span {
+  position: absolute;
+  inset-block: 0;
+  padding: 0 0 0 0.45rem;
+  display: flex;
+  align-items: end;
+  border-left: 1px solid #fbf3e82e;
+  color: #fbf3e8b3;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  --tone: #c99bff;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--row);
+  text-align: left;
+}
+.note[data-kind="work"],
+.journey-step[data-kind="work"] {
+  --tone: var(--ambar);
+}
+/* Linha da pauta. */
+.note::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 1px;
+  background: #fbf3e83d;
+}
+.note-title {
+  position: absolute;
+  bottom: 15px;
+  left: calc(var(--from) + 2px);
+  max-width: calc(100% - var(--from));
+  overflow: hidden;
+  color: #fbf3e8c7;
+  font-size: clamp(0.8rem, 1.9svh, 1rem);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.4s;
+}
+.note[data-late] .note-title {
+  right: 0.6rem;
+  left: auto;
+  max-width: 96%;
+}
+.note-bar {
+  position: absolute;
+  bottom: 3px;
+  left: var(--from);
+  width: var(--length);
+  height: 7px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 45%, transparent));
+  opacity: 0.6;
+  transform-origin: left;
+  transition: opacity 0.4s;
+}
+.note[data-open] .note-bar {
+  border-radius: 9px 0 0 9px;
+  background: var(--tone);
+}
+.note-head {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--from) - 2px);
+  width: 18px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--tone);
+  rotate: -20deg;
+  transition: scale 0.6s var(--soft), box-shadow 0.4s;
+}
+.note[aria-pressed="true"] .note-title {
+  color: #fbf3e8;
+  font-weight: 600;
+}
+.note[aria-pressed="true"] .note-bar {
+  opacity: 1;
+}
+.note[aria-pressed="true"] .note-head {
+  scale: 1.25;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 28%, transparent);
+}
+.note:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .note:hover .note-title {
+    color: #fbf3e8;
+  }
+  .note:hover .note-bar {
+    opacity: 0.95;
+  }
+}
+
+.journey-period {
+  color: var(--tone, #c99bff);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.journey-step h3 {
+  margin-top: 0.3rem;
+  font-size: clamp(1.4rem, min(2.4vw, 4svh), 2.1rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.journey-place {
+  margin-top: 0.3rem;
+  color: #fbf3e8c7;
+}
+.journey-text {
+  margin-top: 0.8rem;
+  color: #fbf3e8e6;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.journey-step ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  color: #fbf3e8c7;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.journey-step li {
+  padding-left: 1.1rem;
+  background: radial-gradient(ellipse 5px 3.6px at 5px 0.68em, var(--tone) 95%, transparent) no-repeat;
+}
+.journey-more {
+  min-height: 44px;
+  font-weight: 600;
+}
+@media (max-width: 639px) {
+  .panel:has(.journey, .medals) {
+    gap: 1.25rem;
+  }
+  .score {
+    --row: clamp(31px, 4svh, 36px);
+  }
+  .journey {
+    gap: 0.75rem;
+  }
+  .journey-text {
+    margin-top: 0.4rem;
+    line-height: 1.4;
+  }
+  /* Números lado a lado, em uma linha só. */
+  .panel:has(.journey) dl {
+    grid-template-columns: repeat(4, auto);
+    gap: 0.5rem;
+  }
+  .panel:has(.journey) dl dd {
+    font-size: 1.5rem;
+  }
+  .panel:has(.journey) dl dt {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    min-height: 2.4em;
+  }
+  .medal-note {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 899px) {
+  .journey-step ul[data-shown="false"] {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .journey {
+    grid-template-columns: 1.65fr 1fr;
+    align-items: start;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .journey-more {
+    display: none;
+  }
+}
+
+/* Medalhas */
+.medals {
+  position: relative;
+}
+/* A grade de ferro onde as fitas são amarradas. */
+.medals::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 -0.75rem auto;
+  height: 9px;
+  border-radius: 9px;
+  background: linear-gradient(#a78fce, #56308f 35%, #1d0b3e);
+  box-shadow: 0 10px 14px -6px #05010f;
+}
+.medals .rail {
+  gap: 1.5rem;
+}
+.medals li {
+  width: min(62vw, 250px);
+}
+.medal {
+  --badge: clamp(120px, 23svh, 215px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.medal-hang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+.medal-ribbon {
+  position: relative;
+  z-index: 2;
+  width: clamp(30px, 5svh, 44px);
+  height: calc(clamp(36px, 7svh, 72px) * var(--drop));
+  /* Duas pontas que se cruzam na argola. */
+  clip-path: polygon(0 0, 100% 0, 100% 12px, 66% 100%, 34% 100%, 0 12px);
+  background:
+    linear-gradient(#12042b59, transparent 14px),
+    linear-gradient(100deg, transparent 46%, #12042b66 50%, transparent 58%),
+    linear-gradient(90deg, #ffffff40, transparent 22% 70%, #12042b40),
+    repeating-linear-gradient(0deg, #ffffff14 0 1px, transparent 1px 3px),
+    var(--cloth);
+}
+.medal-badge {
+  width: min(var(--badge), 100%);
+  height: auto;
+  aspect-ratio: 1;
+  margin-top: -5px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 16px #05010fa6);
+}
+.medal-text {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(0.5rem, 1.6svh, 1.1rem);
+}
+.medal-title {
+  font-size: clamp(1rem, 2.3svh, 1.2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.medal-note {
+  margin-top: 0.25rem;
+  color: #fbf3e8c7;
+  font-size: 0.875rem;
+}
+.medal-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  color: var(--ambar);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.medal:focus-visible,
+.seal:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 4px;
+}
+@media (min-width: 768px) {
+  .medals li {
+    width: min(30%, 320px);
+  }
+  .medals .rail {
+    justify-content: space-around;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.seals {
+  gap: 1.5rem;
+}
+.seal {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 15rem;
+}
+.seal img {
+  flex-shrink: 0;
+  width: clamp(44px, 7svh, 60px);
+  height: auto;
+  transition: scale 0.6s var(--soft);
+}
+.seal-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.seal-note {
+  color: #fbf3e8b8;
+  font-size: 0.8rem;
+}
+@media (min-width: 1100px) {
+  .rail.seals {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .seal {
+    width: auto;
+  }
+}
+
+/* Notebook com janela baixa: tudo precisa caber em uma tela. */
+@media (min-width: 900px) and (max-height: 780px) {
+  .panel:has(.journey, .medals) {
+    gap: calc(1.1rem + (100svh - 650px) * 0.12);
+  }
+  .panel:has(.journey, .medals) h2 ~ p {
+    max-width: 52rem;
+  }
+  .journey-text {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .journey-step ul {
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+  }
+  .medal {
+    --badge: 19svh;
+  }
+  .seal-title {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .panel[data-on] .note-bar {
+    animation: note-hold 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.35s + var(--n) * 110ms) backwards;
+  }
+  .panel[data-on] .note-head {
+    animation: note-land 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.25s + var(--n) * 110ms) backwards;
+  }
+  /* Penduradas agora: balançam e assentam. */
+  .panel[data-on] .medal-hang {
+    animation: medal-settle 2.6s ease-out calc(0.35s + var(--n) * 130ms) backwards;
+  }
+  @media (hover: hover) {
+    .panel[data-on] .medal:hover .medal-hang {
+      animation: medal-push 1.9s ease-out;
+    }
+    .seal:hover img {
+      scale: 1.08;
+    }
+  }
+}
+@keyframes note-hold {
+  from { transform: scaleX(0); }
+}
+@keyframes note-land {
+  from { opacity: 0; transform: translateY(-16px); }
+}
+@keyframes medal-settle {
+  0% { transform: rotate(13deg); }
+  22% { transform: rotate(-8deg); }
+  44% { transform: rotate(5deg); }
+  64% { transform: rotate(-2.6deg); }
+  82% { transform: rotate(1.1deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes medal-push {
+  0% { transform: rotate(0); }
+  16% { transform: rotate(7deg); }
+  40% { transform: rotate(-4.5deg); }
+  62% { transform: rotate(2.4deg); }
+  82% { transform: rotate(-1deg); }
+  100% { transform: rotate(0); }
+}
+
+/* Contagem: o número final segura a largura. */
+.tally {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.tally > * {
+  grid-area: 1 / 1;
+}
+.tally-room {
+  visibility: hidden;
+}
+
+/* Logo da instituição, em um selo de marfim. */
+.crest {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--crest);
+  height: var(--crest);
+  overflow: hidden;
+  border-radius: 24%;
+  background: #3b1a66;
+  color: var(--tone, #c99bff);
+  font-size: calc(var(--crest) * 0.56);
+}
+.crest[data-logo="true"] {
+  background: #fbf3e8;
+}
+.crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.note-title .crest {
+  display: inline-grid;
+  margin-right: 0.5rem;
+  vertical-align: -5px;
+}
+.journey-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.journey-head .crest {
+  box-shadow: 0 14px 26px -14px #05010f;
+}
+.journey-hours {
+  margin-top: 0.15rem;
+  color: #fbf3e8;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.journey-hours small {
+  font-size: 0.7em;
+}
+.journey-step > h3 {
+  margin-top: 0.9rem;
+}
+@media (max-width: 639px) {
+  .note-title .crest {
+    display: none;
+  }
+  .journey-head .crest {
+    --crest: 54px !important;
+  }
+  .journey-step > h3 {
+    margin-top: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-step:not([hidden]) .crest {
+    animation: crest-in 0.7s var(--soft);
+  }
+}
+@keyframes crest-in {
+  from { transform: scale(0.7) rotate(-8deg); opacity: 0; }
+}

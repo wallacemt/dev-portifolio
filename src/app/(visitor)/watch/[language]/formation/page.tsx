@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { FormationsSkeleton } from "@/components/Visitor/Formations/_components/formations-skeleton";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import { Formations } from "@/components/Visitor/Formations/Formations";
 import { Suspense } from "react";
 import {
@@ -70,7 +70,7 @@ export default async function OwnerFormations({ params }: OwnerFormationsProps) 
   return (
     <>
       <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<FormationsSkeleton />}>
+      <Suspense fallback={<PageWaiting />}>
         <Formations language={language} />
       </Suspense>
     </>

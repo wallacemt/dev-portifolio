@@ -1,7 +1,5 @@
-import { ReactNode, Suspense } from "react";
+import { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import Silk from "@/components/blocks/Backgrounds/Silk/SilkLazy";
-import { PageLoader } from "@/components/ui/page-loader";
 import Footer from "@/components/Visitor/Footer/Footer";
 import Header from "@/components/Visitor/Header/Header";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -16,7 +14,12 @@ import {
 import { getOwner } from "@/services/ownerApi";
 import { getSiteURL } from "@/lib/axios";
 import { htmlLang } from "@/lib/html-lang";
-import { fontClasses, SharedProviders } from "@/components/shared-head";
+import { Atmosphere } from "@/components/Visitor/Atmosphere/Atmosphere";
+import { ScrollString } from "@/components/Visitor/Atmosphere/ScrollString";
+import { SCENE_FALLBACK, type HeroTexts } from "@/components/Visitor/Hero/scene-texts";
+import { RadioPlayer } from "@/components/Visitor/Radio/RadioPlayer";
+import { getUiTexts } from "@/services/uiTexts";
+import { visitorClasses, SharedProviders } from "@/components/shared-head";
 import "../../../globals.css";
 
 export const viewport: Viewport = { themeColor: "#2F0559", width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, colorScheme: "dark light" };
@@ -86,32 +89,30 @@ export default async function LanguageLayout({ children, params }: Props) {
     console.error("Error fetching owner for SEO:", error);
   }
   const structuredData = generateStructuredData(owner, language);
+  const hero = await getUiTexts<HeroTexts>("hero", language).catch(() => null);
 
   return (
-    <html lang={htmlLang(language)} className={fontClasses}>
+    <html lang={htmlLang(language)} className={visitorClasses}>
       <body className="antialiased" suppressHydrationWarning>
       <SharedProviders>
       <LanguageProvider>
         <OwnerProvider>
-          <PageLoader>
+          <div className="overflow-x-clip flex flex-col min-h-screen">
             <StructuredData data={structuredData} />
             <Header language={language} />
 
-            <Suspense
-              fallback={<div className="fixed inset-0 z-[-1] bg-gradient-to-br from-roxo300/20 to-roxo300/40" />}
-            >
-              <div className="fixed inset-0 z-[-1]">
-                <Silk speed={6} scale={1} color="#2F0559" noiseIntensity={1.5} rotation={0} />
-              </div>
-            </Suspense>
+            <div className="visitor-ground" aria-hidden="true" />
 
             <main className="p-6 mx-auto flex-1" role="main" aria-label="Conteúdo principal">
               {children}
             </main>
             <Footer language={language} />
-          </PageLoader>
+          </div>
         </OwnerProvider>
       </LanguageProvider>
+      <Atmosphere />
+      <ScrollString />
+      <RadioPlayer texts={{ ...SCENE_FALLBACK, ...hero?.scene }} />
       <UmamiScript />
       </SharedProviders></body>
     </html>

@@ -1,35 +1,25 @@
-import { getUiTexts, VideosTexts } from "@/services/uiTexts";
+import { getPageTexts, getUiTexts, LANDING_FALLBACK, type LandingTexts, type VideosTexts } from "@/services/uiTexts";
 import { getYoutubeVideos } from "@/services/youtube";
-import { SectionRetry } from "@/components/Visitor/Landing/_components/section-retry";
-import { YoutubeVideo } from "@/types/youtube";
-import { VideosHeader } from "./_components/videos-header";
-import { VideosList } from "./_components/videos-list";
+import { SectionRetry } from "../Landing/_components/section-retry";
+import { VideoShelf } from "./_components/video-shelf";
 
 export default async function VideosContent({ language }: { language: string }) {
-  const texts = await getUiTexts<VideosTexts>("videos", language);
-  let videos: YoutubeVideo[] | null = null;
-  try {
-    videos = await getYoutubeVideos();
-  } catch (error) {
-    console.error("Error fetching videos:", error);
+  const [texts, labels, room, videos] = await Promise.all([
+    getUiTexts<VideosTexts>("videos", language),
+    getPageTexts(language),
+    getUiTexts<LandingTexts>("landing", language).catch(() => null),
+    getYoutubeVideos().catch((error) => {
+      console.error("Error fetching videos:", error);
+      return null;
+    }),
+  ]);
+  if (!videos?.length) {
+    return (
+      <div className="grid min-h-[80svh] place-content-center gap-6 text-center">
+        <h1 className="panel-title font-principal text-foreground">{texts.title}</h1>
+        {videos ? <p>{texts.empty}</p> : <SectionRetry message={texts.error} retryLabel={texts.retry} />}
+      </div>
+    );
   }
-
-  return (
-    <section className="w-full max-w-7xl mx-auto px-4 md:px-12 py-16">
-      <VideosHeader texts={texts} />
-
-      {videos === null ? (
-        <SectionRetry
-          message={texts.error}
-          retryLabel={texts.retry}
-        />
-      ) : videos.length === 0 ? (
-        <p className="text-center text-foreground/60">
-          {texts.empty}
-        </p>
-      ) : (
-        <VideosList videos={videos} />
-      )}
-    </section>
-  );
+  return <VideoShelf videos={videos} texts={texts} room={{ ...LANDING_FALLBACK, ...room } as LandingTexts} watch={labels.watch} watchOnYoutube={labels.watchOnYoutube} />;
 }

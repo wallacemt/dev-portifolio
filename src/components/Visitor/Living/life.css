@@ -1,0 +1,89 @@
+/* Pessoas, barcos e aves sobre as pinturas. A caixa pai tem a proporção da arte. */
+.life {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.life-one {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+.life-one i {
+  position: absolute;
+  inset: 0;
+  background-size: 400% 200%;
+}
+/* Sombra no chão: sem ela a figura parece colada. */
+.life-one:not([data-move="fly"], [data-move="sail"])::before {
+  content: "";
+  position: absolute;
+  inset: auto 12% -3%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #1a0b33a6, transparent);
+}
+.life-quiet i {
+  filter: brightness(0.45) saturate(0.7);
+}
+.life-street i {
+  filter: brightness(0.8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .life-one[data-move="walk"] {
+    animation: life-walk var(--time) linear var(--late) infinite;
+  }
+  .life-one[data-move="walk"] i {
+    transform-origin: 50% 100%;
+    animation: life-step 0.9s ease-in-out infinite alternate;
+  }
+  .life-one[data-move="sail"] {
+    animation: life-sail var(--time) ease-in-out var(--late) infinite alternate;
+  }
+  .life-one[data-move="sail"] i {
+    transform-origin: 50% 90%;
+    animation: life-rock 5s ease-in-out infinite alternate;
+  }
+  .life-one[data-move="sway"] i {
+    transform-origin: 50% 100%;
+    animation: life-rock var(--time) ease-in-out infinite alternate;
+  }
+  .life-one[data-move="fly"] {
+    animation: life-fly var(--time) linear var(--late) infinite;
+  }
+  .life-one[data-move="fly"] i {
+    animation: life-wings 0.72s steps(4, jump-none) infinite alternate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-one[data-move="fly"] {
+    display: none;
+  }
+}
+/* Some e reaparece nas pontas do passeio: ninguém dá meia-volta em um passo. */
+@keyframes life-walk {
+  0% { transform: none; opacity: 0; }
+  6%, 94% { opacity: 1; }
+  100% { transform: translateX(var(--span)); opacity: 0; }
+}
+@keyframes life-step {
+  from { transform: rotate(-1.4deg); }
+  to { transform: translateY(-1.6%) rotate(1.4deg); }
+}
+@keyframes life-sail {
+  to { transform: translateX(var(--span)); }
+}
+@keyframes life-rock {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2.4deg) translateY(-1%); }
+}
+@keyframes life-fly {
+  0% { transform: none; }
+  50% { transform: translate(calc(var(--span) * 0.5), -180%); }
+  100% { transform: translate(var(--span), -60%); }
+}
+@keyframes life-wings {
+  from { background-position: 0 100%; }
+  to { background-position: 100% 100%; }
+}
