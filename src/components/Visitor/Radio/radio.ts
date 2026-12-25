@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { TRACK_SETS, type Track } from "../Hero/scene.config";
-import { needleDrop, setAmbience } from "../Hero/scene-audio";
+import { musicGain, needleDrop, setAmbience, setVolume } from "../Hero/scene-audio";
 import { periodOf, pickSet, salvadorHour } from "../Hero/scene-time";
 import { nextTracks, remember } from "./queue";
 
@@ -15,16 +15,21 @@ export interface RadioState {
   played: Track[];
   /** O mar (ou a chuva) toca quando a pessoa olha pela janela; vale até ela silenciar lá. */
   sea: boolean;
+  /** De 0 a 1; vale para música, ambiente e efeitos. */
+  volume: number;
 }
 
-const VOLUME = 0.65;
+/** Volume de quem nunca mexeu no controle: música de fundo. */
+const VOLUME = 0.6;
+const VOLUME_KEY = "radio:volume";
 const SAVED_KEY = "radio";
 const SET_KEY = "hero:track-set";
 const TRACKS = TRACK_SETS.flatMap((set) => Object.values(set));
-const OFF: RadioState = { on: false, track: null, played: [], sea: true };
+const OFF: RadioState = { on: false, track: null, played: [], sea: true, volume: VOLUME };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
+let music: GainNode | null = null;
 let queue: Track[] = [];
 let raining = false;
 /** Perto da janela o mar é mais alto. */
@@ -62,7 +67,7 @@ function fadeTo(value: number, after?: () => void) {
   clearInterval(fader);
   fader = setInterval(() => {
     level += Math.sign(goal - level) * Math.min(0.035, Math.abs(goal - level));
-    if (audio) audio.volume = level;
+    if (music) music.gain.value = level;
     if (level !== goal) return;
     clearInterval(fader);
     after?.();
@@ -70,8 +75,8 @@ function fadeTo(value: number, after?: () => void) {
 }
 
 const ambience = () => setAmbience((state.on || (gazing && state.sea)) && !waiting && !document.hidden, raining, gazing ? 2.2 : nearSea ? 1 : 0.4, gazing);
-/** Volume normal da música neste momento. */
-const loud = () => (gazing ? VOLUME * 0.25 : VOLUME);
+/** Volume normal da música neste momento: cada faixa é nivelada para soar como as outras. */
+const loud = () => (state.track?.gain ?? 1) * (gazing ? 0.25 : 1);
 
 /** Conjunto da visita: diferente do último que a pessoa ouviu. */
 function setOfVisit(): number {
@@ -98,6 +103,7 @@ function player(): HTMLAudioElement {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "none";
+  music = musicGain(audio);
   audio.addEventListener("ended", next);
   audio.addEventListener("error", () => {
     // Sem nenhum arquivo, fica só o som do ambiente.
@@ -118,7 +124,8 @@ async function play(track: Track, at = 0): Promise<boolean> {
   const el = player();
   el.src = ready.get(track.src) ?? track.src;
   if (at) el.currentTime = at;
-  level = el.volume = 0;
+  level = 0;
+  if (music) music.gain.value = 0;
   set({ track, played: remember(state.played, track) });
   if (waiting) return true;
   try {
@@ -159,6 +166,17 @@ export function next() {
   if (!queue.length) queue = nextTracks(TRACKS, state.track);
   const track = queue.shift();
   if (track) void play(track);
+}
+
+/** Volume escolhido pela pessoa, lembrado nas próximas visitas. */
+export function changeVolume(volume: number) {
+  set({ volume });
+  setVolume(volume);
+  try {
+    localStorage.setItem(VOLUME_KEY, String(volume));
+  } catch {
+    // Armazenamento bloqueado: vale só nesta página.
+  }
 }
 
 /** Volta a uma faixa que já tocou, mesmo com a rádio pausada. */
@@ -212,6 +230,21 @@ export function setSea(near: boolean, rain?: boolean) {
   raining = rain ?? raining;
   if (state.on) ambience();
 }
+
+export function restoreVolume() {
+  let volume = VOLUME;
+  try {
+    const saved = Number.parseFloat(localStorage.getItem(VOLUME_KEY) ?? "");
+    if (saved >= 0 && saved <= 1) volume = saved;
+  } catch {
+    // Fica o volume padrão.
+  }
+  setVolume(volume);
+  set({ volume });
+}
+
+/** Volume atual, para os vídeos começarem na mesma altura. */
+export const volumeNow = () => state.volume;
 
 /** Página recarregada com a rádio ligada: continua de onde estava, no primeiro toque se o navegador exigir. */
 export function resume(): (() => void) | undefined {

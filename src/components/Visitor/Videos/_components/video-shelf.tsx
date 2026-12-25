@@ -9,9 +9,9 @@ import type { YoutubeVideo } from "@/types/youtube";
 import { PaintedStage } from "../../Landing/_components/painted-stage";
 import { TELEVISION } from "../../Landing/painted-scenes";
 import { Panel } from "../../Landing/stage";
+import { TapeCase } from "./tape-case";
 import { TelevisionProps, useTelevision } from "./television";
 import { Tube } from "./tube";
-import { VideoCover } from "./video-cover";
 import "../../Page/pages.css";
 
 interface VideoShelfProps {
@@ -22,7 +22,7 @@ interface VideoShelfProps {
   watchOnYoutube: string;
 }
 
-/** A TV do quarto e a prateleira de fitas: a fita escolhida toca na TV. */
+/** A TV do quarto e a estante de fitas: a fita escolhida toca na TV. */
 export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: VideoShelfProps) {
   const { language } = useLanguage();
   const tv = useTelevision(videos);
@@ -63,18 +63,8 @@ export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: Video
         </Panel>
       </div>
       {videos.length > 1 && (
-        <Panel>
-          <ul className="tapes">
-            {videos.map((video, index) => (
-              <li key={video.id} data-step="" className="act" style={{ "--i": index } as CSSProperties}>
-                <button type="button" className="tape" aria-current={video.id === current.id || undefined} data-tip={watch} onClick={() => play(index)}>
-                  <span className="tape-cover"><VideoCover src={video.thumbnailUrl} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></span>
-                  <span className="tape-title">{video.title}</span>
-                  <span className="text-sm text-foreground/75 first-letter:uppercase">{age(video)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <Panel bleed>
+          <TapeCase videos={videos} texts={texts} watch={watch} current={current} playing={playing} onPick={play} />
         </Panel>
       )}
     </>

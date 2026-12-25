@@ -174,7 +174,10 @@ export const getExperienceTexts = async (language: string): Promise<ExperienceTe
   ...(await getUiTexts<ExperienceTexts>("experience", language).catch(() => null) as ExperienceTexts),
 });
 
-export interface VideosTexts { title: string; description: string; error: string; empty: string; retry: string }
+export interface VideosTexts { title: string; description: string; error: string; empty: string; retry: string; shelf: string; onAir: string }
+
+/** Só aparece se o frontend subir antes do backend que traz estes textos. */
+export const VIDEOS_FALLBACK = { shelf: "Escolha uma fita", onAir: "Na TV" };
 
 export async function getUiTexts<T>(context: "landing" | "videos" | "hero" | "footer" | "pages" | "contact" | "experience", language: string): Promise<T> {
   return publicGet<T>("/utilis/ui-texts", { context, language });

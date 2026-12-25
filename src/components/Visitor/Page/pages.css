@@ -425,7 +425,6 @@ main:has(> .page-top) {
   transition: background-position 0.9s var(--soft);
 }
 .reel-strip:focus-visible,
-.tape:focus-visible,
 .skill summary:focus-visible {
   outline: 2px solid var(--ambar);
   outline-offset: 3px;
@@ -935,36 +934,248 @@ main:has(> .page-top) {
   }
 }
 
-/* Vídeos: a prateleira de fitas. */
-.tapes {
-  display: grid;
-  gap: 2.25rem 1.75rem;
+/* Vídeos: a estante de fitas, na mesma parede da TV. Duas fileiras; cada ano é um vão. */
+.tape-wall {
+  --tape: 66vw;
+  --side: 1.5rem;
+  --wood: linear-gradient(#8f4a2c, #6d3121 22%, #57251d);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.75rem, 2svh, 1.5rem);
+  min-width: 0;
+  min-height: 100svh;
+  padding-block: 84px 1.5rem;
+  background:
+    radial-gradient(60% 46% at 50% 0, #7a2a9c80, transparent),
+    radial-gradient(90% 60% at 50% 62%, #4a1a7a66, transparent),
+    linear-gradient(transparent, #1a0933 18% 82%, transparent);
 }
-.tape {
+.tape-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-inline: var(--side);
+}
+.tape:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: -3px;
+}
+.tape-index {
+  display: flex;
+  gap: 0.35rem;
+}
+.tape-index button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-bottom: 2px solid #fbf3e833;
+  color: #fbf3e8bf;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s, border-color 0.3s;
+}
+.tape-index small {
+  margin-left: 0.25rem;
+  color: #fbf3e899;
+  font-weight: 400;
+}
+.tape-index button[aria-pressed="true"] {
+  border-color: var(--ambar);
+  color: var(--ambar);
+}
+.tape-index button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.tape-rail {
+  overflow: auto hidden;
+  padding: 0 var(--side) 1.75rem;
+  scroll-padding-inline: calc(var(--side) + 12px);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.tape-case {
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  border: 12px solid #6d3121;
+  border-color: #a5593a #57251d #57251d #8f4a2c;
+  border-radius: 6px;
+  background: linear-gradient(#130717, #26102b);
+  box-shadow: 0 30px 40px -22px #05010f, inset 0 14px 24px #05010fb3;
+}
+/* Montante de madeira entre um ano e outro. */
+.tape-bay + .tape-bay {
+  border-left: 12px solid #6d3121;
+  box-shadow: inset 12px 0 16px -10px #05010f;
+}
+.tape-bay h3 {
+  height: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+/* Plaquinha de latão; acompanha a rolagem dentro do próprio ano. */
+.tape-bay h3 span {
+  position: sticky;
+  z-index: 2;
+  left: calc(var(--side) + 14px);
+  display: block;
+  width: max-content;
+  margin-left: 14px;
+  padding: 0.35rem 0.8rem 0.4rem;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(#ffd79c, #d99a4e);
+  color: #2a1208;
+  box-shadow: 0 6px 10px -4px #05010f;
+}
+.tape-bay ul {
   display: grid;
-  gap: 0.4rem;
-  width: 100%;
+  height: 100%;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(var(--half), var(--tape));
+}
+.tape-bay li {
+  display: flex;
+  scroll-snap-align: start;
+}
+.tape,
+.tape-bay .tape-gap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
   text-align: left;
 }
-/* Lombada da fita, com a etiqueta à esquerda. */
+.tape-box {
+  position: relative;
+  display: block;
+  margin: 2.9rem 14px 0;
+}
+.tape-gap .tape-box {
+  flex: 1;
+}
+.tape-gap .tape-cassette {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  height: min(100%, 4.2rem);
+}
+.tape-cassette {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  width: 92%;
+  height: 34%;
+  transition: translate 0.7s var(--soft);
+}
+.tape-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Caixa da fita, com a lombada à esquerda. */
 .tape-cover {
   position: relative;
   display: block;
   overflow: hidden;
-  margin-bottom: 0.5rem;
-  border-left: 14px solid #4a2a86;
+  border-left: 11px solid #5b35a5;
+  border-radius: 2px 4px 0 0;
   aspect-ratio: 16 / 9;
   background: #160a2a;
-  box-shadow: inset 1px 0 #ffffff1f, 0 22px 30px -22px #05010f;
+  box-shadow: 0 -1px #ffffff2b, 10px 0 18px -12px #05010f;
 }
 .tape[aria-current] .tape-cover {
   border-left-color: var(--ambar);
 }
+.tape[aria-current] .tape-cassette {
+  translate: 0 -46%;
+}
+/* Frente da tábua, onde ficam o título e a etiqueta com a data. */
+.tape-front {
+  display: grid;
+  align-content: space-between;
+  gap: 0.35rem;
+  height: 5.6rem;
+  padding: 0.55rem 14px 0.6rem;
+  border-top: 3px solid #c9794a;
+  background: var(--wood);
+}
 .tape-title {
+  display: -webkit-box;
+  overflow: hidden;
   color: #fbf3e8;
-  font-size: 1.125rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tape-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+.tape-date time {
+  padding: 0.05rem 0.5rem;
+  border-radius: 3px;
+  background: #fbf3e8;
+  color: #2a1208;
+  font-weight: 600;
+}
+.tape-date b {
+  color: #ffd79c;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .tape:hover .tape-cassette {
+    translate: 0 -72%;
+  }
+  .tape-index button:hover {
+    color: #fbf3e8;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tape[data-playing] .tape-reel {
+    animation: tape-spin 3s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-cassette {
+    transition: none;
+  }
+}
+@keyframes tape-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (min-width: 640px) {
+  .tape-wall {
+    --tape: 41vw;
+    --side: clamp(2rem, 4vw, 5rem);
+  }
+}
+/* Tela deitada: a fita encolhe para as duas fileiras caberem na altura. */
+@media (min-aspect-ratio: 5/4) {
+  .tape-wall {
+    --tape: min(24rem, 21.5vw, (100svh - 520px) * 0.888 + 28px);
+  }
+}
+/* Tela deitada e baixa: uma fileira só. */
+@media (min-aspect-ratio: 5/4) and (max-height: 719px) {
+  .tape-wall {
+    --tape: min(34vw, (100svh - 330px) * 1.777 + 28px);
+  }
+  .tape-bay ul {
+    grid-template-columns: repeat(var(--n), var(--tape));
+  }
+  .tape-gap {
+    display: none !important;
+  }
 }
 
 @media (max-width: 767px) {
@@ -977,8 +1188,7 @@ main:has(> .page-top) {
   }
 }
 @media (min-width: 640px) {
-  .stacks ul,
-  .tapes {
+  .stacks ul {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -1038,9 +1248,6 @@ main:has(> .page-top) {
     position: sticky;
     top: 104px;
     align-self: start;
-  }
-  .tapes {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 /* Janela baixa: dois quadros lado a lado para o serviço caber em uma tela. */

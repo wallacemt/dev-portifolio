@@ -4,12 +4,14 @@ interface SoundButtonProps {
   on: boolean;
   label: string;
   onToggle: () => void;
+  /** Dica do cursor, quando diz mais que o rótulo. */
+  tip?: string;
 }
 
 /** Disco de vinil: riscado e parado sem som; girando e soltando ondas com som. */
-export function SoundButton({ on, label, onToggle }: SoundButtonProps) {
+export function SoundButton({ on, label, onToggle, tip = label }: SoundButtonProps) {
   return (
-    <button type="button" className={styles.soundButton} onClick={onToggle} aria-pressed={on} aria-label={label} data-tip={label}>
+    <button type="button" className={styles.soundButton} onClick={onToggle} aria-pressed={on} aria-label={label} data-tip={tip}>
       <svg viewBox="4 5 42 38" fill="none" aria-hidden="true">
         <g className={styles.vinyl}>
           <circle cx="21" cy="24" r="14" fill="#0f0624" stroke="#fbefdd" strokeWidth="1.6" />

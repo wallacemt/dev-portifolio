@@ -134,6 +134,9 @@ Quase tudo está em `Hero/scene.config.ts`.
 
 `Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe a música. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
 
+- **Volume:** tudo sai por um lugar só (`output`, em `Hero/scene-audio.ts`): efeitos passam por um limitador, e o controle do tocador vale para música, ambiente e efeitos. Som novo se liga a `output(ac).effects`, nunca a `ac.destination`. Use `musicGain`, não `audio.volume`, que não funciona no iPhone e no iPad. Vídeos do YouTube começam no volume do site.
+- **Faixa nova** precisa de `gain` em `TRACK_SETS`: meça com `ffmpeg -i faixa.mp3 -af ebur128 -f null -` e use `10 ** ((-18 - LUFS) / 20)`, no máximo 1.
+- **Lugar do tocador:** o disco se arrasta (`use-dock.ts`), cola no lado mais perto e se esconde em uma aba ao ser empurrado para fora ou pelo X. As setas do teclado também o movem. As contas ficam em `dock.ts`; a posição e o volume ficam guardados no navegador.
 - As faixas ficam em `TRACK_SETS`, no `scene.config.ts`. A primeira combina com a hora em Salvador; depois todas se revezam, sem repetir a última (`queue.ts`, testado em `tests/radio.test.js`).
 - Um vídeo tocando pausa a rádio (`use-video-yield.ts`).
 - O cartão pausa, pula, lista as músicas que já tocaram (clique para voltar a uma) e leva à música inteira no YouTube Music, por busca de título e artista.
@@ -247,3 +250,12 @@ As cores, os botões e os cursores da área pública ficam em `src/app/globals.c
 - Dica junto ao cursor: atributo `data-tip` no elemento, com o texto já traduzido (`Atmosphere/cursor-tip.ts`).
 - O menu some ao descer a página e volta ao subir (`Header/_components/hiding-header.tsx`). Abaixo de 1024 px ele é uma pílula de vidro que cresce e vira o menu (`mobileNav.tsx`).
 - O gato é o **Olavo**, do Wallace: folhas de quadros em `public/hero/gato-*.webp` e `public/life/gato-cama.webp`, e retrato em `public/life/olavo.webp`. Folha nova mantém a ordem dos quadros de `Hero/cat-moods.ts`.
+
+## Vídeos
+
+A página é a TV do quarto e uma estante de fitas (`Videos/_components/tape-case.tsx`, estilos `.tape-*` em `Page/pages.css`). Tocar em uma fita a põe na TV.
+
+- **Datas:** cada ano é um vão da estante, com as fitas da mais nova para a mais antiga (`tape-years.ts`, no horário de Salvador). Ano novo aparece sozinho.
+- **Tamanho:** são duas fileiras; em tela deitada e baixa, uma. Quando a estante não cabe, ela corre para o lado e surgem as abas de ano.
+- **Controles do vídeo:** a caixa de texto (`.scene-text`) passa por cima da pintura e por isso não recebe toque, só os filhos dela. Não ponha nada clicável por cima de `.tube`: trava a pausa e a tela cheia.
+- **Botões da TV** (`.tv-knob`, em `scenes.css`): têm medidas próprias para a arte em pé e a deitada. Trocou a arte, meça de novo.

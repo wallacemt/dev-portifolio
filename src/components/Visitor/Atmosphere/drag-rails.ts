@@ -11,7 +11,9 @@ function restingPlace(rail: HTMLElement, wanted: number): number {
   const box = rail.getBoundingClientRect();
   const inset = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
   const max = rail.scrollWidth - rail.clientWidth;
-  const stops = [...rail.children].map((card) => {
+  // Cartões dentro de grupos se marcam com `data-stop`.
+  const marked = rail.querySelectorAll("[data-stop]");
+  const stops = [...(marked.length ? marked : rail.children)].map((card) => {
     const { left, width } = card.getBoundingClientRect();
     const at = left - box.left + rail.scrollLeft;
     return Math.min(max, Math.max(0, getComputedStyle(card).scrollSnapAlign.includes("center") ? at - (box.width - width) / 2 : at - inset));

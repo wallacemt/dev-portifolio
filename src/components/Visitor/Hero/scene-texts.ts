@@ -12,6 +12,10 @@ export interface SceneTexts extends Record<ObjectId | "cat", string> {
   clock: string;
   nextTrack: string;
   closePlayer: string;
+  showPlayer: string;
+  playerOptions: string;
+  volume: string;
+  movePlayer: string;
   playMusic: string;
   pauseMusic: string;
   playedTracks: string;
@@ -51,7 +55,11 @@ export const SCENE_FALLBACK: SceneTexts = {
   raining: "chovendo agora",
   clock: "Hora e tempo agora em Salvador. Dados: Open-Meteo",
   nextTrack: "Próxima música",
-  closePlayer: "Esconder o nome da música",
+  closePlayer: "Esconder o tocador",
+  showPlayer: "Mostrar o tocador",
+  playerOptions: "Volume e músicas",
+  volume: "Volume do site",
+  movePlayer: "Arraste para mover",
   playMusic: "Tocar",
   pauseMusic: "Pausar",
   playedTracks: "Já tocaram",

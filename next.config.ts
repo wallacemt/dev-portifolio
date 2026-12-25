@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { version } from "./package.json";
 
 const nextConfig: NextConfig = {
+  // O canto de baixo é do tocador (Visitor/Radio).
+  devIndicators: { position: "top-left" },
   async headers() {
     const csp = (frameSrc: string) => [{ key: "Content-Security-Policy", value: `frame-src ${frameSrc}; frame-ancestors 'none'` }];
     return [

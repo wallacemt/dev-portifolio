@@ -78,6 +78,8 @@ export interface Track {
   src: string;
   title: string;
   artist: string;
+  /** Nivela a faixa em -18 LUFS: 10 ** ((-18 - medida) / 20), com a medida de `ffmpeg -af ebur128`. */
+  gain: number;
 }
 
 /**
@@ -86,13 +88,13 @@ export interface Track {
  */
 export const TRACK_SETS: Record<Period, Track>[] = [
   {
-    morning: { src: "/audio/hero/mar-manha.mp3", title: "Sal da Pele", artist: "Rachel Reis" },
-    afternoon: { src: "/audio/hero/mar-tarde.mp3", title: "Farol da Barra", artist: "Luedji Luna, Toty Sa'Med" },
-    night: { src: "/audio/hero/mar-noite.mp3", title: "Manto da Noite (Remix)", artist: "Luedji Luna, Theo Zagrae, Ravi Landim" },
+    morning: { src: "/audio/hero/mar-manha.mp3", title: "Sal da Pele", artist: "Rachel Reis", gain: 0.44 },
+    afternoon: { src: "/audio/hero/mar-tarde.mp3", title: "Farol da Barra", artist: "Luedji Luna, Toty Sa'Med", gain: 0.35 },
+    night: { src: "/audio/hero/mar-noite.mp3", title: "Manto da Noite (Remix)", artist: "Luedji Luna, Theo Zagrae, Ravi Landim", gain: 0.35 },
   },
   {
-    morning: { src: "/audio/hero/palco-manha.mp3", title: "Samba Five", artist: "Hiromi" },
-    afternoon: { src: "/audio/hero/palco-tarde.mp3", title: "Tambourin chinois", artist: "Kreisler" },
-    night: { src: "/audio/hero/palco-noite.mp3", title: "Méditation (Thaïs)", artist: "Massenet" },
+    morning: { src: "/audio/hero/palco-manha.mp3", title: "Samba Five", artist: "Hiromi", gain: 1 },
+    afternoon: { src: "/audio/hero/palco-tarde.mp3", title: "Tambourin chinois", artist: "Kreisler", gain: 1 },
+    night: { src: "/audio/hero/palco-noite.mp3", title: "Méditation (Thaïs)", artist: "Massenet", gain: 0.9 },
   },
 ];

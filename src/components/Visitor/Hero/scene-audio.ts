@@ -5,10 +5,49 @@ let ctx: AudioContext | null = null;
 let ambience: { filter: BiquadFilterNode; gain: GainNode; spray: BiquadFilterNode; foam: GainNode } | null = null;
 let tide: ReturnType<typeof setInterval> | undefined;
 
+/** Efeitos e ambiente ficam no fundo, abaixo da música. */
+const EFFECTS = 0.4;
+let exit: { effects: AudioNode; master: GainNode } | null = null;
+let volume = 0.35;
+
 function context() {
   ctx ??= new AudioContext();
   void ctx.resume();
   return ctx;
+}
+
+/** Saída única do site: os efeitos passam por um limitador, para nenhum som dar susto, e tudo obedece ao volume escolhido. */
+function output(ac: AudioContext) {
+  if (exit) return exit;
+  const master = ac.createGain();
+  master.gain.value = volume;
+  master.connect(ac.destination);
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = -22;
+  limiter.knee.value = 4;
+  limiter.ratio.value = 14;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.2;
+  const effects = ac.createGain();
+  effects.gain.value = EFFECTS;
+  limiter.connect(effects).connect(master);
+  exit = { effects: limiter, master };
+  return exit;
+}
+
+/** Volume do site, de 0 a 1. A curva acompanha o ouvido: metade do controle soa como metade. */
+export function setVolume(value: number) {
+  volume = value ** 1.5;
+  if (exit && ctx) exit.master.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
+}
+
+/** Liga um tocador à saída do site e devolve o volume dele. No iPhone e no iPad, `audio.volume` não tem efeito; isto tem. */
+export function musicGain(player: HTMLMediaElement): GainNode {
+  const ac = context();
+  const gain = ac.createGain();
+  gain.gain.value = 0;
+  ac.createMediaElementSource(player).connect(gain).connect(output(ac).master);
+  return gain;
 }
 
 function noise(ac: AudioContext, seconds: number, shape: (t: number) => number = () => 1) {
@@ -23,7 +62,7 @@ function noise(ac: AudioContext, seconds: number, shape: (t: number) => number =
 function connect(ac: AudioContext, source: AudioNode, volume: number) {
   const gain = ac.createGain();
   gain.gain.value = volume;
-  source.connect(gain).connect(ac.destination);
+  source.connect(gain).connect(output(ac).effects);
 }
 
 let soundOn = false;
@@ -43,13 +82,13 @@ export function setAmbience(on: boolean, raining: boolean, level = 1, close = fa
     filter.type = "lowpass";
     const gain = ac.createGain();
     gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(ac.destination);
+    source.connect(filter).connect(gain).connect(output(ac).effects);
     const spray = ac.createBiquadFilter();
     spray.type = "bandpass";
     spray.Q.value = 0.5;
     const foam = ac.createGain();
     foam.gain.value = 0;
-    source.connect(spray).connect(foam).connect(ac.destination);
+    source.connect(spray).connect(foam).connect(output(ac).effects);
     source.start();
     ambience = { filter, gain, spray, foam };
   }
@@ -181,7 +220,7 @@ function tone(type: OscillatorType, frequency: number, volume: number, start: nu
   envelope.gain.setValueAtTime(0, at);
   envelope.gain.linearRampToValueAtTime(volume, at + attack);
   envelope.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
-  osc.connect(envelope).connect(ac.destination);
+  osc.connect(envelope).connect(output(ac).effects);
   osc.start(at);
   osc.stop(at + seconds);
   return osc;

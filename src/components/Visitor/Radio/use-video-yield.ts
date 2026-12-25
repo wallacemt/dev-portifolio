@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from "react";
-import { yieldTo } from "./radio";
+import { volumeNow, yieldTo } from "./radio";
 
 const PLAYING = 1;
 const STOPPED = [0, 2];
+const YOUTUBE = "https://www.youtube.com";
 
 /**
  * A rádio dá a vez ao vídeo: silencia enquanto ele toca e volta quando pausa ou termina.
@@ -10,9 +11,15 @@ const STOPPED = [0, 2];
  */
 export function useVideoYield() {
   const frame = useRef<HTMLIFrameElement | null>(null);
+  /** O vídeo começa no volume do site; depois, quem manda é o controle dele. */
+  const levelled = useRef(false);
   useEffect(() => {
     const listen = ({ source, origin, data }: MessageEvent) => {
-      if (origin !== "https://www.youtube.com" || source !== frame.current?.contentWindow || typeof data !== "string") return;
+      if (origin !== YOUTUBE || source !== frame.current?.contentWindow || typeof data !== "string") return;
+      if (!levelled.current) {
+        levelled.current = true;
+        frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [Math.round(volumeNow() * 80)] }), YOUTUBE);
+      }
       try {
         const state = JSON.parse(data).info?.playerState;
         if (state === PLAYING) yieldTo(true);
@@ -29,7 +36,8 @@ export function useVideoYield() {
   }, []);
   return useCallback((el: HTMLIFrameElement | null) => {
     frame.current = el;
+    levelled.current = false;
     if (!el) return;
-    el.addEventListener("load", () => el.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "https://www.youtube.com"));
+    el.addEventListener("load", () => el.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), YOUTUBE));
   }, []);
 }

@@ -52,13 +52,19 @@
   mix-blend-mode: screen;
   pointer-events: none;
 }
+/* A caixa passa por cima da tela pintada: só o texto recebe toque, senão ela trava o vídeo. */
 .scene-text {
   position: relative;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: clamp(0.7rem, 1.8svh, 1.6rem);
   margin-top: auto;
   padding: var(--text-top) 24px clamp(1.25rem, 3.5svh, 2.5rem);
+}
+
+.scene-text > * {
+  pointer-events: auto;
 }
 
 /* A TV tem menos texto, e o gato em cima dela não pode sumir atrás do menu. */
@@ -488,16 +494,16 @@
 }
 .tv-power {
   --size: 5.1%;
-  left: 85.1%;
-  top: 33.6%;
+  left: 87.4%;
+  top: 28.4%;
 }
 .tv-power[aria-pressed="false"] {
   rotate: -85deg;
 }
 .tv-channel {
   --size: 4.2%;
-  left: 85.1%;
-  top: 38.6%;
+  left: 87.4%;
+  top: 33.85%;
   rotate: var(--turn);
 }
 .tv-knob:focus-visible {
@@ -508,6 +514,12 @@
   --cat: 30%;
   left: 52%;
   bottom: 78.2%;
+}
+/* No celular o menu desce mais sobre a arte: o gato encolhe para não sumir atrás dele. */
+@media (max-width: 639px) and (max-aspect-ratio: 5/4) {
+  .tv-cat {
+    --cat: 23%;
+  }
 }
 @media (hover: hover) {
   .tv-knob:hover {
