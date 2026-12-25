@@ -108,7 +108,9 @@ Cada tecnologia é uma corda (`skills-highlights-section.tsx`): quanto mais proj
 
 ### Além do código
 
-O conteúdo vem do painel, em **Interesses**: uma sala por categoria (`beyond-code-section.tsx`) e um quadro por item, que passa sozinho a cada 6 s. Todo item ativo aparece: primeiro os "No momento", depois os favoritos e o resto. Categoria vazia não aparece; sem nenhum item, a seção some.
+O conteúdo vem do painel, em **Interesses**: uma sala por categoria (`beyond-code-section.tsx`) e um quadro por item, que passa sozinho a cada 6 s. Todo item ativo aparece: primeiro os "No momento", depois os favoritos e o resto. Categoria vazia não aparece.
+
+A primeira sala, **Meus desenhos**, não vem do painel: a lista está em `Visitor/drawings.ts`, a mesma do cavalete do hero, e a seção aparece mesmo sem interesses cadastrados. Desenho novo entra nessa lista com dois arquivos em `public/desenhos/`: `<id>.webp` (inteiro, 1600 px de altura) e `cavalete-<id>.webp` (608×984, transparente, já deformado para a perspectiva da tela).
 
 O quadro é achado pelo título em `interest-art.ts` e fica em `public/interests/quadros/`. São pinturas que lembram a obra, sem capa nem personagem oficial. Título novo sem quadro usa o objeto da categoria (`CATEGORY_OBJECT`); renomear um item no painel exige ajustar o título nesse arquivo. O player do Spotify só carrega depois do clique.
 
@@ -121,7 +123,7 @@ Quase tudo está em `Hero/scene.config.ts`.
 1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra. Entregue em 2400×1600 ou mais: abaixo disso o quarto fica borrado em telas grandes.
 2. Se a arte antiga já foi publicada, use um **nome de arquivo novo** e atualize o `scene.config.ts`: as imagens ficam em cache por um ano.
 3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `RECORD`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
-4. A tela do cavalete e a dica do disco têm posição própria em `hero.module.css` (`.paint`, `.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
+4. A folha do cavalete fica em `EASEL_SHEET`; se a tela mudar de ângulo, os `cavalete-*.webp` precisam ser refeitos. A dica do disco tem posição própria em `hero.module.css` (`.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
 
 ### Adicionar um objeto
 

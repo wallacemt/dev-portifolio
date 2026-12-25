@@ -1,13 +1,15 @@
 "use client";
-import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { ArrowsOutIcon, ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { spotifyEmbed } from "@/lib/spotify";
-import type { PublicInterests } from "@/services/interestsPublic";
+import type { DrawingsTexts, PublicInterests } from "@/services/interestsPublic";
 import type { InterestCategory, PublicInterest } from "@/types/interest";
+import { DRAWINGS, drawingSrc } from "../../drawings";
 import { isSoundOn, lampClick } from "../../Hero/scene-audio";
 import { stop } from "../../Radio/radio";
 import { artOf, CATEGORY_OBJECT, CATEGORY_ORDER } from "../interest-art";
+import { DrawingDialog } from "./drawing-dialog";
 import { SectionHeading } from "./section-heading";
 import "./gallery.css";
 
@@ -25,24 +27,35 @@ const GLIMPSE = 4;
 const glimpse = (items: PublicInterest[], everything: PublicInterest[]) =>
   [...new Set([...items, ...everything].map(({ title }) => artOf(title)).filter((art): art is string => Boolean(art)))].slice(0, GLIMPSE);
 
-type Room = { category: InterestCategory; items: PublicInterest[] };
+/** Só aparece se o frontend subir antes do backend que traz `interests.drawings`. */
+const DRAWINGS_FALLBACK: DrawingsTexts = { title: "Meus desenhos", technique: "Desenho meu, em lápis de cor", view: "Ver o desenho inteiro", previous: "Desenho anterior", next: "Próximo desenho", close: "Fechar" };
+
+type RoomId = InterestCategory | "drawings";
+/** `slides` conta os quadros da parede; nas salas de interesses, o último é o "E mais…". */
+type Room = { category: RoomId; slides: number };
+type InterestRoom = Room & { category: InterestCategory; items: PublicInterest[] };
 
 /** Parede de quadros: cada categoria é uma sala; o quadro escolhido se abre e os outros viram lombada. */
 export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLabel, playLabel }: PublicInterests & { pauseLabel: string; playLabel: string }) {
   // O que está em andamento vem primeiro na sua sala.
-  const rooms: Room[] = CATEGORY_ORDER.map((category) => ({ category, items: [...now, ...favorites, ...others].filter((item) => item.category === category) })).filter(({ items }) => items.length);
-  const [room, setRoom] = useState(rooms[0].category);
+  const walls: InterestRoom[] = CATEGORY_ORDER.map((category) => ({ category, items: [...now, ...favorites, ...others].filter((item) => item.category === category) }))
+    .filter(({ items }) => items.length)
+    .map((wall) => ({ ...wall, slides: wall.items.length + 1 }));
+  const rooms: Room[] = [{ category: "drawings", slides: DRAWINGS.length }, ...walls];
+  const [room, setRoom] = useState<RoomId>("drawings");
   const [open, setOpen] = useState(0);
   const [auto, setAuto] = useState(true);
   const [held, setHeld] = useState(false);
   const [visible, setVisible] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const everything = [...now, ...favorites, ...others];
   const andMore = texts.andMore ?? "E mais…";
-  const nameOf = (category: InterestCategory) => texts.categories?.[category] ?? category;
+  const drawings = texts.drawings ?? DRAWINGS_FALLBACK;
+  const nameOf = (category: RoomId) => (category === "drawings" ? drawings.title : (texts.categories?.[category] ?? category));
   const position = rooms.findIndex(({ category }) => category === room);
-  const running = auto && !held && visible && !playing;
+  const running = auto && !held && visible && !playing && viewing === null;
 
   useEffect(() => {
     const el = root.current;
@@ -55,14 +68,14 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(() => {
-      if (open < rooms[position].items.length) return setOpen(open + 1);
+      if (open < rooms[position].slides - 1) return setOpen(open + 1);
       setRoom(rooms[(position + 1) % rooms.length].category);
       setOpen(0);
     }, HOLD_MS);
     return () => clearTimeout(timer);
   }, [running, open, position, rooms]);
 
-  const enter = (category: InterestCategory) => {
+  const enter = (category: RoomId) => {
     if (isSoundOn()) lampClick(true);
     setPlaying(null);
     setRoom(category);
@@ -78,10 +91,10 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
   const swipe = (dx: number) => {
     if (Math.abs(dx) < SWIPE_PX || matchMedia("(max-width: 767px)").matches) return;
     const to = open + (dx < 0 ? 1 : -1);
-    if (to >= 0 && to <= rooms[position].items.length) return look(to);
+    if (to >= 0 && to < rooms[position].slides) return look(to);
     const next = rooms[(position + (to < 0 ? -1 : 1) + rooms.length) % rooms.length];
     enter(next.category);
-    if (to < 0) setOpen(next.items.length);
+    if (to < 0) setOpen(next.slides - 1);
   };
 
   return (
@@ -99,16 +112,42 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
       >
         <div className="gallery-rooms act" style={{ "--i": 2 } as CSSProperties}>
           <div className="gallery-doors" data-lenis-prevent-horizontal>
-            {rooms.map(({ category, items }) => (
+            {rooms.map(({ category, slides }) => (
               <button key={category} type="button" aria-pressed={category === room} onClick={() => enter(category)}>
-                <Image src={CATEGORY_OBJECT[category]} alt="" width={72} height={72} />
+                {category === "drawings" ? (
+                  <Image src={drawingSrc(DRAWINGS[0].id)} alt="" width={72} height={72} className="gallery-portrait" />
+                ) : (
+                  <Image src={CATEGORY_OBJECT[category]} alt="" width={72} height={72} />
+                )}
                 <span>{nameOf(category)}</span>
-                <small>{items.length}+</small>
+                <small>{category === "drawings" ? slides : `${slides - 1}+`}</small>
               </button>
             ))}
           </div>
         </div>
-        {rooms.map(({ category, items }) => (
+        <ul className="gallery-wall act" hidden={room !== "drawings"} aria-label={drawings.title} style={{ "--i": 4 } as CSSProperties} data-lenis-prevent-horizontal onTouchStart={(event) => { from.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - from.current)}>
+          {DRAWINGS.map(({ id, title, from: series }, index) => {
+            const isOpen = index === open;
+            return (
+              <li key={id} className="canvas" data-open={isOpen} style={{ "--n": index } as CSSProperties} onPointerEnter={(event) => event.pointerType === "mouse" && look(index)}>
+                <span className="canvas-art">
+                  <Image src={drawingSrc(id)} alt="" fill sizes="(min-width: 768px) 460px, 75vw" quality={85} />
+                </span>
+                {/* O primeiro toque abre o quadro; com ele aberto, mostra o desenho inteiro. */}
+                <button type="button" className="canvas-spine" aria-expanded={isOpen} aria-label={title} onClick={() => (isOpen ? setViewing(index) : look(index))}>
+                  <span aria-hidden="true">{title}</span>
+                </button>
+                <div className="canvas-label">
+                  <h3 className="font-principal">{title}</h3>
+                  <p className="canvas-byline">{series}</p>
+                  <p className="canvas-note">{drawings.technique}</p>
+                  <button type="button" className="canvas-link" onClick={() => setViewing(index)}>{drawings.view} <ArrowsOutIcon aria-hidden="true" /></button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {walls.map(({ category, items }) => (
           <ul key={category} className="gallery-wall act" hidden={category !== room} aria-label={nameOf(category)} style={{ "--i": 4 } as CSSProperties} data-lenis-prevent-horizontal onTouchStart={(event) => { from.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - from.current)}>
             {items.map((item, index) => {
               const art = artOf(item.title);
@@ -176,6 +215,7 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
           {auto ? <PauseIcon aria-hidden="true" weight="fill" /> : <PlayIcon aria-hidden="true" weight="fill" />}
         </button>
       </div>
+      <DrawingDialog index={viewing} onChange={setViewing} onClose={() => setViewing(null)} texts={drawings} />
     </>
   );
 }

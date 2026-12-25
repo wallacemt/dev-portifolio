@@ -207,7 +207,8 @@ export const LANDING_PANELS: LandingPanel[] = [
             }),
             landingTexts(language).catch(() => LANDING_FALLBACK),
           ]);
-          return interests && (interests.now.length || interests.favorites.length || interests.others?.length) ? <BeyondCodeSection {...interests} pauseLabel={texts.photosPause} playLabel={texts.photosPlay} /> : null;
+          // Sem nenhum interesse cadastrado, ainda há a sala dos desenhos.
+          return interests ? <BeyondCodeSection {...interests} pauseLabel={texts.photosPause} playLabel={texts.photosPlay} /> : null;
         },
       },
     ],

@@ -50,7 +50,7 @@ export const SCENE_FALLBACK: SceneTexts = {
   lamp: "Abajur: acender ou apagar",
   computer: "Computador: ver projetos",
   controller: "Controle: apertar um botão",
-  easel: "Cavalete: mudar as cores da pintura",
+  easel: "Cavalete: ver outro desenho meu",
   cat: "Fazer carinho no gato Olavo",
   loading: "Afinando",
   ready: "Tudo pronto",

@@ -167,12 +167,19 @@
   100% { transform: translate(34px, -320px); opacity: 0; }
 }
 
-.paint {
+/* O desenho pega a luz do quarto: âmbar de tarde, roxa de madrugada. */
+.sheet {
   position: absolute;
-  inset: 0;
-  clip-path: polygon(92.9% 41.6%, 100% 41.1%, 100% 47.1%, 97.9% 65%, 90.2% 63.7%);
-  backdrop-filter: hue-rotate(var(--paint));
+  isolation: isolate;
   pointer-events: none;
+  filter: brightness(calc(0.94 - var(--night) * 0.3)) sepia(0.14) saturate(calc(1 - var(--night) * 0.15));
+}
+.sheet img {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.sheet img[data-visible="true"] {
+  opacity: 1;
 }
 
 .record {

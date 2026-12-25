@@ -6,7 +6,8 @@ import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { Weather } from "@/services/weather";
 import { WindowCat } from "./Cat";
-import { OBJECTS, RECORD, ROOM, VIEW, WINDOW, place, viewMask, type SceneObject } from "./scene.config";
+import { EASEL_SHEET, OBJECTS, RECORD, ROOM, VIEW, WINDOW, place, viewMask, type SceneObject } from "./scene.config";
+import { DRAWINGS, easelSrc } from "../drawings";
 import { ShoreLife } from "../Living/Life";
 import { LivingImage } from "../Living/LivingImage";
 import { setSea, toggle, useRadio } from "../Radio/radio";
@@ -55,7 +56,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
   const [curtain, setCurtain] = useState(!returning);
   const { on: sound } = useRadio();
   const [lamp, setLamp] = useState<boolean | null>(null);
-  const [paint, setPaint] = useState(0);
+  const [drawing, setDrawing] = useState(0);
   const [string, setString] = useState<number | null>(null);
   const pan = useRoomPan(entered, returning);
   const stage = useRef<HTMLDivElement>(null);
@@ -155,7 +156,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
       setLamp(!lampOn);
     },
     controller: powerUp,
-    easel: () => setPaint((value) => value + 1),
+    easel: () => setDrawing((value) => value + 1),
     violin: (event) => {
       // Pelo teclado não há posição do ponteiro: toca o lá.
       const box = event.currentTarget.getBoundingClientRect();
@@ -221,7 +222,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
       data-returning={returning}
       data-sound={sound}
       data-rain={raining}
-      style={{ "--night": night, "--paint": `${paint * 67}deg` } as CSSProperties}
+      style={{ "--night": night } as CSSProperties}
     >
       <div ref={pan} className={styles.pan} data-lenis-prevent-horizontal="">
         <div ref={stage} className={styles.stage}>
@@ -236,7 +237,14 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
 
           <button ref={pane} type="button" className={`${styles.object} ${styles.pane}`} style={place(WINDOW)} aria-label={texts.window} data-tip={texts.window} onClick={look} />
           <TiedRibbons />
-          <span className={styles.paint} aria-hidden="true" />
+          {/* O próximo desenho já fica carregado, invisível, para a troca não piscar. */}
+          <span className={styles.sheet} style={place(EASEL_SHEET)} aria-hidden="true">
+            {entered && DRAWINGS.map(({ id }, i) => {
+              const turn = drawing % DRAWINGS.length;
+              const near = i === turn || i === (turn + 1) % DRAWINGS.length || i < drawing;
+              return near && <Image key={id} src={easelSrc(id)} alt="" fill sizes="(max-aspect-ratio: 3/2) 16svh, 10vw" quality={QUALITY} data-visible={i === turn} />;
+            })}
+          </span>
           <span ref={record} className={styles.record} style={place(RECORD)} aria-hidden="true"><i /></span>
 
           {OBJECTS.map((object) => {

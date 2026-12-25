@@ -66,6 +66,9 @@ export const OBJECTS: SceneObject[] = [
   { id: "easel", rect: { x: 1374, y: 420, w: 162, h: 250 } },
 ];
 
+/** Folha presa na tela do cavalete; os desenhos já vêm na perspectiva dela (drawings.ts). */
+export const EASEL_SHEET: Rect = { x: 1384, y: 422, w: 152, h: 246 };
+
 /** Relógio digital apoiado no parapeito. */
 export const CLOCK: Rect = { x: 978, y: 447, w: 122, h: 57.7 };
 
