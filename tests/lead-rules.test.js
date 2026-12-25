@@ -35,3 +35,10 @@ describe("pedido de contato", () => {
     expect(leadMail("a@b.co", project, "App & web")).toContain("subject=App%20%26%20web&body=App%20%26%20web%0A%0AUm%20app");
   });
 });
+
+it("a verificação leva a ação que a API exige", async () => {
+  // As chaves de teste da Cloudflare aceitam sem ela: só a produção acusaria a falta.
+  const source = await Bun.file(new URL("../src/components/Visitor/Contact/turnstile.ts", import.meta.url)).text();
+  expect(source).toContain('LEAD_ACTION = "lead"');
+  expect(source).toMatch(/api\.render\([^;]*action: LEAD_ACTION/);
+});

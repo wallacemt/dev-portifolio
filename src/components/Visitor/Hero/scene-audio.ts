@@ -267,6 +267,13 @@ export function pageTurn() {
   hiss("lowpass", 700, 0.22, 0.5, 0.09, (t) => Math.exp(-t * 60));
 }
 
+/** A carta se dobra, pousa na água e uma onda a leva. */
+export function setSail() {
+  pageTurn();
+  hiss("lowpass", 900, 0.3, 1.95, 0.3, (t) => Math.exp(-t * 14));
+  hiss("lowpass", 620, 0.24, 2.1, 3.4, (t) => Math.sin((Math.PI * t) / 3.4) ** 2);
+}
+
 /** Sinos da igreja, ao longe. */
 export function churchBells() {
   [[392, 0], [523.25, 0.62], [392, 1.24]].forEach(([note, start]) => {

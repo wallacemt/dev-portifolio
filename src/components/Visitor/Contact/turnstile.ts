@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+/** A API recusa verificação feita com outra ação. As chaves de teste da Cloudflare não acusam a falta dela. */
+export const LEAD_ACTION = "lead";
 /** Sem resposta nesse tempo, quem escreve recebe outra saída; se ela chegar depois, o envio libera. */
 const WAIT_MS = 15000;
 
@@ -67,7 +69,7 @@ export function useTurnstile(active: boolean, language: string) {
     load().then((api) => {
       if (gone || !box.current) return;
       widget = api.render(box.current, {
-        sitekey: SITE_KEY, theme: "dark", size: "flexible", language: language.toLowerCase(), appearance: "interaction-only",
+        sitekey: SITE_KEY, action: LEAD_ACTION, theme: "dark", size: "flexible", language: language.toLowerCase(), appearance: "interaction-only",
         callback: (value: string) => move("ready", value),
         "before-interactive-callback": () => move("click"),
         "expired-callback": () => move("wait"),

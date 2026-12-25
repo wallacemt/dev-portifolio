@@ -1,4 +1,4 @@
-import { arpeggio, bowNote, brushStroke, churchBells, clothesline, crickets, isSoundOn, pageTurn, projector, televisionOn } from "../Hero/scene-audio";
+import { arpeggio, bowNote, brushStroke, churchBells, clothesline, crickets, isSoundOn, pageTurn, projector, setSail, televisionOn } from "../Hero/scene-audio";
 import { dip } from "./radio";
 
 /** O som de cada lugar do site. */
@@ -12,6 +12,7 @@ const CUES = {
   clothesline,
   street: crickets,
   studio: brushStroke,
+  sail: setSail,
 };
 
 export type Cue = keyof typeof CUES;
