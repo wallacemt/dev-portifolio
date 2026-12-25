@@ -132,17 +132,19 @@ Quase tudo está em `Hero/scene.config.ts`.
 
 ### Rádio
 
-`Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe a música. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
+`Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. É uma transmissão ao vivo: a API toca (`GET /radio/stream`) e todo mundo ouve a mesma música no mesmo instante. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe o som. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
 
 - **Volume:** tudo sai por um lugar só (`output`, em `Hero/scene-audio.ts`): efeitos passam por um limitador, e o controle do tocador vale para música, ambiente e efeitos. Som novo se liga a `output(ac).effects`, nunca a `ac.destination`. Use `musicGain`, não `audio.volume`, que não funciona no iPhone e no iPad. Vídeos do YouTube começam no volume do site.
-- **Faixa nova** precisa de `gain` em `TRACK_SETS`: meça com `ffmpeg -i faixa.mp3 -af ebur128 -f null -` e use `10 ** ((-18 - LUFS) / 20)`, no máximo 1.
+- **Músicas:** adicionar, remover e pôr no ar em `/owner/radio`. A API corta 2 minutos e nivela o volume; nada fica no repositório do site.
 - **Lugar do tocador:** o disco se arrasta (`use-dock.ts`), cola no lado mais perto e se esconde em uma aba ao ser empurrado para fora ou pelo X. As setas do teclado também o movem. As contas ficam em `dock.ts`; a posição e o volume ficam guardados no navegador.
-- As faixas ficam em `TRACK_SETS`, no `scene.config.ts`. A primeira combina com a hora em Salvador; depois todas se revezam, sem repetir a última (`queue.ts`, testado em `tests/radio.test.js`).
+- **O que está tocando** vem de `GET /radio/now`, já com o atraso da transmissão descontado; o site pergunta de novo só na troca de música. Desligar ou dar a vez a um vídeo solta a conexão, e voltar é sempre ao vivo. As contas de tempo ficam em `tuner.ts`, testadas em `tests/radio.test.js`.
+- **Fora do ar** (desligada no admin, sem armazém ou API caída), o tocador avisa e fica o som do ambiente. Enquanto o som estiver ligado, o site tenta de novo. Sinal perdido é outra coisa: 8 segundos parado e ele sintoniza de novo sozinho.
+- O áudio usa `crossOrigin` e a API precisa liberar o domínio do site no CORS: sem isso, o navegador entrega silêncio, sem erro.
 - Um vídeo tocando pausa a rádio (`use-video-yield.ts`).
-- O cartão pausa, pula, lista as músicas que já tocaram (clique para voltar a uma) e leva à música inteira no YouTube Music, por busca de título e artista.
+- O cartão liga e desliga, lista o que a rádio já tocou e leva à música inteira no YouTube Music, por busca de título e artista (`credit.ts`).
 - Fechar o cartão com o nome da faixa faz ele não abrir mais sozinho.
 
-Os arquivos ficam em `public/audio/hero/` e são **ignorados pelo git**: hoje são gravações comerciais, sem licença para publicação. Sem o arquivo, o site funciona só com o som ambiente. Com a licença resolvida, tire a regra do `.gitignore`.
+As músicas são gravações comerciais: ponha a rádio no ar em produção só com a licença resolvida.
 
 ### Som de cada seção
 
@@ -166,7 +168,7 @@ Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá p
 
 ### Horários
 
-Ficam em `scene-time.ts`: quando anoitece, e em que período cada faixa toca. Para conferir qualquer hora, abra `/watch/pt?hora=2.5` (2h30 da madrugada).
+Ficam em `scene-time.ts`: quando anoitece. Para conferir qualquer hora, abra `/watch/pt?hora=2.5` (2h30 da madrugada).
 
 ### Clima
 

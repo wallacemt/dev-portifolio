@@ -10,7 +10,10 @@ export interface SceneTexts extends Record<ObjectId | "cat", string> {
   clear: string;
   raining: string;
   clock: string;
-  nextTrack: string;
+  live: string;
+  tuning: string;
+  offAir: string;
+  liveHint: string;
   closePlayer: string;
   showPlayer: string;
   playerOptions: string;
@@ -54,7 +57,10 @@ export const SCENE_FALLBACK: SceneTexts = {
   clear: "céu limpo",
   raining: "chovendo agora",
   clock: "Hora e tempo agora em Salvador. Dados: Open-Meteo",
-  nextTrack: "Próxima música",
+  live: "Ao vivo",
+  tuning: "Sintonizando",
+  offAir: "Rádio fora do ar",
+  liveHint: "Ao vivo em Salvador: todo mundo ouve a mesma música",
   closePlayer: "Esconder o tocador",
   showPlayer: "Mostrar o tocador",
   playerOptions: "Volume e músicas",

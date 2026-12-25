@@ -1,10 +1,10 @@
 "use client";
-import { ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon, SkipForwardIcon, SlidersHorizontalIcon, SpeakerHighIcon, SpeakerXIcon, VinylRecordIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon, SlidersHorizontalIcon, SpeakerHighIcon, SpeakerXIcon, VinylRecordIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SceneTexts } from "../Hero/scene-texts";
 import { SoundButton } from "../Hero/SoundButton";
-import { fullTrackUrl } from "./queue";
-import { changeVolume, choose, next, restoreVolume, resume, toggle, useRadio } from "./radio";
+import { fullTrackUrl } from "./credit";
+import { changeVolume, restoreVolume, resume, toggle, useRadio } from "./radio";
 import { useDock } from "./use-dock";
 import "./radio.css";
 
@@ -12,11 +12,11 @@ import "./radio.css";
 const SHOW_MS = 6500;
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "nextTrack" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull">;
+type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull">;
 
-/** O disco que acompanha a pessoa em todas as páginas: arrasta para qualquer lado e se esconde em uma aba. O cartão com a faixa aparece por alguns segundos e volta com o mouse, o toque ou o teclado. */
+/** O disco que acompanha a pessoa em todas as páginas: arrasta para qualquer lado e se esconde em uma aba. O cartão com o que está no ar aparece por alguns segundos e volta com o mouse, o toque ou o teclado. */
 export function RadioPlayer({ texts }: { texts: Texts }) {
-  const { on, track, played, volume } = useRadio();
+  const { on, signal, track, played, volume } = useRadio();
   const root = useRef<HTMLElement>(null);
   const { dock, handlers, opensDown, hide, show } = useDock(root);
   const [shown, setShown] = useState(false);
@@ -27,11 +27,11 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
     return resume();
   }, []);
   useEffect(() => {
-    if (!track) return setShown(false);
+    if (!on) return setShown(false);
     setShown(true);
     const timer = setTimeout(() => setShown(false), SHOW_MS);
     return () => clearTimeout(timer);
-  }, [on, track]);
+  }, [on, signal, track]);
   useEffect(() => {
     if (!list) return;
     const away = (event: Event) => {
@@ -47,6 +47,7 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
 
   if (!dock) return null;
   const label = on ? texts.pauseMusic : texts.playMusic;
+  const playing = on && (signal === "live" || signal === "held") && track;
   const place = { ref: root, className: "radio", "data-side": dock.side, "data-on": on, style: { "--y": dock.y } as CSSProperties };
   if (dock.hidden) {
     return (
@@ -64,18 +65,22 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
         <SoundButton on={on} label={on ? texts.soundOff : texts.soundOn} tip={`${on ? texts.soundOff : texts.soundOn} · ${texts.movePlayer}`} onToggle={toggle} />
       </div>
       <div className="radio-card">
-        {track && (
+        {on && (
           <>
+            {playing && signal === "live" && <span className="radio-live" data-tip={texts.liveHint}><i aria-hidden="true" />{texts.live}</span>}
             <p aria-live="polite">
-              <a href={fullTrackUrl(track)} {...external} data-tip={texts.openFull}>
-                <b>{track.title}</b><span>{track.artist}</span>
-                <span className="sr-only">{texts.openFull}</span>
-              </a>
+              {playing ? (
+                <a href={fullTrackUrl(track)} {...external} data-tip={texts.openFull}>
+                  <b>{track.title}</b><span>{track.artist}</span>
+                  <span className="sr-only">{texts.openFull}</span>
+                </a>
+              ) : (
+                <span>{signal === "off" ? texts.offAir : `${texts.tuning}…`}</span>
+              )}
             </p>
-            <button type="button" onClick={toggle} aria-label={label} data-tip={label}>{on ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}</button>
-            <button type="button" onClick={next} disabled={!on} aria-label={texts.nextTrack} data-tip={texts.nextTrack}><SkipForwardIcon weight="fill" /></button>
           </>
         )}
+        <button type="button" onClick={toggle} aria-label={label} data-tip={label}>{on ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}</button>
         <button type="button" onClick={() => setList(!list)} aria-expanded={list} aria-controls="radio-panel" aria-label={texts.playerOptions} data-tip={texts.playerOptions}><SlidersHorizontalIcon weight="bold" /></button>
         <button type="button" onClick={() => { setList(false); hide(); }} aria-label={texts.closePlayer} data-tip={texts.closePlayer}><XIcon weight="bold" /></button>
         {list && (
@@ -92,13 +97,12 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
               <>
                 <p>{texts.playedTracks}</p>
                 <ul>
-                  {played.map((item) => (
-                    <li key={item.src} data-current={item === track || undefined}>
-                      <button type="button" aria-current={item === track || undefined} onClick={() => (item === track ? toggle() : choose(item))}>
-                        {item === track && on ? <PauseIcon weight="fill" aria-hidden="true" /> : <PlayIcon weight="fill" aria-hidden="true" />}
+                  {played.map((item, i) => (
+                    <li key={`${item.id}-${i}`}>
+                      <a href={fullTrackUrl(item)} {...external} data-tip={texts.openFull}>
                         <span><b>{item.title}</b><span>{item.artist}</span></span>
-                      </button>
-                      <a href={fullTrackUrl(item)} {...external} aria-label={`${texts.openFull}: ${item.title}`} data-tip={texts.openFull}><ArrowUpRightIcon weight="bold" /></a>
+                        <ArrowUpRightIcon weight="bold" aria-hidden="true" />
+                      </a>
                     </li>
                   ))}
                 </ul>

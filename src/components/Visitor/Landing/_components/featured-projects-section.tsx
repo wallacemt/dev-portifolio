@@ -114,7 +114,8 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
                 <div id={`filme-${item.id}`} className="playbill-body" inert={!current}>
                   <div>
                     <p className="line-clamp-2 text-[0.95rem] leading-relaxed text-foreground/85 [@media(min-height:720px)]:line-clamp-3">{item.description.content}</p>
-                    {updated && <p className="mt-2 text-sm text-foreground/70">{updated}</p>}
+                    {/* "Há 5 minutos" pode virar 6 entre o servidor e o navegador. */}
+                    {updated && <p suppressHydrationWarning className="mt-2 text-sm text-foreground/70">{updated}</p>}
                   </div>
                 </div>
               </li>

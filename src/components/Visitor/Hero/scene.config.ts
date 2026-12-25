@@ -71,30 +71,3 @@ export const CLOCK: Rect = { x: 978, y: 447, w: 122, h: 57.7 };
 
 /** Centro do gato e linha do parapeito onde ele se apoia. Quadros e comportamento em cat-moods.ts. */
 export const CAT = { x: 730, floor: 505 };
-
-export type Period = "morning" | "afternoon" | "night";
-
-export interface Track {
-  src: string;
-  title: string;
-  artist: string;
-  /** Nivela a faixa em -18 LUFS: 10 ** ((-18 - medida) / 20), com a medida de `ffmpeg -af ebur128`. */
-  gain: number;
-}
-
-/**
- * Cada visita sorteia um conjunto, diferente do último que a pessoa ouviu.
- * Os arquivos ficam em public/audio/hero, fora do git até a licença ser resolvida.
- */
-export const TRACK_SETS: Record<Period, Track>[] = [
-  {
-    morning: { src: "/audio/hero/mar-manha.mp3", title: "Sal da Pele", artist: "Rachel Reis", gain: 0.44 },
-    afternoon: { src: "/audio/hero/mar-tarde.mp3", title: "Farol da Barra", artist: "Luedji Luna, Toty Sa'Med", gain: 0.35 },
-    night: { src: "/audio/hero/mar-noite.mp3", title: "Manto da Noite (Remix)", artist: "Luedji Luna, Theo Zagrae, Ravi Landim", gain: 0.35 },
-  },
-  {
-    morning: { src: "/audio/hero/palco-manha.mp3", title: "Samba Five", artist: "Hiromi", gain: 1 },
-    afternoon: { src: "/audio/hero/palco-tarde.mp3", title: "Tambourin chinois", artist: "Kreisler", gain: 1 },
-    night: { src: "/audio/hero/palco-noite.mp3", title: "Méditation (Thaïs)", artist: "Massenet", gain: 0.9 },
-  },
-];

@@ -13,7 +13,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { BriefcaseBusiness, ChartNoAxesCombined, Code, Heart, Inbox, MessageSquareQuote, LayoutDashboard, Plug, School, SmartphoneCharging, User } from "lucide-react";
+import { BriefcaseBusiness, ChartNoAxesCombined, Code, Heart, Inbox, MessageSquareQuote, LayoutDashboard, Plug, Radio, School, SmartphoneCharging, User } from "lucide-react";
 import Link from "next/link";
 import { Separator } from "./separator";
 import { usePathname } from "next/navigation";
@@ -34,6 +34,7 @@ const groups: NavGroup[] = [
     { title: "Formações", url: "/owner/education", icon: School },
     { title: "Interesses", url: "/owner/interests", icon: Heart },
     { title: "Avaliações", url: "/owner/reviews", icon: MessageSquareQuote },
+    { title: "Rádio", url: "/owner/radio", icon: Radio },
   ] },
   { label: "Configurações", items: [
     { title: "Perfil", url: "/owner/account", icon: User },

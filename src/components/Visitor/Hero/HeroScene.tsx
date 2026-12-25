@@ -9,7 +9,7 @@ import { WindowCat } from "./Cat";
 import { OBJECTS, RECORD, ROOM, VIEW, WINDOW, place, viewMask, type SceneObject } from "./scene.config";
 import { ShoreLife } from "../Living/Life";
 import { LivingImage } from "../Living/LivingImage";
-import { openingTrack, setSea, toggle, useRadio } from "../Radio/radio";
+import { setSea, toggle, useRadio } from "../Radio/radio";
 import { DeskClock } from "./DeskClock";
 import { lampClick, pluck, powerUp } from "./scene-audio";
 import type { SceneTexts } from "./scene-texts";
@@ -53,7 +53,6 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
   const [returning] = useState(() => opened);
   const [entered, setEntered] = useState(false);
   const [curtain, setCurtain] = useState(!returning);
-  const [song, setSong] = useState<string | null>(null);
   const { on: sound } = useRadio();
   const [lamp, setLamp] = useState<boolean | null>(null);
   const [paint, setPaint] = useState(0);
@@ -73,13 +72,12 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
     setEntered(true);
     setCurtain(false);
   }, []);
-  const { parts } = useOverture(curtain, song, loaded.room && loaded.view);
-  const overture = useMemo(() => ({ ...parts, scene: (Number(loaded.room) + Number(loaded.view)) / 2 }), [parts, loaded]);
+  const { parts } = useOverture(curtain);
+  const overture = useMemo(() => ({ ...parts, room: Number(loaded.room), view: Number(loaded.view) }), [parts, loaded]);
 
   useEffect(() => {
     if (returning) setEntered(true);
   }, [returning]);
-  useEffect(() => setSong(openingTrack().src), []);
 
   // Profundidade: ponteiro e rolagem viram variáveis CSS, sem renderizar de novo.
   useEffect(() => {

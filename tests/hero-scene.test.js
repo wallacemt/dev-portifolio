@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
-import { nightAmount, periodOf, pickSet, salvadorHour } from "../src/components/Visitor/Hero/scene-time";
-import { OBJECTS, TRACK_SETS } from "../src/components/Visitor/Hero/scene.config";
+import { nightAmount, salvadorHour } from "../src/components/Visitor/Hero/scene-time";
+import { OBJECTS } from "../src/components/Visitor/Hero/scene.config";
 import { CAT_MOODS, CAT_SHEETS, catMoodOf, catReaction } from "../src/components/Visitor/Hero/cat-moods";
 import { parseWeather, CLEAR } from "../src/services/weather";
 import { SCENE_FALLBACK } from "../src/components/Visitor/Hero/scene-texts";
@@ -22,19 +22,10 @@ test("é noite de madrugada, dia à tarde e transição no fim da tarde", () => 
   expect(nightAmount(22)).toBe(1);
 });
 
-test("toda hora do dia tem faixa em todos os conjuntos e estado do gato", () => {
+test("toda hora do dia tem estado do gato", () => {
   for (let hour = 0; hour < 24; hour += 0.25) {
     expect(CAT_MOODS[catMoodOf(hour)]).toBeDefined();
-    for (const set of TRACK_SETS) expect(set[periodOf(hour)].src).toStartWith("/audio/hero/");
   }
-});
-
-test("a próxima visita nunca repete o conjunto anterior", () => {
-  for (const random of [0, 0.5, 0.999]) {
-    expect(pickSet(3, 1, random)).not.toBe(1);
-    expect(pickSet(2, 0, random)).toBe(1);
-  }
-  expect(pickSet(1, 0, 0.5)).toBe(0);
 });
 
 test("todo objeto da cena tem rótulo acessível", () => {

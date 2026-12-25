@@ -1,17 +1,26 @@
 import { useSyncExternalStore } from "react";
-import { TRACK_SETS, type Track } from "../Hero/scene.config";
+import { getBaseURL } from "@/lib/axios";
 import { musicGain, needleDrop, setAmbience, setVolume } from "../Hero/scene-audio";
-import { periodOf, pickSet, salvadorHour } from "../Hero/scene-time";
-import { nextTracks, remember } from "./queue";
+import { isLate, nextCheckMs, retryMs } from "./tuner";
+
+export interface Track {
+  id: string;
+  title: string;
+  artist: string;
+}
+/** Resposta de `GET /radio/now`. */
+export type OnAir = { onAir: false } | { onAir: true; track: Track; elapsed: number; endsIn: number; played: Track[] };
 
 /**
- * A rádio do site. Vive fora do React: trocar de página ou de idioma não interrompe a música,
- * que só para quando a pessoa desliga.
+ * A rádio do site: a API transmite e todo mundo ouve a mesma música ao mesmo tempo. Vive fora do React:
+ * trocar de página ou de idioma não interrompe o som, que só para quando a pessoa desliga.
  */
 export interface RadioState {
   on: boolean;
+  /** `off` é a estação fora do ar (fica só o som do ambiente); `held`, a rádio dando a vez a um vídeo. */
+  signal: "tuning" | "live" | "held" | "off";
   track: Track | null;
-  /** Da mais recente para a mais antiga. */
+  /** O que a estação já tocou, da mais recente para a mais antiga. */
   played: Track[];
   /** O mar (ou a chuva) toca quando a pessoa olha pela janela; vale até ela silenciar lá. */
   sea: boolean;
@@ -23,14 +32,12 @@ export interface RadioState {
 const VOLUME = 0.6;
 const VOLUME_KEY = "radio:volume";
 const SAVED_KEY = "radio";
-const SET_KEY = "hero:track-set";
-const TRACKS = TRACK_SETS.flatMap((set) => Object.values(set));
-const OFF: RadioState = { on: false, track: null, played: [], sea: true, volume: VOLUME };
+const STUCK_MS = 8000;
+const OFF: RadioState = { on: false, signal: "tuning", track: null, played: [], sea: true, volume: VOLUME };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
 let music: GainNode | null = null;
-let queue: Track[] = [];
 let raining = false;
 /** Perto da janela o mar é mais alto. */
 let nearSea = false;
@@ -42,10 +49,14 @@ let level = 0;
 let goal = 0;
 let fader: ReturnType<typeof setInterval> | undefined;
 let dipped: ReturnType<typeof setTimeout> | undefined;
+let check: ReturnType<typeof setTimeout> | undefined;
+let retry: ReturnType<typeof setTimeout> | undefined;
 let failures = 0;
+/** Som parado: se não voltar sozinho, sintoniza de novo. */
+let stuck: ReturnType<typeof setTimeout> | undefined;
+/** Instante em que o som desta sintonia começou. */
+let heardAt = 0;
 const listeners = new Set<() => void>();
-/** Faixas já baixadas pela cortina de abertura. */
-const ready = new Map<string, string>();
 
 function set(patch: Partial<RadioState>) {
   state = { ...state, ...patch };
@@ -54,10 +65,10 @@ function set(patch: Partial<RadioState>) {
 
 function save() {
   try {
-    if (state.on && state.track) sessionStorage.setItem(SAVED_KEY, JSON.stringify({ src: state.track.src, at: audio?.currentTime ?? 0 }));
+    if (state.on) sessionStorage.setItem(SAVED_KEY, "on");
     else sessionStorage.removeItem(SAVED_KEY);
   } catch {
-    // Armazenamento bloqueado: a música só não volta depois de recarregar.
+    // Armazenamento bloqueado: a rádio só não volta depois de recarregar.
   }
 }
 
@@ -75,98 +86,128 @@ function fadeTo(value: number, after?: () => void) {
 }
 
 const ambience = () => setAmbience((state.on || (gazing && state.sea)) && !waiting && !document.hidden, raining, gazing ? 2.2 : nearSea ? 1 : 0.4, gazing);
-/** Volume normal da música neste momento: cada faixa é nivelada para soar como as outras. */
-const loud = () => (state.track?.gain ?? 1) * (gazing ? 0.25 : 1);
+/** Volume normal da música neste momento: as músicas já chegam niveladas. */
+const loud = () => (gazing ? 0.25 : 1);
+const listening = () => state.on && !waiting;
 
-/** Conjunto da visita: diferente do último que a pessoa ouviu. */
-function setOfVisit(): number {
+/**
+ * Pergunta à estação o que está tocando e marca a próxima pergunta para a troca de música.
+ * Sem resposta (rede, API reiniciando) não é o mesmo que fora do ar: devolve `null` e nada muda.
+ */
+async function ask(): Promise<OnAir | null> {
+  clearTimeout(check);
+  let now: OnAir | null;
   try {
-    const current = sessionStorage.getItem(SET_KEY);
-    if (current !== null && TRACK_SETS[Number(current)]) return Number(current);
-    const last = localStorage.getItem(SET_KEY);
-    const next = pickSet(TRACK_SETS.length, last === null ? null : Number(last));
-    sessionStorage.setItem(SET_KEY, String(next));
-    localStorage.setItem(SET_KEY, String(next));
-    return next;
+    const response = await fetch(`${getBaseURL()}/radio/now`, { cache: "no-store" });
+    if (response.ok) now = (await response.json()) as OnAir;
+    else now = response.status < 500 ? { onAir: false } : null;
   } catch {
-    return 0;
+    now = null;
   }
+  if (!state.on) return now;
+  clearTimeout(check);
+  check = setTimeout(async () => {
+    const wasOff = state.signal === "off";
+    const again = await ask();
+    if (wasOff && again?.onAir && listening()) tune();
+  }, nextCheckMs(now));
+  if (!now) return now;
+  if (!now.onAir) set({ signal: "off", track: null });
+  else {
+    set({ track: now.track, played: now.played, ...(state.signal === "off" && { signal: "tuning" }) });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: now.track.title, artist: now.track.artist });
+  }
+  return now;
 }
 
-/** A primeira faixa combina com a hora em Salvador; depois, todas se revezam. */
-export const openingTrack = () => TRACK_SETS[setOfVisit()][periodOf(salvadorHour())];
-
-export const keepTrack = (src: string, url: string) => ready.set(src, url);
-export const hasTrack = (src: string) => ready.has(src);
+/** O sinal caiu ou a estação saiu do ar. */
+async function lost() {
+  if (!listening()) return;
+  detune();
+  set({ signal: "tuning" });
+  if ((await ask())?.onAir === false) return;
+  clearTimeout(retry);
+  retry = setTimeout(() => listening() && tune(), retryMs(failures++));
+}
 
 function player(): HTMLAudioElement {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "none";
+  // O som passa pelo Web Audio: sem isto, o navegador entrega silêncio para áudio de outro domínio.
+  audio.crossOrigin = "anonymous";
   music = musicGain(audio);
-  audio.addEventListener("ended", next);
-  audio.addEventListener("error", () => {
-    // Sem nenhum arquivo, fica só o som do ambiente.
-    if (state.on && ++failures < TRACKS.length) next();
-    else set({ track: null });
+  audio.addEventListener("ended", lost);
+  audio.addEventListener("error", () => audio?.hasAttribute("src") && void lost());
+  // Conexão cortada no meio nem sempre vira erro: o navegador só fica esperando.
+  audio.addEventListener("waiting", () => {
+    clearTimeout(stuck);
+    stuck = setTimeout(() => void lost(), STUCK_MS);
+  });
+  audio.addEventListener("playing", () => {
+    clearTimeout(stuck);
+    if (!listening() || !audio) return;
+    if (!heardAt) heardAt = Date.now() - audio.currentTime * 1000;
+    // Sempre ao vivo: quem ficou para trás volta para o presente.
+    if (isLate(Date.now() - heardAt, audio.currentTime)) return tune();
+    failures = 0;
+    set({ signal: "live" });
+    fadeTo(loud());
   });
   document.addEventListener("visibilitychange", ambience);
-  addEventListener("pagehide", save);
   if ("mediaSession" in navigator) {
     navigator.mediaSession.setActionHandler("play", () => void start());
     navigator.mediaSession.setActionHandler("pause", stop);
-    navigator.mediaSession.setActionHandler("nexttrack", next);
   }
   return audio;
 }
 
-async function play(track: Track, at = 0): Promise<boolean> {
+/** Sintoniza do ponto atual. Endereço novo a cada vez: transmissão não se retoma de onde parou. */
+function tune() {
+  clearTimeout(retry);
+  // Uma saída suave ainda em curso desligaria a sintonia nova.
+  clearInterval(fader);
   const el = player();
-  el.src = ready.get(track.src) ?? track.src;
-  if (at) el.currentTime = at;
   level = 0;
+  heardAt = 0;
   if (music) music.gain.value = 0;
-  set({ track, played: remember(state.played, track) });
-  if (waiting) return true;
-  try {
-    await el.play();
-  } catch (error) {
-    // Troca rápida de faixa cancela a anterior; só o bloqueio do navegador interessa.
-    return (error as DOMException).name !== "NotAllowedError";
-  }
-  failures = 0;
-  fadeTo(loud());
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist });
-  return true;
+  el.src = `${getBaseURL()}/radio/stream?t=${Date.now()}`;
+  set({ signal: "tuning" });
+  el.play().catch((error: DOMException) => {
+    // Só o bloqueio do navegador interessa: queda de sinal chega pelo evento de erro.
+    if (error.name === "NotAllowedError") stop();
+  });
+}
+
+/** Solta a conexão: pausada, ela continuaria recebendo música. */
+function detune() {
+  clearTimeout(retry);
+  clearTimeout(stuck);
+  if (!audio?.hasAttribute("src")) return;
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
 }
 
 export async function start() {
   if (state.on) return;
   needleDrop();
-  set({ on: true });
+  set({ on: true, signal: "tuning" });
+  save();
   ambience();
-  if (state.track && audio?.src) {
-    void audio.play().catch(() => {});
-    return fadeTo(waiting ? 0 : loud());
-  }
-  await play(openingTrack());
+  if (!waiting) tune();
+  await ask();
 }
 
 export function stop() {
-  set({ on: false });
+  clearTimeout(check);
+  set({ on: false, track: null });
   ambience();
-  fadeTo(0, () => audio?.pause());
+  fadeTo(0, detune);
   save();
 }
 
 export const toggle = () => (state.on ? stop() : void start());
-
-export function next() {
-  if (!state.on) return;
-  if (!queue.length) queue = nextTracks(TRACKS, state.track);
-  const track = queue.shift();
-  if (track) void play(track);
-}
 
 /** Volume escolhido pela pessoa, lembrado nas próximas visitas. */
 export function changeVolume(volume: number) {
@@ -179,34 +220,26 @@ export function changeVolume(volume: number) {
   }
 }
 
-/** Volta a uma faixa que já tocou, mesmo com a rádio pausada. */
-export function choose(track: Track) {
-  queue = queue.filter((item) => item !== track);
-  if (!state.on) {
-    needleDrop();
-    set({ on: true });
-    ambience();
-  }
-  void play(track);
-}
-
-/** Um vídeo começou ou terminou: a rádio dá a vez e depois volta de onde parou. */
+/** Um vídeo começou ou terminou: a rádio dá a vez e depois volta ao vivo. */
 export function yieldTo(video: boolean) {
   if (waiting === video) return;
   waiting = video;
   if (!state.on) return;
   ambience();
-  if (video) return fadeTo(0, () => audio?.pause());
-  void audio?.play().catch(() => {});
-  fadeTo(loud());
+  if (video) {
+    set({ signal: "held" });
+    return fadeTo(0, detune);
+  }
+  tune();
+  void ask();
 }
 
 /** Abaixa a música por um instante, para um som da cena aparecer. */
 export function dip(ms = 1600) {
-  if (!state.on || waiting) return;
+  if (!listening() || state.signal !== "live") return;
   fadeTo(loud() * 0.35);
   clearTimeout(dipped);
-  dipped = setTimeout(() => state.on && !waiting && fadeTo(loud()), ms);
+  dipped = setTimeout(() => listening() && state.signal === "live" && fadeTo(loud()), ms);
 }
 
 /** Abriu ou fechou a janela do quarto. Abrir é um clique, então o som pode tocar mesmo com a rádio desligada. */
@@ -215,7 +248,7 @@ export function gaze(open: boolean) {
   gazing = open;
   document.addEventListener("visibilitychange", ambience);
   ambience();
-  if (state.on && !waiting) fadeTo(loud());
+  if (listening() && state.signal === "live") fadeTo(loud());
 }
 
 /** O botão de som da janela: cala tudo ou devolve o ambiente. */
@@ -246,34 +279,27 @@ export function restoreVolume() {
 /** Volume atual, para os vídeos começarem na mesma altura. */
 export const volumeNow = () => state.volume;
 
-/** Página recarregada com a rádio ligada: continua de onde estava, no primeiro toque se o navegador exigir. */
+/** Página recarregada com a rádio ligada: volta ao vivo no primeiro toque, porque o navegador não deixa tocar antes. */
 export function resume(): (() => void) | undefined {
   if (state.on) return;
-  let saved: { src: string; at: number } | null = null;
   try {
-    saved = JSON.parse(sessionStorage.getItem(SAVED_KEY) ?? "null");
+    if (!sessionStorage.getItem(SAVED_KEY)) return;
   } catch {
     return;
   }
-  const track = TRACKS.find(({ src }) => src === saved?.src);
-  if (!saved || !track) return;
-  const { at } = saved;
   const go = ({ target }: Event) => {
     // No próprio disco, quem decide é o clique: aqui ligaria e o clique desligaria em seguida.
     if (target instanceof Element && target.closest(".radio")) return;
+    leave();
+    void start();
+  };
+  const leave = () => {
     removeEventListener("pointerup", go);
     removeEventListener("keydown", go);
-    if (state.on) return;
-    set({ on: true });
-    ambience();
-    void play(track, at);
   };
   addEventListener("pointerup", go);
   addEventListener("keydown", go);
-  return () => {
-    removeEventListener("pointerup", go);
-    removeEventListener("keydown", go);
-  };
+  return leave;
 }
 
 const subscribe = (listener: () => void) => {

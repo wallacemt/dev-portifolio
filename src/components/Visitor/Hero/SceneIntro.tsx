@@ -62,7 +62,7 @@ export function SceneIntro({ overture, name, texts, target, sound, onSound, onEn
   const [timing, setTiming] = useState<typeof FIRST | null>(null);
   const [waited, setWaited] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
-  const gates = [overture.page, overture.scene, overture.cat, overture.music];
+  const gates = [overture.page, overture.room, overture.view, overture.cat];
   const ready = (waited && gates.every((gate) => gate === 1)) || timedOut;
 
   useEffect(() => {
