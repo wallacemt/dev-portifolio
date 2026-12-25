@@ -50,6 +50,11 @@
   filter: brightness(1);
 }
 
+/* Atrás da cortina fechada, nada precisa se mexer. */
+.hero:has(.curtain:not([data-open])) :is(.stage, .copy) :is(*, ::before, ::after) {
+  animation-play-state: paused;
+}
+
 /* A janela acende antes do quarto e a paisagem se move atrás da moldura. */
 .window {
   position: absolute;
@@ -563,6 +568,20 @@
 .curtain[data-live="true"] {
   animation: none;
 }
+/* Pano com física (curtain-gl.ts). O de CSS, logo abaixo, só aparece sem WebGL. */
+.cloth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.curtain[data-cloth] .cloth {
+  visibility: visible;
+}
+.curtain[data-cloth] :is(.drapes, .valance, .footlights) {
+  display: none;
+}
 /* Veludo em cinco panos de cada lado: o do centro puxa os outros. */
 .drapes {
   position: absolute;
@@ -710,7 +729,7 @@
 .disc {
   position: relative;
   transform-origin: 0 0;
-  width: min(190px, 44vw);
+  width: min(190px, 44vw, 30svh);
   aspect-ratio: 1;
 }
 .disc i {
@@ -732,36 +751,93 @@
   to { opacity: 0; visibility: hidden; }
 }
 
-@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+/* Celular deitado: a cena inteira na altura que existe. */
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
   .hero {
-    height: max(100svh, 780px);
-  }
-  .stage {
-    top: auto;
-    right: auto;
-    bottom: 0;
-    left: 50%;
-    width: auto;
-    height: min(60%, calc(100% - 352px));
-    transform: translateX(-51%);
-    mask-image: linear-gradient(transparent, #000 7%);
+    min-height: 0;
   }
   .copy {
-    top: 92px;
-    right: 22px;
-    width: auto;
-    transform: none;
+    top: 56%;
+    width: 30vw;
   }
   .copy h1 {
-    font-size: min(2.5rem, 10.6vw);
+    font-size: min(2.5rem, 11svh);
+  }
+  .ribbon {
+    margin-top: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.66rem;
+  }
+  .ribbon + .ribbon {
+    margin-top: 0.3rem;
+  }
+  .actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 0.7rem;
+    white-space: nowrap;
+    scale: 0.85;
+    transform-origin: 0 50%;
+  }
+}
+
+/* Em pé e no tablet deitado: a janela abre no centro. O quarto ocupa a tela e se percorre de lado; o texto fica embaixo, sobre o chão. */
+@media (max-aspect-ratio: 6/5), (max-width: 1199px) and (min-height: 561px), (pointer: coarse) and (max-width: 1400px) and (min-height: 561px) {
+  .hero {
+    min-height: 520px;
+  }
+  .pan {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .pan::-webkit-scrollbar {
+    display: none;
+  }
+  .stage {
+    position: relative;
+    width: max(118vw, 132svh);
+    transform: none;
+    scale: none;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 52% 0 0;
+    background: linear-gradient(transparent, #14052bb8 34%, #14052b 68%);
+    pointer-events: none;
+  }
+  /* No parapeito, ao lado do gato: inteiro na primeira vista. */
+  .clock.clock {
+    left: 54.8% !important;
+  }
+  .hint {
+    top: 48.8%;
+  }
+  .copy {
+    top: auto;
+    right: 22px;
+    bottom: clamp(26px, 3.6svh, 44px);
+    width: auto;
+    transform: translateY(calc(var(--leave, 0) * -60px));
+    pointer-events: none;
+  }
+  .copy a {
+    pointer-events: auto;
+  }
+  .copy h1 {
+    font-size: clamp(2.3rem, min(11.4vw, 7svh), 5rem);
     white-space: nowrap;
   }
   .ribbon {
     --edge: 22px;
     max-width: calc(100% + 14px);
-    margin-top: 0.75rem;
+    margin-top: 0.7rem;
     padding-block: 0.4rem;
-    font-size: clamp(0.64rem, 2.95vw, 0.85rem);
+    font-size: clamp(0.64rem, 2.95vw, 1rem);
     letter-spacing: 0.02em;
   }
   .ribbon + .ribbon {
@@ -773,6 +849,44 @@
   .actions {
     margin-top: 1rem;
     gap: 9px;
+  }
+  /* Quanto do quarto já foi visto, no mesmo losango do trilho da página. */
+  .where {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 13px;
+    width: 64px;
+    translate: -50% 0;
+    height: 1px;
+    background: #fbf3e859;
+    opacity: calc(1 - var(--leave, 0) * 2);
+    pointer-events: none;
+  }
+  .where::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(var(--pan, 0) * 100% - 4px);
+    width: 8px;
+    height: 11px;
+    background: #ffb865;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+}
+
+/* Celular baixo: menos respiro, para o texto não cobrir o toca-discos. */
+@media (max-aspect-ratio: 6/5) and (max-height: 700px), (max-width: 1199px) and (min-height: 561px) and (max-height: 700px) {
+  .ribbon {
+    margin-top: 0.4rem;
+    padding-block: 0.28rem;
+  }
+  .ribbon + .ribbon {
+    margin-top: 0.3rem;
+  }
+  .actions {
+    margin-top: 0.6rem;
+    gap: 4px 9px;
   }
 }
 

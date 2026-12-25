@@ -38,7 +38,7 @@ export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: Video
   return (
     <>
       <div ref={top} className="page-top">
-        <Panel bleed free cue="television">
+        <Panel bleed cue="television">
           <PaintedStage
             scene={TELEVISION}
             light={on ? current.thumbnailUrl : undefined}
@@ -63,10 +63,10 @@ export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: Video
         </Panel>
       </div>
       {videos.length > 1 && (
-        <Panel free>
+        <Panel>
           <ul className="tapes">
             {videos.map((video, index) => (
-              <li key={video.id} className="act" style={{ "--i": index } as CSSProperties}>
+              <li key={video.id} data-step="" className="act" style={{ "--i": index } as CSSProperties}>
                 <button type="button" className="tape" aria-current={video.id === current.id || undefined} data-tip={watch} onClick={() => play(index)}>
                   <span className="tape-cover"><VideoCover src={video.thumbnailUrl} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></span>
                   <span className="tape-title">{video.title}</span>

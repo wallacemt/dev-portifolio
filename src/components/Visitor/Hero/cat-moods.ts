@@ -1,12 +1,12 @@
-/** Gato do hero: folhas de quadros e o que ele faz em cada estado. */
+/** Olavo, o gato do Wallace, mora no hero: folhas de quadros e o que ele faz em cada estado. */
 
 export type CatSheet = "costas" | "sentado" | "deitado";
 
 /** Quadros lado a lado, todos do mesmo tamanho e apoiados na mesma linha. `w` e `h` são de um quadro, em pixels da arte do quarto. */
 export const CAT_SHEETS: Record<CatSheet, { src: string; frames: number; w: number; h: number }> = {
-  costas: { src: "/hero/gato-costas.png", frames: 1, w: 102, h: 144 },
-  sentado: { src: "/hero/gato-sentado.webp", frames: 8, w: 77, h: 149 },
-  deitado: { src: "/hero/gato-deitado.webp", frames: 8, w: 131, h: 134 },
+  costas: { src: "/hero/gato-costas.webp", frames: 1, w: 104, h: 150 },
+  sentado: { src: "/hero/gato-sentado.webp", frames: 8, w: 80, h: 149 },
+  deitado: { src: "/hero/gato-deitado.webp", frames: 8, w: 140, h: 149 },
 };
 
 /** Ordem dos quadros dentro das folhas. */

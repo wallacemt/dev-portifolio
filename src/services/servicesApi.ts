@@ -1,11 +1,11 @@
-import { API, ownerId } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
+import { ownerId } from "@/lib/axios";
 import {  ServicesResponse } from "@/types/services";
 
 
 export const getService = async (language: string = "pt"): Promise<ServicesResponse> => {
   try {
-    const response = await API.get(`/services/owner/${ownerId}?language=${language}`);
-    return response.data as ServicesResponse;
+    return await publicGet<ServicesResponse>(`/services/owner/${ownerId}`, { language });
   } catch (error) {
     throw error;
   }

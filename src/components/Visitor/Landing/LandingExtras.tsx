@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import { LANDING_PANELS, type LandingSectionProps } from "./landing-sections";
-import { Panel, StageScroll } from "./stage";
+import { Panel } from "./stage";
 
 /** Cada seção carrega sozinha: uma lenta ou com erro não segura as outras. */
 export function LandingExtras(props: LandingSectionProps) {
   return (
     <>
-      <StageScroll />
       {LANDING_PANELS.map(({ id, anchor, bleed, cue, Backdrop, sections }) => (
         <Panel key={id} id={anchor} bleed={bleed} cue={cue}>
           {Backdrop && <Backdrop />}

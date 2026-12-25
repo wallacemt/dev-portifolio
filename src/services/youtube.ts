@@ -1,10 +1,9 @@
-import { API } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
 import { YoutubeVideo } from "@/types/youtube";
 
 export const getYoutubeVideos = async (limit?: number): Promise<YoutubeVideo[]> => {
   try {
-    const response = await API.get("/utilis/youtube-videos", { params: limit ? { limit } : undefined });
-    return response.data as YoutubeVideo[];
+    return await publicGet<YoutubeVideo[]>("/utilis/youtube-videos", { limit });
   } catch (error) {
     console.error("Error fetching youtube videos:", error);
     throw error;

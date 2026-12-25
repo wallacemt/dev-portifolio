@@ -2,7 +2,7 @@ import { swell } from "../Living/swell";
 
 /** Efeitos gerados na hora, sem arquivos: mar, chuva, agulha, violino, gato e controle. */
 let ctx: AudioContext | null = null;
-let ambience: { filter: BiquadFilterNode; gain: GainNode } | null = null;
+let ambience: { filter: BiquadFilterNode; gain: GainNode; spray: BiquadFilterNode; foam: GainNode } | null = null;
 let tide: ReturnType<typeof setInterval> | undefined;
 
 function context() {
@@ -30,8 +30,8 @@ let soundOn = false;
 /** O visitante ligou o som do site? Efeitos sem clique só tocam nesse caso. */
 export const isSoundOn = () => soundOn;
 
-/** Mar com tempo bom, chuva quando está chovendo em Salvador. `level` é a distância da janela. */
-export function setAmbience(on: boolean, raining: boolean, level = 1) {
+/** Mar com tempo bom, chuva quando está chovendo em Salvador. `level` é a distância da janela; `close`, com ela aberta, traz a espuma e os pingos. */
+export function setAmbience(on: boolean, raining: boolean, level = 1, close = false) {
   soundOn = on;
   clearInterval(tide);
   if (!on && !ctx) return;
@@ -44,16 +44,25 @@ export function setAmbience(on: boolean, raining: boolean, level = 1) {
     const gain = ac.createGain();
     gain.gain.value = 0;
     source.connect(filter).connect(gain).connect(ac.destination);
+    const spray = ac.createBiquadFilter();
+    spray.type = "bandpass";
+    spray.Q.value = 0.5;
+    const foam = ac.createGain();
+    foam.gain.value = 0;
+    source.connect(spray).connect(foam).connect(ac.destination);
     source.start();
-    ambience = { filter, gain };
+    ambience = { filter, gain, spray, foam };
   }
-  const { filter, gain } = ambience;
-  if (!on) return void gain.gain.setTargetAtTime(0, ac.currentTime, 0.3);
+  const { filter, gain, spray, foam } = ambience;
+  if (!on) return [gain, foam].forEach((node) => node.gain.setTargetAtTime(0, ac.currentTime, 0.3));
   // A onda que se ouve é a mesma que sobe na areia, na paisagem da janela.
   const move = () => {
     const wave = swell(performance.now() / 1000);
     filter.frequency.setTargetAtTime(raining ? 2600 : 320 + wave * 620, ac.currentTime, 0.25);
     gain.gain.setTargetAtTime((raining ? 0.025 : 0.022 + wave * 0.055) * level, ac.currentTime, 0.25);
+    // A espuma chia quando a onda quebra; a chuva oscila de leve, com o vento.
+    spray.frequency.setTargetAtTime(raining ? 5200 : 1500 + wave * 1900, ac.currentTime, 0.3);
+    foam.gain.setTargetAtTime(close ? (raining ? 0.045 + wave * 0.02 : wave ** 2.2 * 0.05) : 0, ac.currentTime, 0.35);
   };
   move();
   tide = setInterval(move, 150);

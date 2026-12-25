@@ -26,8 +26,8 @@ export const CINEMA: PaintedScene = {
 };
 
 export const TELEVISION: PaintedScene = {
-  wide: { src: "/landing/televisao-sala.jpg", mask: "/landing/mascara-tv.png", motion: { flicker: 0.35 }, width: 1536, height: 1024, screen: { x: 131, y: 323, w: 712, h: 370 } },
-  tall: { src: "/landing/televisao-sala-celular.jpg", mask: "/landing/mascara-tv-celular.png", motion: { flicker: 0.35 }, width: 1024, height: 1536, screen: { x: 132, y: 382, w: 707, h: 371 } },
+  wide: { src: "/landing/televisao-sala.jpg", mask: "/landing/mascara-tv.png", motion: { flicker: 0.35, wind: 0.4 }, width: 1536, height: 1024, screen: { x: 131, y: 323, w: 712, h: 370 } },
+  tall: { src: "/landing/televisao-sala-celular.jpg", mask: "/landing/mascara-tv-celular.png", motion: { flicker: 0.35, wind: 0.4 }, width: 1024, height: 1536, screen: { x: 132, y: 382, w: 707, h: 371 } },
 };
 
 const pct = (value: number, total: number) => `${((value / total) * 100).toFixed(3)}%`;

@@ -1,200 +1,128 @@
-import { Metadata } from "next";
-import { OwnerResponse } from "@/types/owner";
-import { getSiteURL } from "./axios";
+import type { Metadata } from "next";
+import { getOwner } from "@/services/ownerApi";
+import type { OwnerResponse } from "@/types/owner";
+import type { Services } from "@/types/services";
+import { getSiteURL, ownerGithubUsername } from "./axios";
+import { SUPPORTED_LANGUAGES } from "./geo-language";
+import { htmlLang, LANGUAGE_TAGS } from "./html-lang";
+import { seoTexts, SITE_PAGES, type SitePage } from "./seo-texts";
 
-export interface SEOConfig {
-  title?: string;
-  description?: string;
-  keywords?: string[];
-  ogImage?: string;
-  canonicalUrl?: string;
-  author?: string;
-  language?: string;
-}
+const SITE_NAME = "Wallace Santana";
+/** O Google corta a descrição perto daqui. */
+const DESCRIPTION_MAX = 160;
+const PROFILES = [`https://github.com/${ownerGithubUsername}`, "https://www.linkedin.com/in/wallacedev"];
 
-export function generateMetadata(config: SEOConfig, owner?: OwnerResponse): Metadata {
-  const baseUrl = getSiteURL();
-  const defaultImage = `${baseUrl}/og-image.png`; // Será adicionado posteriormente
-  const siteName = owner?.name ? `${owner.name} - Portfolio` : "Portfolio Profissional";
+export const pageUrl = (language: string, page: SitePage = "home") => `${getSiteURL()}/watch/${language}${SITE_PAGES[page]}`;
 
-  const title = config.title || `${owner?.name || "Portfolio"} - ${owner?.occupation || "Desenvolvedor"}`;
-  const description =
-    config.description ||
-    owner?.about ||
-    `Portfolio profissional de ${owner?.name || "Desenvolvedor"}. Conheça meus projetos, habilidades e experiência.`;
+/** Endereço da mesma página em cada idioma. Sem idioma definido, vale a raiz, que escolhe pelo país, ou o inglês. */
+export const languageUrls = (page: SitePage): Record<string, string> => ({
+  ...Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [LANGUAGE_TAGS[language], pageUrl(language, page)])),
+  "x-default": page === "home" ? getSiteURL() : pageUrl("en", page),
+});
 
+/** Corta no fim de uma palavra. */
+export const clip = (text: string, max = DESCRIPTION_MAX) => (text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`);
+
+const ogLocale = (language: string) => htmlLang(language).replace("-", "_");
+
+export function buildMetadata(language: string, page: SitePage, owner?: OwnerResponse): Metadata {
+  const [label, text] = seoTexts(language)[page];
+  const name = owner?.name ?? SITE_NAME;
+  const title = page === "home" ? (owner?.occupation ? `${name} | ${owner.occupation.trim()}` : name) : `${label} | ${name}`;
+  const description = clip(text);
+  const url = pageUrl(language, page);
+  const image = { url: `${getSiteURL()}/og-image.jpg`, width: 1200, height: 630, alt: name };
   return {
     title,
     description,
-    keywords:
-      config.keywords ||
-      [
-        "portfolio",
-        "desenvolvedor",
-        "programador",
-        "web developer",
-        "frontend",
-        "backend",
-        "fullstack",
-        owner?.name?.toLowerCase() || "",
-        ...(owner?.occupation?.toLowerCase().split(" ") || []),
-      ].filter(Boolean),
-    authors: [{ name: config.author || owner?.name || "Portfolio Owner" }],
-    creator: config.author || owner?.name,
-    publisher: config.author || owner?.name,
-    alternates: {
-      canonical: config.canonicalUrl || baseUrl,
-      languages: {
-        "pt-BR": `${baseUrl}/watch/pt`,
-        "en-US": `${baseUrl}/watch/en`,
-      },
-    },
+    authors: [{ name, url: pageUrl(language) }],
+    creator: name,
+    publisher: name,
+    alternates: { canonical: url, languages: languageUrls(page) },
     openGraph: {
-      type: "website",
-      locale: config.language === "en" ? "en_US" : "pt_BR",
-      url: config.canonicalUrl || baseUrl,
+      type: page === "home" ? "profile" : "website",
+      locale: ogLocale(language),
+      alternateLocale: SUPPORTED_LANGUAGES.map(ogLocale).filter((locale) => locale !== ogLocale(language)),
+      url,
       title,
       description,
-      siteName,
-      images: [
-        {
-          url: config.ogImage || defaultImage,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      siteName: name,
+      images: [image],
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [config.ogImage || defaultImage],
-      creator: `@${owner?.name?.toLowerCase().replace(/\s+/g, "") || "portfolio"}`,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-    verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 } },
   };
 }
 
-export function generateStructuredData(owner?: OwnerResponse, language: string = "pt") {
-  const baseUrl = getSiteURL();
+/** `export const generateMetadata = pageMetadata("projects")` na página. Sem a API, valem os textos fixos. */
+export const pageMetadata = (page: SitePage) => async ({ params }: { params: Promise<{ language: string }> }): Promise<Metadata> => {
+  const { language } = await params;
+  return buildMetadata(language, page, await getOwner(language).catch(() => undefined));
+};
 
-  const personData = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: owner?.name || "Portfolio Owner",
-    jobTitle: owner?.occupation || "Desenvolvedor",
-    description: owner?.about || "Desenvolvedor profissional",
-    url: `${baseUrl}/watch/${language}`,
-    image: owner?.avatar || `${baseUrl}/avatar.png`,
-    email: owner?.email,
-    birthDate: owner?.birthDate,
-    knowsAbout: ["Desenvolvimento Web", "Frontend", "Backend", "JavaScript", "TypeScript", "React", "Next.js"],
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "Formação Acadêmica", // Será preenchido dinamicamente
-    },
-    sameAs: [
-      // Links para redes sociais serão adicionados posteriormente
-    ],
-  };
+const personId = () => `${getSiteURL()}/#person`;
 
-  const websiteData = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: `${owner?.name || "Portfolio"} - Portfolio Profissional`,
-    description: owner?.about || "Portfolio profissional com projetos e experiências",
-    url: baseUrl,
-    author: {
+/** Quem é o dono do site e o próprio site. Sem e-mail nem nascimento: robôs de spam leem estes dados. */
+export function siteStructuredData(language: string, owner?: OwnerResponse) {
+  const name = owner?.name ?? SITE_NAME;
+  return [
+    {
+      "@context": "https://schema.org",
       "@type": "Person",
-      name: owner?.name || "Portfolio Owner",
+      "@id": personId(),
+      name,
+      jobTitle: owner?.occupation?.trim(),
+      description: seoTexts(language).home[1],
+      url: getSiteURL(),
+      image: owner?.avatar || undefined,
+      address: { "@type": "PostalAddress", addressLocality: "Salvador", addressRegion: "BA", addressCountry: "BR" },
+      knowsAbout: ["Web Development", "JavaScript", "TypeScript", "React", "Next.js", "Node.js"],
+      sameAs: PROFILES,
     },
-    inLanguage: language === "en" ? "en-US" : "pt-BR",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${baseUrl}/search?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${getSiteURL()}/#website`,
+      name,
+      url: getSiteURL(),
+      inLanguage: htmlLang(language),
+      author: { "@id": personId() },
     },
-  };
-
-  return [personData, websiteData];
+  ];
 }
 
-export function generateBreadcrumbStructuredData(items: Array<{ name: string; url: string }>) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
-}
+export const profileStructuredData = (language: string) => ({
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: pageUrl(language),
+  inLanguage: htmlLang(language),
+  mainEntity: { "@id": personId() },
+});
 
-export function getLanguageSpecificContent(language: string) {
-  const content = {
-    pt: {
-      siteName: "Portfolio Profissional",
-      homeTitle: "Início",
-      projectsTitle: "Projetos",
-      skillsTitle: "Habilidades",
-      formationTitle: "Formação",
-      servicesTitle: "Serviços",
-      aboutTitle: "Sobre",
-      contactTitle: "Contato",
-      defaultDescription: "Portfolio profissional com projetos, habilidades e experiências em desenvolvimento web.",
-      keywords: [
-        "portfolio",
-        "desenvolvedor",
-        "programador",
-        "web developer",
-        "frontend",
-        "backend",
-        "fullstack",
-        "projetos",
-        "habilidades",
-        "experiência",
-      ],
-    },
-    en: {
-      siteName: "Professional Portfolio",
-      homeTitle: "Home",
-      projectsTitle: "Projects",
-      skillsTitle: "Skills",
-      formationTitle: "Education",
-      servicesTitle: "Services",
-      aboutTitle: "About",
-      contactTitle: "Contact",
-      defaultDescription: "Professional portfolio showcasing projects, skills and experience in web development.",
-      keywords: [
-        "portfolio",
-        "developer",
-        "programmer",
-        "web developer",
-        "frontend",
-        "backend",
-        "fullstack",
-        "projects",
-        "skills",
-        "experience",
-      ],
-    },
-  };
+export const breadcrumbStructuredData = (language: string, page: SitePage) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: (["home", page] as const).map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: seoTexts(language)[item][0],
+    item: pageUrl(language, item),
+  })),
+});
 
-  return content[language as keyof typeof content] || content.pt;
-}
+export const servicesStructuredData = (services: Services[], language: string) => ({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: services.map(({ id, title, description, price }, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "Service",
+      name: title,
+      description,
+      url: `${pageUrl(language, "services")}#service-${id}`,
+      provider: { "@id": personId() },
+      offers: { "@type": "AggregateOffer", lowPrice: price.min, highPrice: price.max, priceCurrency: /^[A-Z]{3}$/.test(price.currency) ? price.currency : "BRL" },
+    },
+  })),
+});

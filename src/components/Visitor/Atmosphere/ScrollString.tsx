@@ -10,7 +10,7 @@ const REACH = 90;
 
 /**
  * Barra de rolagem do site: uma corda de violino que vibra com a velocidade.
- * Os trastes marcam as telas da landing. Teclado, roda e toque continuam sendo do navegador;
+ * Os trastes marcam as telas da página. Teclado, roda e toque continuam sendo do navegador;
  * por isso ela é só visual para leitores de tela.
  */
 export function ScrollString() {
@@ -74,7 +74,7 @@ export function ScrollString() {
     else scrollTo(0, top);
   };
 
-  /** Na landing, soltar entre duas telas leva à mais próxima. Dentro de uma tela mais alta que a janela, fica onde parou. */
+  /** Soltar entre duas telas leva à mais próxima. Dentro de uma tela mais alta que a janela, fica onde parou. */
   const settle = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
     const stops = [...document.querySelectorAll<HTMLElement>("[data-panel]")].filter((panel) => panel.offsetHeight).map((panel) => panel.getBoundingClientRect().top + scrollY);

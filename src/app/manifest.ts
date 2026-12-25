@@ -2,14 +2,13 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Portfolio Profissional",
-    short_name: "Portfolio",
-    description: "Portfolio profissional com projetos, habilidades e experiências",
-    start_url: "/watch/pt",
+    name: "Wallace Santana",
+    short_name: "Wallace",
+    description: "Projetos, serviços e trajetória de Wallace Santana, desenvolvedor Full Stack",
+    start_url: "/",
     display: "standalone",
     background_color: "#2F0559",
     theme_color: "#2F0559",
-    orientation: "portrait-primary",
     categories: ["portfolio", "business", "productivity"],
     lang: "pt-BR",
     dir: "ltr",
@@ -31,20 +30,6 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "180x180",
         type: "image/png",
         purpose: "any",
-      },
-    ],
-    screenshots: [
-      {
-        src: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755801358/og-image-home-pt_qj8l6h.png", 
-        sizes: "1280x720",
-        type: "image/png",
-        form_factor: "wide",
-      },
-      {
-        src: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755808103/screenshot-narrow_zphpcx.png", 
-        sizes: "720x1280",
-        type: "image/png",
-        form_factor: "narrow",
       },
     ],
   };

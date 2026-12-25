@@ -6,6 +6,7 @@ import { tallySkillsByProject } from "@/utilis/skill-project-count";
 import { SectionRetry } from "../Landing/_components/section-retry";
 import { Panel } from "../Landing/stage";
 import { PageHero } from "../Page/PageHero";
+import { SkillPlay } from "./_components/skill-play";
 import { SkillString } from "./_components/skill-string";
 
 const STACK_LABELS: Record<StackType, keyof PagesTexts> = {
@@ -14,7 +15,7 @@ const STACK_LABELS: Record<StackType, keyof PagesTexts> = {
 };
 const STACKS = Object.keys(STACK_LABELS) as StackType[];
 
-/** Cada habilidade é uma corda, da mais usada para a menos usada; tocar nela mostra o que há por trás. */
+/** Um salão de discos para brincar e, embaixo, as cordas: da habilidade mais usada para a menos usada, por área. */
 export async function Skills({ language }: { language: string }) {
   const texts = await getPageTexts(language);
   const data = await getSkillNotFilter(language).catch(() => null);
@@ -29,10 +30,17 @@ export async function Skills({ language }: { language: string }) {
     skills: data.skills.filter((skill) => skill.stack === stack || (stack === "other" && !known.has(skill.stack))).sort((a, b) => count(b) - count(a)),
   })).filter(({ skills }) => skills.length);
 
+  const uses = new Map<string, string[]>();
+  for (const { title, activate, skills: used } of projects) if (activate) for (const { id } of used?.content ?? []) uses.set(id, [...(uses.get(id) ?? []), title]);
+  const play = groups.flatMap(({ stack, skills }) => skills.map(({ id, title, image, subSkils }) => ({ id, title, image, stack, subs: subSkils, projects: uses.get(id) ?? [] })));
+  // Maiores primeiro: caem antes e formam a base do monte.
+  play.sort((a, b) => b.projects.length - a.projects.length);
+
   return (
     <>
-      <PageHero title={data.texts.title} description={data.texts.description} art={{ src: "/landing/maos-e-cordas.jpg", className: "page-hero-photo" }} cue="strings" />
-      <Panel free>
+      <PageHero language={language} title={data.texts.title} description={data.texts.description} place="hands" cue="strings" />
+      {play.length > 0 && <Panel><SkillPlay skills={play} stacks={groups.map(({ stack }) => ({ key: stack, label: texts[STACK_LABELS[stack]] }))} texts={texts} language={language} /></Panel>}
+      <Panel>
         <div className="stacks">
           {groups.map(({ stack, skills }) => (
             <section key={stack} aria-labelledby={`stack-${stack}`}>
@@ -41,7 +49,7 @@ export async function Skills({ language }: { language: string }) {
                 {skills.map((skill, index) => {
                   const used = count(skill);
                   return (
-                    <li key={skill.id}>
+                    <li key={skill.id} data-step="">
                       <SkillString
                         skill={skill}
                         note={index}

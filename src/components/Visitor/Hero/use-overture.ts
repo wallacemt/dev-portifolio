@@ -37,9 +37,10 @@ async function download(src: string, signal: AbortSignal, onProgress: (value: nu
 
 /**
  * Carrega o que a abertura promete. `song` é a faixa que vai tocar; ela fica na
- * memória para começar no instante do clique. Falha ou economia de dados não seguram a cortina.
+ * memória para começar no instante do clique. São quase 2 MB: só desce depois da cena, e no celular
+ * só quando alguém liga o som. Falha ou economia de dados não seguram a cortina.
  */
-export function useOverture(active: boolean, song: string | null) {
+export function useOverture(active: boolean, song: string | null, sceneReady: boolean) {
   const [parts, setParts] = useState({ page: 0, cat: 0, music: 0 });
 
   useEffect(() => {
@@ -58,10 +59,10 @@ export function useOverture(active: boolean, song: string | null) {
   }, [active]);
 
   useEffect(() => {
-    if (!active || !song || hasTrack(song)) return;
+    if (!active || !song || !sceneReady) return;
     const music = (value: number) => setParts((current) => ({ ...current, music: value }));
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (connection?.saveData) return music(1);
+    if (hasTrack(song) || connection?.saveData || matchMedia("(pointer: coarse)").matches) return music(1);
     const controller = new AbortController();
     download(song, controller.signal, music).then(
       (url) => {
@@ -71,7 +72,7 @@ export function useOverture(active: boolean, song: string | null) {
       () => controller.signal.aborted || music(1),
     );
     return () => controller.abort();
-  }, [active, song]);
+  }, [active, song, sceneReady]);
 
   return { parts };
 }

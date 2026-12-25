@@ -170,3 +170,22 @@
     max-width: 27vw;
   }
 }
+
+/* Em tela pequena os textos começam à esquerda: o disco vai para a direita, com o cartão espelhado. */
+@media (max-width: 767px), (max-height: 480px) {
+  .radio {
+    right: 12px;
+    left: auto;
+    flex-direction: row-reverse;
+  }
+  .radio-card {
+    margin: 0 -24px 0 0;
+    padding: 0 34px 0 14px;
+    border-radius: 99px 0 0 99px;
+    transform: translateX(14px);
+  }
+  .radio-played {
+    right: 0;
+    left: auto;
+  }
+}

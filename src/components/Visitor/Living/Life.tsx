@@ -85,7 +85,7 @@ const STREET: Record<"wide" | "tall", { dry: Figure[]; wet: Figure[] }> = {
 };
 export const StreetLife = ({ raining }: { raining: boolean }) => (
   <>
-    <Extras className="life-street max-md:hidden" figures={STREET.wide[raining ? "wet" : "dry"]} />
-    <Extras className="life-street md:hidden" figures={STREET.tall[raining ? "wet" : "dry"]} />
+    <Extras className="life-street life-wide" figures={STREET.wide[raining ? "wet" : "dry"]} />
+    <Extras className="life-street life-tall" figures={STREET.tall[raining ? "wet" : "dry"]} />
   </>
 );

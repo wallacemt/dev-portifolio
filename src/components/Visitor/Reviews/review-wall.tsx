@@ -7,6 +7,8 @@ import { htmlLang } from "@/lib/html-lang";
 import { getPublicReviews, type PublicReviews, type ReviewFilters } from "@/services/reviewsPublic";
 import { Panel } from "../Landing/stage";
 import { coverOf, paper, ReviewDialog, Signature, type Slip } from "./review-dialog";
+import { Picker } from "../Form/fields";
+import { ReviewText } from "./review-text";
 import { Woodcut } from "./woodcut";
 import "./reviews.css";
 
@@ -47,17 +49,11 @@ export function ReviewWall({ first, filters, language }: { first: PublicReviews;
   };
 
   return (
-    <Panel free>
+    <Panel>
       <div className="wall-bar" aria-busy={pending}>
         <div className="page-filters">
-          <select aria-label={texts.aspect} value={filters.aspect ?? ""} onChange={(event) => filter("aspect", event.target.value)}>
-            <option value="">{texts.allAspects}</option>
-            {ASPECTS.map((aspect) => <option key={aspect} value={aspect}>{texts[aspect]}</option>)}
-          </select>
-          <select aria-label={texts.relationship} value={filters.relationship ?? ""} onChange={(event) => filter("relationship", event.target.value)}>
-            <option value="">{texts.allRelationships}</option>
-            {RELATIONSHIPS.map((relationship) => <option key={relationship} value={relationship}>{texts[relationship]}</option>)}
-          </select>
+          <Picker label={texts.aspect} all={texts.allAspects} value={filters.aspect ?? ""} onChange={(value) => filter("aspect", value)} options={ASPECTS.map((value) => ({ value, label: texts[value] }))} />
+          <Picker label={texts.relationship} all={texts.allRelationships} value={filters.relationship ?? ""} onChange={(value) => filter("relationship", value)} options={RELATIONSHIPS.map((value) => ({ value, label: texts[value] }))} />
         </div>
         <button type="button" className="btn btn-outline" onClick={() => setSlip("form")}><PencilSimpleLineIcon aria-hidden="true" /> {texts.write}</button>
       </div>
@@ -72,7 +68,7 @@ export function ReviewWall({ first, filters, language }: { first: PublicReviews;
               <li key={review.id} style={paper(cover.color)}>
                 <Woodcut figure={cover.figure} />
                 <p className="wall-kind">{texts[review.aspect]}<time dateTime={review.createdAt}>{monthLabel(review.createdAt, locale)}</time></p>
-                <blockquote lang={review.language}>{review.message}</blockquote>
+                <ReviewText review={review} texts={texts} language={language} />
                 <Signature review={review} texts={texts} />
               </li>
               );

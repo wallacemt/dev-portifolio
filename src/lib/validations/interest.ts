@@ -1,19 +1,11 @@
 import { z } from "zod";
+import { spotifyEmbed } from "../spotify";
 import type { Interest, InterestCategory, InterestInput } from "@/types/interest";
 
 export const CATEGORIES: Record<InterestCategory, string> = {
   music: "Música", book: "Livros", game: "Jogos", anime: "Animes", film: "Filmes", series: "Séries", other: "Outros",
 };
 export const INTEREST_STATUS = { now: "No momento", favorite: "Favorito", done: "Concluído" } as const;
-
-const SPOTIFY =
-  /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(playlist|album|track)\/([A-Za-z0-9]{22})(?:[/?].*)?$/;
-
-/** Mesma regra do backend; aqui serve para a prévia e o erro imediato. */
-export function spotifyEmbed(url: string): string | null {
-  const [, type, id] = SPOTIFY.exec(url.trim()) ?? [];
-  return type && id ? `https://open.spotify.com/embed/${type}/${id}` : null;
-}
 
 export const interestSchema = z
   .object({

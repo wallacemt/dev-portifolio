@@ -1,3 +1,4 @@
+import { compileProgram } from "@/lib/shader-program";
 import { swell } from "./swell";
 
 /** O que se move em cada pintura, além do que a máscara marca. Posições de 0 a 1 sobre a arte. */
@@ -78,33 +79,34 @@ void main() {
 }`;
 
 const FRAME_MS = 1000 / 30;
-const MAX_WIDTH = 1280;
-
-function compile(gl: WebGLRenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return shader;
-}
+/** Celular tem mais pontos por polegada e menos GPU: ali, menos pixels não se notam. */
+const maxWidth = () => (matchMedia("(pointer: coarse)").matches ? 1280 : 1920);
 
 /** Desenha a pintura viva no canvas. Devolve a limpeza, ou `null` sem WebGL: a imagem parada continua por baixo. */
 export function animatePainting(canvas: HTMLCanvasElement, art: HTMLImageElement, mask: HTMLImageElement, motion: LivingMotion, onFirstFrame: () => void): (() => void) | null {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  const program = gl?.createProgram();
-  if (!gl || !program) return null;
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-  if (!vertex || !fragment) return null;
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!gl) return null;
+  let rest: (() => void) | null = null;
+  let gone = false;
+  void compileProgram(gl, VERTEX, FRAGMENT, () => gone).then((program) => {
+    if (program && !gone) rest = paint(canvas, gl, program, art, mask, motion, onFirstFrame);
+  });
+  return () => {
+    gone = true;
+    rest?.();
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  };
+}
+
+function paint(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, program: WebGLProgram, art: HTMLImageElement, mask: HTMLImageElement, motion: LivingMotion, onFirstFrame: () => void): () => void {
   gl.useProgram(program);
 
-  // `naturalWidth` vem dividido pela densidade da imagem responsiva; o que vale é o tamanho na tela.
-  canvas.width = Math.min(MAX_WIDTH, Math.round(canvas.offsetWidth * Math.min(devicePixelRatio, 2)));
-  canvas.height = Math.round((canvas.width * art.naturalHeight) / art.naturalWidth);
+  // A pintura cobre a caixa (`object-fit: cover`) e costuma ser mais larga que ela: vale a largura da pintura, não a da caixa.
+  // `naturalWidth` vem dividido pela densidade da imagem responsiva; daqui só serve a proporção.
+  const shape = art.naturalWidth / art.naturalHeight;
+  const covered = Math.max(canvas.offsetWidth, canvas.offsetHeight * shape);
+  canvas.width = Math.min(maxWidth(), Math.round(covered * 1.07 * Math.min(devicePixelRatio, 2)));
+  canvas.height = Math.round(canvas.width / shape);
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -154,6 +156,5 @@ export function animatePainting(canvas: HTMLCanvasElement, art: HTMLImageElement
   return () => {
     observer.disconnect();
     cancelAnimationFrame(frame);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
   };
 }

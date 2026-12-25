@@ -41,7 +41,12 @@ export interface SimpleResponse {
 }
 
 API.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // O dono salvou algo pelo painel: o site público esquece o que tinha guardado.
+    const { method, headers } = response.config;
+    if (typeof window !== "undefined" && method !== "get" && headers.Authorization) void fetch("/api/refresh", { method: "POST" }).catch(() => {});
+    return response;
+  },
   async (error) => {
     if (error.code === "ECONNABORTED" && error.config && !error.config.__isRetryRequest) {
       error.config.__isRetryRequest = true;

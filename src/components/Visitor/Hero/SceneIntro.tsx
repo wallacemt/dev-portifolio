@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { SceneTexts } from "./scene-texts";
 import type { Overture } from "./use-overture";
+import { raiseCurtain, type Curtain } from "./curtain-gl";
 import { SoundButton } from "./SoundButton";
 import styles from "./hero.module.css";
 
@@ -56,6 +57,8 @@ function fly(from: Element, to: Element, delay: number, lift: number) {
 export function SceneIntro({ overture, name, texts, target, sound, onSound, onEnter, onDone }: SceneIntroProps) {
   const curtain = useRef<HTMLDivElement>(null);
   const disc = useRef<HTMLSpanElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cloth = useRef<Curtain | null>(null);
   const [timing, setTiming] = useState<typeof FIRST | null>(null);
   const [waited, setWaited] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
@@ -84,6 +87,14 @@ export function SceneIntro({ overture, name, texts, target, sound, onSound, onEn
     };
   }, [onDone]);
 
+  // O pano com dobras e peso; sem WebGL, fica o de CSS.
+  useEffect(() => {
+    if (!canvas.current || !curtain.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = curtain.current;
+    cloth.current = raiseCurtain(canvas.current, () => { el.dataset.cloth = "true"; });
+    return () => cloth.current?.stop();
+  }, []);
+
   // Com a cortina fechada, a página não rola por baixo.
   useEffect(() => {
     const el = curtain.current;
@@ -108,6 +119,7 @@ export function SceneIntro({ overture, name, texts, target, sound, onSound, onEn
         const hero = el?.parentElement;
         if (!el || !hero) return onDone();
         el.dataset.open = "true";
+        cloth.current?.open();
         // Página recarregada no meio da rolagem: não há onde pousar.
         if (scrollY < innerHeight / 3) {
           if (disc.current && target.current) fly(disc.current, target.current, 420, 60);
@@ -147,6 +159,7 @@ export function SceneIntro({ overture, name, texts, target, sound, onSound, onEn
           <path d="M0 0H1200V70Q1125 135 1050 70Q975 135 900 70Q825 135 750 70Q675 135 600 70Q525 135 450 70Q375 135 300 70Q225 135 150 70Q75 135 0 70Z" fill="url(#valance)" />
           <path d="M1200 70Q1125 135 1050 70Q975 135 900 70Q825 135 750 70Q675 135 600 70Q525 135 450 70Q375 135 300 70Q225 135 150 70Q75 135 0 70" fill="none" stroke="#ffb865" strokeOpacity=".75" strokeWidth="3" vectorEffect="non-scaling-stroke" />
         </svg>
+        <canvas ref={canvas} className={styles.cloth} />
       </div>
       <div className={styles.overture}>
         <span ref={disc} className={styles.disc} aria-hidden="true"><i /></span>

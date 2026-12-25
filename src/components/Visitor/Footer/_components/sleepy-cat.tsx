@@ -18,7 +18,7 @@ const PETTED: Step[] = [[PEEK, 350], [HAPPY, 2600], [PEEK, 700], [ASLEEP, 0]];
 /** Na terceira vez seguida ele acorda, se espreguiça e deita de novo. */
 const WOKEN: Step[] = [[AWAKE, 900], [YAWN, 1100], [STRETCH, 1300], [HAPPY, 1500], [PEEK, 700], [ASLEEP, 0]];
 
-/** O gato do quarto, no fim do dia. */
+/** Olavo, o gato do quarto, no fim do dia. */
 export function SleepyCat({ label }: { label: string }) {
   const [pose, setPose] = useState(ASLEEP);
   const [hearts, setHearts] = useState(0);
@@ -27,21 +27,24 @@ export function SleepyCat({ label }: { label: string }) {
   const busy = useRef(false);
   const pets = useRef(0);
 
-  // Respira enquanto está na tela; às vezes mexe a orelha.
+  // Respira enquanto está na tela ou perto dela; às vezes mexe a orelha.
   useEffect(() => {
     const el = root.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let breathing: ReturnType<typeof setInterval> | undefined;
     let count = 0;
     const observer = new IntersectionObserver(([entry]) => {
       clearInterval(breathing);
       if (!entry.isIntersecting) return;
+      el.dataset.near = "true";
+      if (still) return;
       breathing = setInterval(() => {
         if (busy.current) return;
         count++;
         setPose(count % 9 === 0 ? EAR : count % 2 ? BREATH : ASLEEP);
       }, 1500);
-    });
+    }, { rootMargin: "50% 0px" });
     observer.observe(el);
     return () => {
       observer.disconnect();

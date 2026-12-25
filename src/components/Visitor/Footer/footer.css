@@ -62,13 +62,34 @@
   gap: 0.5rem clamp(1.5rem, 5vw, 4rem);
   margin-top: clamp(1.5rem, 5svh, 3.5rem);
   /* A luz do abajur alcança só a cama. */
-  background: radial-gradient(ellipse 24rem 11rem at 30% 62%, #f2953d2e, transparent);
+  background: radial-gradient(ellipse min(24rem, 42%) min(11rem, 44%) at 42% 45%, #f2953d2e, transparent);
 }
 .night-words {
   max-width: 17ch;
   font-size: clamp(1.7rem, 3.2vw, 2.6rem);
   line-height: 1.12;
   text-wrap: balance;
+}
+/* O retrato do Olavo, em porta-retrato de madeira, ao lado da cama. */
+.keepsake {
+  width: clamp(92px, 11vw, 140px);
+  padding: 7px 7px 0;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #a8713a, #6b3f1f 55%, #8a5a2c);
+  box-shadow: 0 20px 26px -16px #05010f, inset 0 0 0 1px #ffffff26;
+  rotate: -2.5deg;
+}
+.keepsake img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px #2a1207;
+}
+.keepsake figcaption {
+  padding-block: 0.2rem 0.3rem;
+  color: #ffe9c4;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  text-align: center;
 }
 .bed {
   position: relative;
@@ -83,7 +104,11 @@
 .bed-cat {
   position: absolute;
   inset: 0;
-  background: url("/life/gato-cama.webp") 0 0 / 400% 200% no-repeat;
+  background: 0 0 / 400% 200% no-repeat;
+}
+/* Só baixa a folha quando o rodapé se aproxima. */
+.bed[data-near] .bed-cat {
+  background-image: url("/life/gato-cama.webp");
 }
 .bed-dreams i {
   position: absolute;

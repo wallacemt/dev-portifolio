@@ -2,9 +2,9 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { LandingTexts } from "@/services/uiTexts";
+import type { LandingTexts, PagesTexts } from "@/services/uiTexts";
 import type { Project } from "@/types/projects";
 import { formatProjectDate, formatRelativeUpdate } from "@/utilis/project-date";
 import { slideClick } from "../../Hero/scene-audio";
@@ -18,7 +18,7 @@ export interface FeaturedProject {
 }
 
 interface FeaturedProjectsSectionProps {
-  texts: LandingTexts;
+  texts: LandingTexts & PagesTexts;
   projects: FeaturedProject[];
 }
 
@@ -30,7 +30,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
   const { language } = useLanguage();
   const [active, setActive] = useState(0);
   const [positions, setPositions] = useState(() => projects.map(() => 0));
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<Project | null>(null);
 
   const reels = projects.map(({ project }) => framesOf(project));
   const reel = reels[active];
@@ -53,6 +53,21 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
     if (index === active) return;
     slideClick();
     setActive(index);
+  };
+  // Em pé, as fichas ficam lado a lado: passar uma troca o filme em cartaz.
+  const bill = useRef<HTMLUListElement>(null);
+  const pick = (index: number) => {
+    const list = bill.current;
+    const card = list?.children[index] as HTMLElement | undefined;
+    // O deslize até a ficha já faz a troca.
+    if (list && card && list.scrollWidth > list.clientWidth + 1) list.scrollTo({ left: card.offsetLeft - (list.children[0] as HTMLElement).offsetLeft, behavior: "smooth" });
+    else select(index);
+  };
+  const swipe = () => {
+    const list = bill.current;
+    if (!list || list.children.length < 2 || list.scrollWidth <= list.clientWidth + 1) return;
+    const [first, second] = list.children as unknown as HTMLElement[];
+    select(Math.min(projects.length - 1, Math.max(0, Math.round(list.scrollLeft / (second.offsetLeft - first.offsetLeft)))));
   };
 
   return (
@@ -83,7 +98,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
           <span className="mask"><span className="act act-title block origin-bottom-left">{texts.projectsTitle}</span></span>
         </h2>
 
-        <ul className="playbill">
+        <ul ref={bill} className="playbill" onScroll={swipe} data-lenis-prevent-horizontal="">
           {projects.map(({ project: item, githubLastPush }, index) => {
             const updated = githubLastPush
               ? formatRelativeUpdate(githubLastPush, language, texts.updated)
@@ -92,7 +107,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
             return (
               <li key={item.id} className="act" data-current={current} style={{ "--i": 3 + index } as CSSProperties}>
                 <h3>
-                  <button type="button" onClick={() => select(index)} aria-expanded={current} aria-controls={`filme-${item.id}`} className="playbill-title font-principal">
+                  <button type="button" onClick={() => pick(index)} aria-expanded={current} aria-controls={`filme-${item.id}`} className="playbill-title font-principal">
                     {item.title}
                   </button>
                 </h3>
@@ -108,7 +123,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
         </ul>
 
         <div className="act flex flex-wrap items-center gap-x-6 gap-y-2" style={{ "--i": 7 } as CSSProperties}>
-          <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
+          <button type="button" onClick={() => setOpen(project)} className="btn btn-primary">
             {project.cta}
             <ArrowUpRightIcon aria-hidden="true" weight="bold" className="btn-icon" />
           </button>
@@ -116,7 +131,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
         </div>
       </PaintedStage>
 
-      {open && <ProjectModal project={project} open={open} setOpen={() => setOpen(false)} dateLabels={texts} />}
+      {open && <ProjectModal project={open} projects={projects.map(({ project }) => project)} onSelect={setOpen} onClose={() => setOpen(null)} texts={texts} />}
     </>
   );
 }

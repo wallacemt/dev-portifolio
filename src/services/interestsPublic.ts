@@ -1,4 +1,5 @@
-import { API, ownerId } from "@/lib/axios";
+import { ownerId } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
 import type { InterestCategory, PublicInterest } from "@/types/interest";
 
 export interface InterestsTexts {
@@ -8,6 +9,9 @@ export interface InterestsTexts {
   favorites: string;
   listenOnSpotify: string;
   spotifyNotice: string;
+  /** Ausentes se o backend ainda for o anterior. */
+  andMore?: string;
+  andMoreNote?: string;
   categories?: Record<InterestCategory, string>;
   status: Record<InterestCategory, { now: string }>;
 }
@@ -22,6 +26,5 @@ export interface PublicInterests {
 }
 
 export async function getPublicInterests(language: string): Promise<PublicInterests> {
-  const { data } = await API.get<PublicInterests>(`/interests/owner/${ownerId}`, { params: { language } });
-  return data;
+  return publicGet<PublicInterests>(`/interests/owner/${ownerId}`, { language });
 }

@@ -103,3 +103,19 @@ test("soltar a barra leva à tela mais próxima", () => {
   expect(nearestStop([0, 2400], 1200, 900, 3400)).toBeNull();
   expect(nearestStop([], 500, 900, 3400)).toBeNull();
 });
+
+test("lista mais alta que a tela para de item em item, sem pular nenhum", () => {
+  const view = 800;
+  const steps = [100, 500, 900, 1300, 2600].map((top, i) => ({ top: 1000 + top, height: i === 3 ? 1250 : 350 }));
+  const panels = [{ top: 0, height: 800 }, { top: 1000, height: 3000, steps }, { top: 4000, height: 800 }];
+  const stops = [1000];
+  for (let at = 1000; at < 4000; ) {
+    at = nextStop(panels, at, 1, view, 9000);
+    expect(at - stops.at(-1)).toBeLessThanOrEqual(view);
+    stops.push(at);
+  }
+  // Todo pedaço da lista aparece em alguma parada, abaixo do menu.
+  for (const { top, height } of steps) for (let y = top + 1; y < top + height; y += 50) expect(stops.some((at) => y >= at + 80 && y <= at + view)).toBe(true);
+  // E a volta passa pelos mesmos lugares.
+  expect(nextStop(panels, stops.at(-1), -1, view, 9000)).toBe(stops.at(-2));
+});

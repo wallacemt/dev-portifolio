@@ -1,32 +1,37 @@
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
-import { LivingImage } from "../Living/LivingImage";
+import { getPageTexts, getUiTexts } from "@/services/uiTexts";
+import { SCENE_FALLBACK, type HeroTexts } from "../Hero/scene-texts";
+import { salvadorHour } from "../Hero/scene-time";
 import { Panel } from "../Landing/stage";
 import type { Cue } from "../Radio/cues";
+import type { PlaceName } from "./places";
+import { PlaceScene } from "./PlaceScene";
 import "./pages.css";
 
 interface PageHeroProps {
+  language: string;
   title: string;
   description?: string;
-  /** `mask` faz a pintura se mexer (Living/LivingImage). */
-  art: { src: string; mask?: string; className?: string };
+  place: PlaceName;
   cue: Cue;
+  /** Tela de fechamento: o mesmo cuidado da abertura, com título de seção. */
+  closing?: boolean;
   children?: ReactNode;
 }
 
-/** Abertura das páginas internas: a pintura ou foto do lugar, o título e o som dele. */
-export function PageHero({ title, description, art, cue, children }: PageHeroProps) {
-  const picture = { src: art.src, alt: "", sizes: "100vw", priority: true };
+/** Tela com um lugar pintado de ponta a ponta. Abre as páginas internas e, com `closing`, também as encerra. */
+export async function PageHero({ language, title, description, place, cue, closing, children }: PageHeroProps) {
+  const [{ roomLight }, hero] = await Promise.all([getPageTexts(language), getUiTexts<HeroTexts>("hero", language).catch(() => null)]);
+  const { violin, cat } = { ...SCENE_FALLBACK, ...hero?.scene };
+  const Title = closing ? "h2" : "h1";
   return (
-    <Panel bleed free cue={cue}>
-      <div className={`page-hero ${art.className ?? ""}`}>
-        <div className="page-hero-art" aria-hidden="true">
-          {art.mask ? <LivingImage {...picture} mask={art.mask} /> : <Image {...picture} alt="" fill quality={85} />}
-        </div>
+    <Panel bleed top={!closing} cue={cue}>
+      <div className="page-hero" data-place={place} data-closing={closing}>
+        <PlaceScene place={place} hour={salvadorHour()} labels={{ violin, cat, roomLight }} priority={!closing} />
         <div className="page-hero-text">
-          <h1 className="panel-title font-principal text-foreground">
+          <Title className="panel-title font-principal text-foreground">
             <span className="mask"><span className="act act-title block origin-bottom-left">{title}</span></span>
-          </h1>
+          </Title>
           {description && <p className="act max-w-xl text-pretty text-foreground/90 md:text-lg" style={{ "--i": 2 } as CSSProperties}>{description}</p>}
           {children}
         </div>
@@ -35,5 +40,5 @@ export function PageHero({ title, description, art, cue, children }: PageHeroPro
   );
 }
 
-/** Enquanto a página chega: só o espaço, sem caixas piscando. */
-export const PageWaiting = () => <div className="min-h-[100svh] animate-pulse bg-[linear-gradient(transparent,#2d105940,transparent)]" aria-busy="true" />;
+/** Enquanto a página chega: só o espaço, sem caixas piscando. `page-top` já deixa o topo no lugar final. */
+export const PageWaiting = () => <div className="page-top min-h-[100svh] animate-pulse bg-[linear-gradient(transparent,#2d105940,transparent)]" aria-busy="true" />;

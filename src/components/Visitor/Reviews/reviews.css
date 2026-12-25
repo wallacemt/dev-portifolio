@@ -5,7 +5,7 @@
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   padding-block: 18px 28px;
-  overflow-x: auto;
+  overflow: auto hidden;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
@@ -220,6 +220,10 @@
 
 /* O folheto aberto. */
 .slip {
+  --form-ink: #231338;
+  --form-mark: #231338;
+  --form-on-mark: #f4ead8;
+  --form-fail: #a3163b;
   color-scheme: light;
   width: min(44rem, calc(100vw - 32px));
   max-width: none;
@@ -277,66 +281,10 @@
   display: grid;
   gap: 1.1rem;
 }
-.slip-field {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
-}
-.slip-field label,
-.slip-choice legend {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.slip :is(textarea, select, input:not([type="radio"], [type="checkbox"])) {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.5rem 0.65rem;
-  border: 1.5px solid #23133899;
-  border-radius: 0;
-  background: #ffffff73;
-  color: inherit;
-  /* 16px: abaixo disso o iPhone aproxima a página ao focar. */
-  font-size: 1rem;
-}
-.slip select option {
-  background: #f4ead8;
-}
-.slip ::placeholder {
-  color: #231338a6;
-}
-.slip [aria-invalid] {
-  border-color: #a3163b;
-}
 .slip-error {
   color: #a3163b;
   font-size: 0.875rem;
   font-weight: 600;
-}
-.slip-count {
-  position: absolute;
-  top: 0;
-  right: 0;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-.slip-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-.slip-choice label,
-.slip-consent {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-}
-.slip :is([type="radio"], [type="checkbox"]) {
-  flex-shrink: 0;
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: #231338;
 }
 .slip-send {
   justify-self: start;
@@ -490,4 +438,14 @@
 }
 @keyframes stamp {
   from { opacity: 0; transform: scale(1.18) rotate(3deg); }
+}
+.review-swap {
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.slip-read blockquote:has(+ .review-swap) {
+  margin-bottom: 0.25rem;
 }

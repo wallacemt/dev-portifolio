@@ -6,12 +6,12 @@ import { getFormations } from "@/services/formationApi";
 import { attachGithubRecency } from "@/services/landingExtra";
 import { getPublicInterests } from "@/services/interestsPublic";
 import { getAllProjects } from "@/services/projects";
-import { getService } from "@/services/servicesApi";
 import { getPublicReviews } from "@/services/reviewsPublic";
 import { getPublicExperiences } from "@/services/timeline";
-import { getUiTexts, LANDING_FALLBACK, type LandingTexts } from "@/services/uiTexts";
+import { getPageTexts, getUiTexts, LANDING_FALLBACK, type LandingTexts, type PagesTexts } from "@/services/uiTexts";
 import { getYoutubeVideos } from "@/services/youtube";
 import type { HeroTexts } from "../Hero/scene-texts";
+import { salvadorHour } from "../Hero/scene-time";
 import type { OwnerResponse } from "@/types/owner";
 import { tallySkillsByProject } from "@/utilis/skill-project-count";
 import type { Cue } from "../Radio/cues";
@@ -42,17 +42,14 @@ export interface LandingSection {
 }
 
 /** Uma busca de textos por renderização, mesmo com várias seções pedindo. */
-const landingTexts = cache(async (language: string): Promise<LandingTexts> => ({
-  ...LANDING_FALLBACK,
-  ...(await getUiTexts<LandingTexts>("landing", language)),
-}));
+const landingTexts = cache(getPageTexts);
 
 /** Se os dados falharem, só esta seção mostra o aviso; as outras seguem normais. */
 async function withRetry<T>(
   language: string,
   message: keyof LandingTexts,
   load: () => Promise<T>,
-  render: (data: T, texts: LandingTexts) => ReactNode,
+  render: (data: T, texts: LandingTexts & PagesTexts) => ReactNode,
 ) {
   const texts = await landingTexts(language).catch(() => null);
   if (!texts) return null;
@@ -247,9 +244,8 @@ export const LANDING_PANELS: LandingPanel[] = [
           withRetry(
             language,
             "sectionError",
-            () => Promise.all([getService(language), getUiTexts<HeroTexts>("hero", language)]),
-            ([{ texts }, hero], landing) =>
-              texts.cta ? <LandingCtaSection texts={texts} owner={owner} hero={hero} landing={landing} language={language} /> : null,
+            () => getUiTexts<HeroTexts>("hero", language),
+            (hero, landing) => <LandingCtaSection owner={owner} hero={hero} landing={landing} language={language} hour={salvadorHour()} />,
           ),
       },
     ],

@@ -321,7 +321,7 @@
 .site-header {
   transition: translate 0.55s var(--soft);
 }
-.site-header[data-away="true"] {
+.site-header[data-tucked="true"] {
   translate: 0 -110%;
 }
 
@@ -532,4 +532,14 @@
 .visitor .nav-glass {
   background: linear-gradient(135deg, #ffffff14, transparent 55%), #1a0838bf;
   backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Telas longe da vista não animam nem baixam figuras (hooks/use-away.ts). */
+[data-away] :is(.life-one, .street-clouds) i {
+  background-image: none !important;
+}
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+  animation-play-state: paused !important;
 }

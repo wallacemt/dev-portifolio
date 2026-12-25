@@ -20,6 +20,8 @@ export interface SceneTexts extends Record<ObjectId | "cat", string> {
   windowHint: string;
   closeWindow: string;
   fullscreen: string;
+  zoomIn: string;
+  zoomOut: string;
 }
 
 export interface HeroTexts {
@@ -42,7 +44,7 @@ export const SCENE_FALLBACK: SceneTexts = {
   computer: "Computador: ver projetos",
   controller: "Controle: apertar um botão",
   easel: "Cavalete: mudar as cores da pintura",
-  cat: "Fazer carinho no gato",
+  cat: "Fazer carinho no gato Olavo",
   loading: "Afinando",
   ready: "Tudo pronto",
   clear: "céu limpo",
@@ -58,4 +60,6 @@ export const SCENE_FALLBACK: SceneTexts = {
   windowHint: "Arraste para olhar em volta",
   closeWindow: "Voltar para o quarto",
   fullscreen: "Tela cheia",
+  zoomIn: "Chegar mais perto",
+  zoomOut: "Ver mais do mar",
 };

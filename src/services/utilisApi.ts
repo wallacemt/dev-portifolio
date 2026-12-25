@@ -1,19 +1,16 @@
 import { AiModel, LenguagesResponse, NavbarItens } from "@/types/utilis";
 import { API, setupAuth } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
 
 export async function getNavbarItems(language = "pt"): Promise<NavbarItens> {
-  const res = await API.get(`/utilis/navbar`, {
-    params: { language },
-  });
-  return res.data as NavbarItens;
+  return publicGet<NavbarItens>("/utilis/navbar", { language });
 }
 
 
 
 export async function getAvailableLanguages(): Promise<LenguagesResponse> {
   try {
-    const res = await API.get<LenguagesResponse>(`/utilis/languages`);
-    return res.data;
+    return await publicGet<LenguagesResponse>("/utilis/languages");
   } catch (error) {
     throw error;
   }

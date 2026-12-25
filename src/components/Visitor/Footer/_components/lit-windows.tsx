@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import GitHubCalendar, { type Activity } from "react-github-calendar";
+import dynamic from "next/dynamic";
+import type { Activity } from "react-github-calendar";
 import type { FooterTexts } from "@/services/uiTexts";
+
+const GitHubCalendar = dynamic(() => import("react-github-calendar"), { ssr: false });
 
 const SIZE = 15;
 const GAP = 6;
@@ -11,13 +14,24 @@ const THEME = { dark: ["#1f0f40", "#8a4c33", "#c47338", "#f5a54c", "#ffe0a3"] };
 export function LitWindows({ username, texts, locale }: { username: string; texts: FooterTexts; locale: string }) {
   const wall = useRef<HTMLDivElement>(null);
   const [weeks, setWeeks] = useState(0);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = wall.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => setWeeks(Math.min(53, Math.floor((entry.contentRect.width + GAP) / (SIZE + GAP)))));
     observer.observe(el);
-    return () => observer.disconnect();
+    // O calendário e a consulta ao GitHub esperam o rodapé se aproximar.
+    const approach = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      approach.disconnect();
+    }, { rootMargin: "100% 0px" });
+    approach.observe(el);
+    return () => {
+      observer.disconnect();
+      approach.disconnect();
+    };
   }, []);
 
   const months = useMemo(
@@ -35,7 +49,7 @@ export function LitWindows({ username, texts, locale }: { username: string; text
     <figure className="windows">
       <figcaption>{texts.windows}</figcaption>
       <div ref={wall} className="windows-wall">
-        {weeks > 0 && (
+        {near && weeks > 0 && (
           <GitHubCalendar
             username={username}
             blockSize={SIZE}

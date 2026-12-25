@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
-import { LivingImage } from "../Living/LivingImage";
-import { ShoreLife } from "../Living/Life";
+import { salvadorHour } from "../Hero/scene-time";
+import { ShoreScene } from "../Living/ShoreScene";
 import "./backdrops.css";
 
 /** Fundo de uma tela da landing: ocupa a largura toda, atrás do conteúdo, e some nas bordas. */
@@ -55,12 +55,11 @@ export const WindowLightBackdrop = () => (
   </Backdrop>
 );
 
-/** Fim de tarde na orla: é aqui que o varal balança. */
+/** A orla na hora de Salvador: é aqui que o varal balança. */
 export const ShoreBackdrop = () => (
   <Backdrop className="backdrop-shore">
     <div>
-      <LivingImage src="/hero/paisagem-tarde.jpg" mask="/hero/mascara-paisagem.png" alt="" sizes="100vw" />
-      <ShoreLife />
+      <ShoreScene hour={salvadorHour()} />
     </div>
   </Backdrop>
 );

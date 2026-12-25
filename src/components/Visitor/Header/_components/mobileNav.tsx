@@ -1,113 +1,88 @@
 "use client";
-import { useState } from "react";
-import { slide as Menu } from "react-burger-menu";
-import { X, PanelRightClose } from "lucide-react";
 import Link from "next/link";
-
-import { usePathname } from "next/navigation";
-import { LanguageSelector } from "./languageSelector";
-import {  LenguagesResponse } from "@/types/utilis";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { LenguagesResponse } from "@/types/utilis";
+import { useNav } from "./use-nav";
+import "./mobileNav.css";
 
 interface MobileNavProps {
   menuItens: { name: string; path: string }[];
-  languages: LenguagesResponse
+  languages: LenguagesResponse;
 }
 
-// On the landing, these nav paths have a matching inline section — scroll to
-// it instead of navigating away. Any other path keeps its normal route.
-const LANDING_SECTION_IDS: Record<string, string> = {
-  "/projects": "projetos",
-  "/skills": "skills",
-};
+/** Rolar mais que isso com o menu aberto é querer voltar para a página. */
+const LEAVE_PX = 48;
 
+/**
+ * Celular e tablet em pé: uma pílula de vidro que diz onde a pessoa está.
+ * Ao tocar, a própria pílula cresce e vira o menu; a página desfoca atrás.
+ */
 export const MobileNav = ({ menuItens, languages }: MobileNavProps) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const { language } = useLanguage();
-  const pathName = usePathname();
-  const isHome = pathName === `/watch/${language}`;
-  const handleStateChange = (state: { isOpen: boolean }) => {
-    setIsOpen(state.isOpen);
-  };
+  const [open, setOpen] = useState(false);
+  const { language, setLenguage } = useLanguage();
+  const nav = useNav(language);
+  const button = useRef<HTMLButtonElement>(null);
+  const place = menuItens.find(({ path }) => path !== "/" && nav.active(path));
 
-  const closeMenu = () => {
-    setIsOpen(false);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const from = scrollY;
+    const leave = () => Math.abs(scrollY - from) > LEAVE_PX && setOpen(false);
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    addEventListener("scroll", leave, { passive: true });
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("scroll", leave);
+      removeEventListener("keydown", key);
+    };
+  }, [open]);
 
-  const handleNavClick = (path: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    closeMenu();
-    const sectionId = isHome ? LANDING_SECTION_IDS[path] : undefined;
-    if (!sectionId) return;
-    const section = document.getElementById(sectionId);
-    if (!section) return;
-    e.preventDefault();
-    section.scrollIntoView({ behavior: "smooth" });
-  };
   return (
-    <div className="pointer-events-auto z-50 block lg:hidden">
-      <button onClick={() => setIsOpen(true)} className="absolute cursor-pointer top-5 right-6 p-2 z-50 text-foreground">
-        <PanelRightClose size={24} />
-      </button>
-
-      <Menu
-        right
-        isOpen={isOpen}
-        onStateChange={handleStateChange}
-        customBurgerIcon={false}
-        customCrossIcon={<X size={24} color="var(--foreground)" />}
-        className="mobile-menu"
-        overlayClassName="custom-overlay"
-        styles={{
-          bmMenuWrap: {
-            height: "100%",
-            width: "100%",
-            top: "0",
-          },
-          bmMenu: {
-            background: "var(--color-roxo700)",
-            padding: "5.5rem 2rem 3rem",
-            fontFamily: "var(--font-title)",
-
-            fontSize: "1.25rem",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: "2rem",
-          },
-          bmItemList: {
-            display: "flex",
-            width: "100%",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "2.5rem",
-          },
-          bmOverlay: {
-            background: "rgba(0, 0, 0, 0.4)",
-            backdropFilter: "blur(6px)",
-          },
-        }}
-      >
-        {languages && (
-          <div className=" absolute top-4 left-4">
-            <LanguageSelector translations={languages.translation[0]} />
+    <div className="pocket-space lg:hidden" data-open={open}>
+      <div className="pocket-veil" aria-hidden="true" onClick={() => setOpen(false)} />
+      <nav className="pocket pointer-events-auto" aria-label="Menu">
+        <button ref={button} type="button" className="pocket-bar" aria-label={place ? `Menu: ${place.name}` : "Menu"} aria-expanded={open} aria-controls="pocket-sheet" onClick={() => setOpen(!open)}>
+          <span className="pocket-place" aria-hidden="true">
+            <span className="font-principal" data-shown={open || !place}>Wallace<b>.Dev</b></span>
+            {place && <span key={place.path} data-shown={!open}>{place.name}</span>}
+          </span>
+          <span className="pocket-strings" aria-hidden="true"><i /><i /><i /></span>
+        </button>
+        <div id="pocket-sheet" className="pocket-sheet" inert={!open}>
+          <div>
+            <ul>
+              {menuItens.map(({ name, path }, index) => (
+                <li key={path} style={{ "--n": index } as CSSProperties}>
+                  <Link
+                    href={nav.href(path)}
+                    aria-current={nav.active(path) ? "page" : undefined}
+                    className="font-principal"
+                    onClick={(event) => {
+                      setOpen(false);
+                      nav.click(path)(event);
+                    }}
+                  >
+                    {name}
+                    <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q50 6 100 6" vectorEffect="non-scaling-stroke" /></svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {languages && (
+              <div className="pocket-languages" role="group" aria-label="Language" style={{ "--n": menuItens.length } as CSSProperties}>
+                {Object.entries(languages.translation[0]).map(([code, { nativeName }]) => (
+                  <button key={code} type="button" lang={code} aria-label={nativeName} aria-pressed={code === language} onClick={() => { setOpen(false); setLenguage(code); }}>{code.toUpperCase()}</button>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-        {menuItens.map((item, index) => (
-          <Link
-            href={`${item.path === "/" ? "/" : `/watch/${language}${item.path}`}`}
-            key={index}
-            onClick={handleNavClick(item.path)}
-            className={`hover:text-roxo300 hover:scale-105 cursor-pointer w-full hover:border-Destaque glass rounded-2xl px-4 py-2 ${
-              pathName.endsWith(item.path) ? "ring-2 ring-Destaque" : ""
-            } ${
-              isHome && item.path === "/" ? "ring-2 ring-Destaque" : ""
-            } transition-colors text-xl text-center`}
-          >
-            {item.name}
-          </Link>
-        ))}
-      </Menu>
+        </div>
+      </nav>
     </div>
   );
 };

@@ -24,9 +24,6 @@
   margin-inline: -24px;
   padding: 0;
 }
-.panel-free {
-  min-height: 0;
-}
 @media (min-width: 768px) {
   .panel:not(.panel-bleed) {
     padding-inline: 3rem;
@@ -45,7 +42,7 @@
   margin-inline: -24px;
   padding-inline: 24px;
   scroll-padding-inline: 24px;
-  overflow-x: auto;
+  overflow: auto hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -55,6 +52,23 @@
 .rail > * {
   flex-shrink: 0;
   scroll-snap-align: start;
+}
+
+/* O Lenis isola estes trilhos por inteiro, e o gesto vertical sobre eles não rolava a página no celular. */
+html.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: auto;
+}
+
+[data-lenis-prevent-horizontal][data-loose] {
+  cursor: grab;
+}
+[data-lenis-prevent-horizontal][data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+[data-lenis-prevent-horizontal][data-dragging] * {
+  pointer-events: none;
 }
 
 /* Coreografia */
@@ -103,7 +117,7 @@
 
 /* Notebook com a janela baixa: o respiro do topo cede para a tela caber inteira. */
 @media (min-width: 1024px) and (max-height: 720px) {
-  .panel:not(.panel-bleed, .panel-free) {
+  .panel:not(.panel-bleed) {
     padding-top: 72px;
     padding-bottom: 16px;
   }

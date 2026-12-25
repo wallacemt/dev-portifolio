@@ -21,7 +21,9 @@ export interface PublicReview {
   /** Ausentes nos recados antigos. */
   figure?: ReviewFigure | null;
   color?: ReviewColor | null;
-  /** Idioma em que a pessoa escreveu; o recado não é traduzido. */
+  /** O texto como a pessoa escreveu, quando `message` e `role` vêm traduzidos. */
+  original?: { message: string; role: string | null } | null;
+  /** Idioma em que a pessoa escreveu. */
   language: string;
   createdAt: string;
 }

@@ -28,6 +28,10 @@ Cada item da lista vira um `Panel` com a altura do dispositivo. Se o conteúdo n
 
 Para o conteúdo caber, use medidas ligadas à altura (`svh`), como em `.string-row`. No celular, prefira o trilho lateral (`rail`) a empilhar cartões. Confira em 1440×900, 1366×650, 768×1024, 375×812 e 375×667.
 
+**Em pé (celular e tablet)** a tela não encolhe a versão deitada: a arte ocupa a tela inteira e o texto fica embaixo, sobre a parte que escurece. Quem decide é a proporção da janela (`max-aspect-ratio`), não a largura, para o celular deitado receber a cena larga. No hero, o tablet deitado também usa essa versão, e o quarto é mais largo que a tela: abre com a janela no centro (`WINDOW`, em `scene.config.ts`) e se percorre de lado (`Hero/use-room-pan.ts`). No cinema, os projetos viram fichas lado a lado, e passar a ficha troca o filme.
+
+Trilho que rola de lado: sempre `overflow: auto hidden`, nunca `overflow-x: auto` sozinho. Com qualquer sobra na vertical, o trilho prende o dedo e a página não rola. Marque-o com `data-lenis-prevent-horizontal`: é isso que também o deixa arrastável com o mouse (`Atmosphere/drag-rails.ts`).
+
 **Coreografia:** marque o elemento com `act` e dê a ordem de entrada em `--i`. O movimento padrão é subir; `act-title` sobe de trás de uma máscara. Tudo isso fica em `stage.css`, e as animações próprias de cada cena, em `scenes.css`; não use `whileInView` nas seções.
 
 ### Adicionar uma seção (ex.: ebooks, cursos, roupas)
@@ -80,7 +84,7 @@ As fotos passam sozinhas a cada 6,5 s, com uma fusão lenta. Param com o mouse, 
 
 Os arquivos ficam em `Visitor/Reviews/`. Na landing, um varal de cordéis (`Clothesline.tsx`) anda sozinho com os 24 recados mais recentes; para com o mouse, o foco, um recado aberto ou o botão de pausa, e pode ser arrastado (`use-moving-line.ts`). Com menos de 4 recados, ou com movimento reduzido, ele fica parado. "Ver todos" leva a `/watch/<idioma>/reviews`, com filtros na URL e 24 recados por vez (`review-wall.tsx`). Quem escreve escolhe a figura e a cor do papel, com prévia (`review-form.tsx`). As figuras ficam em `woodcut.tsx` (três em SVG e doze em `public/reviews/xilogravuras.webp`, folha 4×3) e as cores, em `review-dialog.tsx`. As duas listas precisam ser iguais às de `REVIEW_FIGURES` e `REVIEW_COLORS`, no `reviewValidation.ts` do backend. Recado sem escolha recebe uma combinação pela posição.
 
-Todo recado chega como pendente e só aparece depois de publicado em `/owner/reviews`. Ele é exibido no idioma em que foi escrito: são dados pessoais, não vão para a tradução.
+Todo recado chega como pendente e só aparece depois de publicado em `/owner/reviews`. Depois de publicado, o texto e o cargo são traduzidos pela fila do backend; nome e link, nunca. Quem lê pode trocar entre a tradução e o original (`review-text.tsx`).
 
 ### Fundos
 
@@ -92,7 +96,7 @@ Uma partitura (`journey-section.tsx`): cada trabalho ou formação é uma nota q
 
 ### Certificações e selos
 
-Medalhas penduradas em fitas do Bonfim (`awards-section.tsx`), com o conteúdo de **Certificações** (até 4) e **Badges** (até 5). Certificação vencida sai da landing sozinha. O link leva à credencial.
+Medalhas penduradas em fitas do Bonfim (`awards-section.tsx`), com o conteúdo de **Certificações** (até 4) e **Badges** (até 5). Certificação vencida sai da landing sozinha. O link leva à credencial. As medalhas e os selos podem ser puxados como elástico (`pull.tsx`, com a mola em `lib/elastic.ts`); arrastar não abre o link. Em selo com título "Programa - Nome", o nome aparece em destaque e o programa, embaixo.
 
 ### Dados para recrutadores
 
@@ -114,7 +118,7 @@ Quase tudo está em `Hero/scene.config.ts`.
 
 ### Trocar a arte
 
-1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra.
+1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra. Entregue em 2400×1600 ou mais: abaixo disso o quarto fica borrado em telas grandes.
 2. Se a arte antiga já foi publicada, use um **nome de arquivo novo** e atualize o `scene.config.ts`: as imagens ficam em cache por um ano.
 3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `RECORD`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
 4. A tela do cavalete e a dica do disco têm posição própria em `hero.module.css` (`.paint`, `.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
@@ -147,7 +151,7 @@ Os arquivos ficam em `public/audio/hero/` e são **ignorados pelo git**: hoje s�
 
 ### Vista da janela
 
-Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá para olhar em volta com o mouse, o dedo ou as setas e aproximar com a roda; as contas ficam em `look-around.ts`, testadas em `tests/look-around.test.js`. Sem ninguém mexer, os controles somem e a vista passeia sozinha. Esc fecha.
+Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá para olhar em volta com o mouse, o dedo ou as setas, e chegar perto ou recuar com a roda, a pinça, os botões ou `+` e `-`. Recuando tudo, a pintura aparece inteira de alto a baixo; nos lados, o reflexo dela continua o horizonte (`flank`), então arte nova não precisa de sobra. O mar ou a chuva tocam ao abrir, mesmo com a rádio desligada (`gaze` e `hush`, em `Radio/radio.ts`), e a música vira fundo; as contas ficam em `look-around.ts`, testadas em `tests/look-around.test.js`. Sem ninguém mexer, os controles somem e a vista passeia sozinha. Esc fecha.
 
 ### Pessoas, barcos e aves
 
@@ -173,7 +177,7 @@ Para conferir, abra `/watch/pt?clima=chuva` ou `?clima=limpo`; combina com a hor
 
 ### Cena final
 
-A rua do contato fica em `Landing/_components/landing-cta-section.tsx`, com `rua-noite-limpa.jpg` no computador e `rua-noite-limpa-celular.jpg` no celular. Quando chove, entram `rua.jpg` e `rua-celular.jpg`. O texto fica do lado escuro da arte. Nuvens, lua, luz da janela e violonista ficam em `street.css`, em % da arte. A máscara da rua marca só a água: folhas marcadas entortavam as paredes.
+A rua do contato fica em `Landing/_components/landing-cta-section.tsx`, com `rua-dia.jpg` de dia e `rua-noite-limpa.jpg` de noite (e as versões `-celular`). As duas têm o mesmo enquadramento e se misturam ao amanhecer e ao anoitecer. De noite com chuva entram `rua.jpg` e `rua-celular.jpg`; de dia com chuva, a mesma arte perde a cor. As duas opções levam ao formulário de `/contact`, já no tipo certo. O texto fica do lado escuro da arte. Nuvens, lua, luz da janela e violonista ficam em `street.css`, em % da arte. A máscara da rua marca só a água: folhas marcadas entortavam as paredes.
 
 ### Abertura
 
@@ -183,7 +187,7 @@ Os tempos ficam no topo do arquivo: `FIRST` (primeira vez: no mínimo 3,6 s fech
 
 - é uma cortina sobre o conteúdo, nunca no lugar dele: buscadores precisam do texto no HTML;
 - termina com um clique ou Esc, e não se repete ao voltar de outra página do site;
-- música que falha ou modo de economia de dados não seguram a cortina;
+- a música só baixa depois da cena pronta (são quase 2 MB). No celular, só quando a pessoa liga o som; falha ou economia de dados não seguram a cortina;
 - não aparece para quem pede menos movimento.
 
 ### Rodapé
@@ -196,7 +200,7 @@ Os textos abaixo do nome ficam em fitas do Bonfim: `<Ribbon color="rosa | amarel
 
 ## Páginas internas
 
-Cada página é um lugar. O visual delas fica em `Visitor/Page/pages.css`, e os painéis usam `free`: altura livre e rolagem comum.
+Cada página é um lugar. O visual delas fica em `Visitor/Page/pages.css`, e a rolagem é a mesma da landing: uma tela por gesto. A abertura (`PageHero`) mostra a imagem em tela cheia e só depois escurece para o texto. Cada projeto e cada serviço tem a própria tela. Lista mais alta que a tela (linha do tempo, habilidades, vídeos) marca os itens com `data-step`, e a rolagem para no primeiro item que ainda não apareceu inteiro (`lib/panel-stops.ts`); sem essa marca, a rolagem dentro do painel é livre, como nos recados. **Experiência** mostra só trabalhos e projetos: estudos e certificações ficam em **Formação**.
 
 | Página | Lugar | Arquivo principal |
 |---|---|---|
@@ -206,9 +210,23 @@ Cada página é um lugar. O visual delas fica em `Visitor/Page/pages.css`, e os 
 | Formação | Igreja na ladeira; estudos por ano e medalhas | `Formations/Formations.tsx` |
 | Vídeos | TV do quarto; a fita escolhida toca nela | `Videos/_components/video-shelf.tsx` |
 
-- Abertura com pintura ou foto: `PageHero` (`art`, `cue`, título e descrição).
+- Abertura com pintura ou foto: `PageHero` (`place`, `cue`, título e descrição); com `closing`, a mesma tela encerra a página. O lugar é uma entrada em `Page/places.ts`: arte, parte que fica à vista, máscara do que balança e o que se toca (cordas, luminária). `PlaceScene.tsx` cuida do movimento, da poeira na luz e dos sons.
+- **Projetos** abre com o projeto atualizado por último na tela do cinema (`Projects/_components/latest-film.tsx`), escolhido como na landing (`services/landingExtra.ts`).
 - Os rótulos vêm do contexto `pages` do backend; `PAGES_FALLBACK` cobre a falta dele. `getPageTexts` traz esses e os da landing.
 - A ficha do projeto (`project-modal-view.tsx`) é a mesma na landing e na página de projetos.
+
+## Desempenho
+
+- **Shaders:** compile por `lib/shader-program.ts`. Consultar o resultado logo depois de compilar congela a página até a placa de vídeo terminar (passou de 2 s na cortina).
+- **Fora da vista:** `Panel` e o rodapé nascem com `data-away`, que pausa as animações e segura as figuras do CSS; `hooks/use-away.ts` tira o atributo quando a tela se aproxima. Figura decorativa nova em `background-image` entra na regra `[data-away]` do `globals.css`.
+- **Bibliotecas pesadas** que só aparecem depois (calendário do GitHub) entram com `next/dynamic`, no gesto ou na aproximação. Não importe `lib/validations/` em componente público: traz o zod inteiro.
+- **Landing montada a cada visita, demais páginas guardadas:** a landing precisa da luz da hora; as outras usam `lib/on-first-visit.ts`.
+
+## Buscadores
+
+- Título e descrição de cada página, nos 8 idiomas: `lib/seo-texts.ts`. Página pública nova entra em `SITE_PAGES`, e com isso no `sitemap.xml` e nos links entre idiomas.
+- Na página, use `export const generateMetadata = pageMetadata("…")` e `StructuredData`, de `lib/seo-utils.ts`.
+- `robots.ts`, `sitemap.ts` e `manifest.ts` ficam em `src/app/`. A imagem de compartilhamento é `public/og-image.jpg` (1200×630).
 
 ## Aparência
 
@@ -227,4 +245,5 @@ As cores, os botões e os cursores da área pública ficam em `src/app/globals.c
 - Rolagem suave, luz do cursor e estrela do clique: `components/Visitor/Atmosphere/Atmosphere.tsx`. Ficam desligadas para quem pede menos movimento.
 - Cursores: `public/cursor/`.
 - Dica junto ao cursor: atributo `data-tip` no elemento, com o texto já traduzido (`Atmosphere/cursor-tip.ts`).
-- O menu some ao descer a página e volta ao subir (`Header/_components/hiding-header.tsx`).
+- O menu some ao descer a página e volta ao subir (`Header/_components/hiding-header.tsx`). Abaixo de 1024 px ele é uma pílula de vidro que cresce e vira o menu (`mobileNav.tsx`).
+- O gato é o **Olavo**, do Wallace: folhas de quadros em `public/hero/gato-*.webp` e `public/life/gato-cama.webp`, e retrato em `public/life/olavo.webp`. Folha nova mantém a ordem dos quadros de `Hero/cat-moods.ts`.

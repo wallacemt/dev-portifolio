@@ -32,7 +32,13 @@
 }
 
 .backdrop-ribbons {
-  background: linear-gradient(#0f0624, #2b1038 40%, #5a2038 74%, #1f0b2e);
+  /* De dia, o céu do amanhecer; de noite, azul-violeta. */
+  background: linear-gradient(
+    #0f0624,
+    color-mix(in srgb, #17123f calc(var(--night, 0) * 100%), #2b1038) 40%,
+    color-mix(in srgb, #1c2358 calc(var(--night, 0) * 100%), #5a2038) 74%,
+    #1f0b2e
+  );
 }
 .backdrop-ribbons i {
   position: absolute;
@@ -58,7 +64,12 @@
 }
 
 .backdrop-window {
-  background: linear-gradient(120deg, #1c0b33, #452046 55%, #5c2a3d);
+  background: linear-gradient(
+    120deg,
+    #1c0b33,
+    color-mix(in srgb, #1b1547 calc(var(--night, 0) * 100%), #452046) 55%,
+    color-mix(in srgb, #1d2559 calc(var(--night, 0) * 100%), #5c2a3d)
+  );
 }
 .backdrop-window > div {
   position: absolute;
@@ -74,7 +85,8 @@
   opacity: 0.5;
 }
 .backdrop-window i {
-  background: linear-gradient(160deg, #ffd79a, #f39a5e);
+  /* Sol da tarde ou luar. */
+  background: linear-gradient(160deg, color-mix(in srgb, #d5dcff calc(var(--night, 0) * 100%), #ffd79a), color-mix(in srgb, #7f86d8 calc(var(--night, 0) * 100%), #f39a5e));
 }
 .backdrop-window svg {
   position: absolute;
@@ -83,7 +95,7 @@
   height: 100%;
 }
 .backdrop-window path {
-  fill: #4a2145;
+  fill: color-mix(in srgb, #1e1a4c calc(var(--night, 0) * 100%), #4a2145);
   transform: translate(60px, 200px) rotate(var(--turn));
 }
 

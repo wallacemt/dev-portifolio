@@ -6,6 +6,7 @@ import type { PublicReviews } from "@/services/reviewsPublic";
 import { SectionHeading } from "../Landing/_components/section-heading";
 import { playCue } from "../Radio/cues";
 import { coverOf, paper, ReviewDialog, type Slip } from "./review-dialog";
+import { langOf } from "./review-text";
 import { SAG, useMovingLine } from "./use-moving-line";
 import { Woodcut } from "./woodcut";
 import "./reviews.css";
@@ -56,7 +57,7 @@ export function ReviewsSection({ reviews, meta, texts, language }: PublicReviews
               <li key={review.id} style={hang(index + (moves ? 0 : 1))}>
                 <button type="button" className="booklet" style={paper(cover.color)} data-tip={texts.read} onClick={() => show({ review, index })}>
                   <Woodcut figure={cover.figure} />
-                  <span lang={review.language} className="booklet-text">{review.message}</span>
+                  <span lang={langOf(review, language)} className="booklet-text">{review.message}</span>
                   <span className="booklet-name">{review.name}</span>
                 </button>
               </li>

@@ -1,8 +1,9 @@
 "use client";
 import { isAxiosError } from "axios";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { sendReview, type ReviewsTexts } from "@/services/reviewsPublic";
 import { REVIEW_COLORS, REVIEW_FIGURES, type ReviewColor, type ReviewFigure, type ReviewInput } from "@/types/review";
+import { Check, Choices, Field, Input, wired } from "../Form/fields";
 import { paper } from "./review-dialog";
 import { Woodcut } from "./woodcut";
 
@@ -24,16 +25,6 @@ function validate(data: FormData, texts: ReviewsTexts): Errors {
   return errors;
 }
 
-function Field({ name, label, error, children }: { name: string; label: string; error?: string; children: ReactNode }) {
-  return (
-    <div className="slip-field">
-      <label htmlFor={`review-${name}`}>{label}</label>
-      {children}
-      {error && <p id={`review-${name}-error`} className="slip-error">{error}</p>}
-    </div>
-  );
-}
-
 /** O cordel em branco: o recado vai para aprovação, não direto para o varal. */
 export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language: string }) {
   const [errors, setErrors] = useState<Errors>({});
@@ -41,6 +32,8 @@ export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language:
   const [failure, setFailure] = useState("");
   const [figure, setFigure] = useState<ReviewFigure>("jangada");
   const [color, setColor] = useState<ReviewColor>("amarelo");
+  const [aspect, setAspect] = useState<string>(ASPECTS[0]);
+  const [relationship, setRelationship] = useState<string>(RELATIONSHIPS[0]);
   const [preview, setPreview] = useState({ message: "", name: "" });
   const opened = useRef(0);
   const sent = useRef<HTMLHeadingElement>(null);
@@ -79,12 +72,7 @@ export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language:
     }
   };
 
-  const field = (name: string) => ({
-    id: `review-${name}`,
-    name,
-    "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `review-${name}-error` : undefined,
-  });
+  const field = (name: string) => ({ ...wired(`review-${name}`, errors[name]), name });
 
   if (state === "sent") {
     return (
@@ -135,37 +123,27 @@ export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language:
           </div>
         </div>
       )}
-      <Field name="message" label={texts.message} error={errors.message}>
-        <textarea {...field("message")} rows={4} maxLength={MAX} onChange={({ target }) => setPreview({ ...preview, message: target.value })} />
-        <span aria-hidden="true" className="slip-count">{preview.message.length}/{MAX}</span>
+      <Field id="review-message" label={texts.message} error={errors.message} count={`${preview.message.length}/${MAX}`}>
+        <textarea {...field("message")} className="field-input" rows={4} maxLength={MAX} onChange={({ target }) => setPreview({ ...preview, message: target.value })} />
       </Field>
-      <fieldset className="slip-choice">
-        <legend>{texts.aspect}</legend>
-        {ASPECTS.map((aspect, index) => (
-          <label key={aspect}><input type="radio" name="aspect" value={aspect} defaultChecked={!index} />{texts[aspect]}</label>
-        ))}
-      </fieldset>
+      <Choices name="aspect" legend={texts.aspect} value={aspect} onChange={setAspect} options={ASPECTS.map((value) => ({ value, label: texts[value] }))} />
+      <Choices name="relationship" legend={texts.relationship} value={relationship} onChange={setRelationship} options={RELATIONSHIPS.map((value) => ({ value, label: texts[value] }))} />
+      <Field id="review-name" label={texts.name} error={errors.name}>
+        <Input {...field("name")} autoComplete="name" maxLength={80} onChange={({ target }) => setPreview({ ...preview, name: target.value })} />
+      </Field>
       <div className="slip-pair">
-        <Field name="name" label={texts.name} error={errors.name}>
-          <input {...field("name")} autoComplete="name" maxLength={80} onChange={({ target }) => setPreview({ ...preview, name: target.value })} />
+        <Field id="review-role" label={texts.role}>
+          <Input {...field("role")} autoComplete="organization-title" maxLength={100} />
         </Field>
-        <Field name="relationship" label={texts.relationship}>
-          <select {...field("relationship")}>
-            {RELATIONSHIPS.map((key) => <option key={key} value={key}>{texts[key]}</option>)}
-          </select>
-        </Field>
-        <Field name="role" label={texts.role}>
-          <input {...field("role")} autoComplete="organization-title" maxLength={100} />
-        </Field>
-        <Field name="link" label={texts.link} error={errors.link}>
-          <input {...field("link")} type="url" inputMode="url" placeholder="https://" maxLength={300} />
+        <Field id="review-link" label={texts.link} error={errors.link}>
+          <Input {...field("link")} type="url" inputMode="url" placeholder="https://" maxLength={300} />
         </Field>
       </div>
       <div className="hidden" aria-hidden="true">
         <input name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <div>
-        <label className="slip-consent"><input type="checkbox" {...field("consent")} />{texts.consent}</label>
+        <Check {...field("consent")}>{texts.consent}</Check>
         {errors.consent && <p id="review-consent-error" className="slip-error">{errors.consent}</p>}
       </div>
       <p role="alert" className="slip-error empty:hidden">{failure}</p>

@@ -3,7 +3,7 @@
 /* Pintura com uma tela viva dentro. Em pé: arte no topo, texto embaixo. */
 .scene {
   /* Altura reservada ao texto; quando falta espaço, a arte sobe até --lift-max. */
-  --text-h: 400px;
+  --text-h: 320px;
   --lift-max: 14vw;
   --lift: clamp(0px, 104vw - (100svh - var(--text-h)), var(--lift-max));
   --text-top: max(80vw - var(--lift), min(104vw - var(--lift), 100svh - var(--text-h)));
@@ -68,7 +68,7 @@
 }
 @media (min-width: 640px) {
   .scene[data-text="left"] {
-    --text-h: 440px;
+    --text-h: 360px;
   }
 }
 
@@ -193,6 +193,42 @@
   }
   .playbill [data-current="true"] .playbill-title:hover {
     color: var(--ambar);
+  }
+}
+
+/* Em pé, a programação vira fichas lado a lado: a próxima aparece na beirada. */
+@media (max-aspect-ratio: 5/4) {
+  .playbill {
+    display: flex;
+    gap: 1.25rem;
+    margin-inline: -24px;
+    padding-inline: 24px calc(100% - min(80%, 30rem) - 24px);
+    overflow: auto hidden;
+    scroll-padding-inline: 24px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .playbill::-webkit-scrollbar {
+    display: none;
+  }
+  .playbill li {
+    flex: none;
+    width: min(80%, 30rem);
+    border-block: 1px solid #fbf3e826;
+    scroll-snap-align: start;
+  }
+  .playbill .playbill-title {
+    overflow: hidden;
+    font-size: 1.35rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .playbill .playbill-body {
+    grid-template-rows: 1fr;
+    opacity: 0.55;
+  }
+  .playbill [data-current="true"] .playbill-body {
+    opacity: 1;
   }
 }
 
@@ -490,7 +526,8 @@
     top: 45%;
   }
   .tv-cat {
-    --cat: 19.5%;
+    /* Janela larga e baixa sobe a pintura: o gato encolhe para caber entre o menu e a TV. */
+    --cat: clamp(6vw, (17.5vw + min(0px, (100svh - 66.67vw) * 0.22) - 84px) * 0.94, 19.5vw);
     left: 32%;
     bottom: 73.4%;
   }

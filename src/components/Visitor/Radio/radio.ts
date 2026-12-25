@@ -13,13 +13,15 @@ export interface RadioState {
   track: Track | null;
   /** Da mais recente para a mais antiga. */
   played: Track[];
+  /** O mar (ou a chuva) toca quando a pessoa olha pela janela; vale até ela silenciar lá. */
+  sea: boolean;
 }
 
 const VOLUME = 0.65;
 const SAVED_KEY = "radio";
 const SET_KEY = "hero:track-set";
 const TRACKS = TRACK_SETS.flatMap((set) => Object.values(set));
-const OFF: RadioState = { on: false, track: null, played: [] };
+const OFF: RadioState = { on: false, track: null, played: [], sea: true };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
@@ -27,6 +29,8 @@ let queue: Track[] = [];
 let raining = false;
 /** Perto da janela o mar é mais alto. */
 let nearSea = false;
+/** A janela está aberta em tela cheia: o ambiente vem para a frente e a música vira fundo. */
+let gazing = false;
 /** Um vídeo está tocando: a rádio espera. */
 let waiting = false;
 let level = 0;
@@ -65,7 +69,9 @@ function fadeTo(value: number, after?: () => void) {
   }, 50);
 }
 
-const ambience = () => setAmbience(state.on && !waiting && !document.hidden, raining, nearSea ? 1 : 0.4);
+const ambience = () => setAmbience((state.on || (gazing && state.sea)) && !waiting && !document.hidden, raining, gazing ? 2.2 : nearSea ? 1 : 0.4, gazing);
+/** Volume normal da música neste momento. */
+const loud = () => (gazing ? VOLUME * 0.25 : VOLUME);
 
 /** Conjunto da visita: diferente do último que a pessoa ouviu. */
 function setOfVisit(): number {
@@ -122,7 +128,7 @@ async function play(track: Track, at = 0): Promise<boolean> {
     return (error as DOMException).name !== "NotAllowedError";
   }
   failures = 0;
-  fadeTo(VOLUME);
+  fadeTo(loud());
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist });
   return true;
 }
@@ -134,7 +140,7 @@ export async function start() {
   ambience();
   if (state.track && audio?.src) {
     void audio.play().catch(() => {});
-    return fadeTo(waiting ? 0 : VOLUME);
+    return fadeTo(waiting ? 0 : loud());
   }
   await play(openingTrack());
 }
@@ -174,15 +180,31 @@ export function yieldTo(video: boolean) {
   ambience();
   if (video) return fadeTo(0, () => audio?.pause());
   void audio?.play().catch(() => {});
-  fadeTo(VOLUME);
+  fadeTo(loud());
 }
 
 /** Abaixa a música por um instante, para um som da cena aparecer. */
 export function dip(ms = 1600) {
   if (!state.on || waiting) return;
-  fadeTo(VOLUME * 0.35);
+  fadeTo(loud() * 0.35);
   clearTimeout(dipped);
-  dipped = setTimeout(() => state.on && !waiting && fadeTo(VOLUME), ms);
+  dipped = setTimeout(() => state.on && !waiting && fadeTo(loud()), ms);
+}
+
+/** Abriu ou fechou a janela do quarto. Abrir é um clique, então o som pode tocar mesmo com a rádio desligada. */
+export function gaze(open: boolean) {
+  if (gazing === open) return;
+  gazing = open;
+  document.addEventListener("visibilitychange", ambience);
+  ambience();
+  if (state.on && !waiting) fadeTo(loud());
+}
+
+/** O botão de som da janela: cala tudo ou devolve o ambiente. */
+export function hush(quiet: boolean) {
+  set({ sea: !quiet });
+  if (quiet && state.on) stop();
+  else ambience();
 }
 
 export function setSea(near: boolean, rain?: boolean) {

@@ -36,8 +36,11 @@ export const VIEW = {
   night: { clear: "/hero/paisagem-noite-limpa.jpg", rain: "/hero/paisagem-madrugada.jpg" },
 };
 
-/** Onde a paisagem se mexe: vermelho = nuvens, verde = mar, azul = palmeiras. Vale para as quatro. */
-export const VIEW_MASK = "/hero/mascara-paisagem.png";
+/** Onde a paisagem se mexe: vermelho = nuvens, verde = mar, azul = palmeiras. */
+const VIEW_MASK = "/hero/mascara-paisagem.png";
+/** Na noite limpa o céu fica parado: arrastar as nuvens arrastaria a lua junto, e ela apareceria em dobro. */
+const VIEW_MASK_STILL_SKY = "/hero/mascara-paisagem-noite.png";
+export const viewMask = (time: keyof typeof VIEW, sky: "clear" | "rain") => (time === "night" && sky === "clear" ? VIEW_MASK_STILL_SKY : VIEW_MASK);
 
 export const WINDOW: Rect = { x: 557, y: 37, w: 556, h: 454 };
 export const RECORD: Rect = { x: 598, y: 639, w: 114, h: 30 };

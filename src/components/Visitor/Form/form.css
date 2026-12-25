@@ -1,0 +1,270 @@
+/* Campos da área pública. A cor vem de --ink (texto) e --mark (escolhido): valem no escuro e no papel. */
+.field,
+.choices,
+.choice-alone {
+  --ink: var(--form-ink, #fbf3e8);
+  --mark: var(--form-mark, var(--ambar));
+  --on-mark: var(--form-on-mark, #241044);
+  --fail: var(--form-fail, #ffb3a1);
+  min-width: 0;
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.field label,
+.choices legend {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.field label small,
+.choices legend small {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.field-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  /* 16px: abaixo disso o iPhone aproxima a página ao focar. */
+  font-size: 1rem;
+  line-height: 1.5;
+  caret-color: var(--mark);
+  transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+textarea.field-input {
+  resize: none;
+  field-sizing: content;
+  min-height: 9rem;
+  max-height: 22rem;
+}
+.field-input::placeholder {
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--mark);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 28%, transparent);
+}
+.field-input[aria-invalid] {
+  border-color: var(--fail);
+}
+/* O preenchimento automático não pode pintar o campo de branco. */
+.field-input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s;
+}
+.field-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.field-foot:empty {
+  display: none;
+}
+.field-error {
+  color: var(--fail);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.field-count {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.choices legend {
+  margin-bottom: 0.65rem;
+}
+.choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.choices .field-error {
+  margin-top: 0.5rem;
+}
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.45rem 1.1rem 0.45rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: 0.975rem;
+  line-height: 1.25;
+  cursor: inherit;
+  transition: border-color 0.3s, background-color 0.3s, transform 0.5s var(--soft);
+}
+.choice small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.choice-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  border-radius: 50%;
+  color: var(--on-mark);
+  font-size: 12px;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.choice-mark[data-many] {
+  border-radius: 5px;
+}
+.choice-mark svg {
+  scale: 0;
+  transition: scale 0.4s var(--soft);
+}
+.choice:has(:checked) {
+  border-color: var(--mark);
+  background: color-mix(in srgb, var(--mark) 16%, transparent);
+}
+.choice :checked + .choice-mark {
+  border-color: var(--mark);
+  background: var(--mark);
+}
+.choice :checked + .choice-mark svg {
+  scale: 1;
+}
+.choice:active {
+  transform: scale(0.98);
+}
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+.choice-alone {
+  padding-inline: 0.2rem 0.5rem;
+  border-color: transparent;
+}
+.choice-alone:has(:checked) {
+  background: none;
+  border-color: transparent;
+}
+.choices-cards > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.choices-cards .choice {
+  align-items: flex-start;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.choices-cards .choice small {
+  font-weight: 400;
+}
+@media (hover: hover) {
+  .choice:hover {
+    border-color: color-mix(in srgb, var(--mark) 75%, transparent);
+  }
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #fbf3e859;
+  border-radius: 10px;
+  background: #0f0624cc;
+  color: #fbf3e8;
+  font-size: 1rem;
+  text-align: left;
+  transition: border-color 0.3s;
+}
+.picker > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker svg {
+  transition: rotate 0.4s var(--soft);
+}
+.picker[data-state="open"] svg {
+  rotate: 180deg;
+}
+.picker:is([data-chosen], [data-state="open"], :hover) {
+  border-color: var(--ambar);
+}
+.picker:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.picker-list {
+  z-index: 60;
+  width: var(--radix-select-trigger-width);
+  min-width: 13rem;
+  max-height: min(20rem, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border: 1px solid #fbf3e833;
+  border-radius: 12px;
+  background: #1a0c36;
+  color: #fbf3e8;
+  box-shadow: 0 30px 60px -20px #05010f;
+}
+.picker-list [data-radix-select-viewport] {
+  padding: 6px;
+}
+.picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 42px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 7px;
+  outline: none;
+}
+.picker-item[data-highlighted] {
+  background: #fbf3e81f;
+}
+.picker-item[data-state="checked"] {
+  color: var(--ambar);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picker-list[data-state="open"] {
+    animation: picker-in 0.28s var(--soft);
+    transform-origin: var(--radix-select-content-transform-origin);
+  }
+}
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice,
+  .choice-mark svg,
+  .picker svg {
+    transition: none;
+  }
+}

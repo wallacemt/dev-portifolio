@@ -36,6 +36,15 @@
   transform: translate(-50%, -50%);
   will-change: transform;
 }
+/* O reflexo da pintura de cada lado: na beirada, céu, horizonte e mar se encontram sem emenda. */
+.flank {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(100% - 1px)) scaleX(-1);
+}
+.flank:first-child {
+  transform: translateX(calc(-100% + 1px)) scaleX(-1);
+}
 .scene :is(img, canvas) {
   object-fit: cover;
   pointer-events: none;
@@ -55,7 +64,7 @@
   inset: auto clamp(12px, 1.6vw, 28px) max(clamp(12px, 2svh, 22px), env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: clamp(0.4rem, 1.6vw, 0.9rem);
 }
 .bar p {
   display: grid;
@@ -98,6 +107,17 @@
   }
   .bar p {
     margin-right: auto;
+  }
+}
+/* No celular os botões ocupam a linha toda: hora e tempo sobem. */
+@media (max-width: 480px) {
+  .bar {
+    justify-content: space-between;
+  }
+  .bar p {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 0.25rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

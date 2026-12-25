@@ -1,26 +1,32 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAway } from "@/hooks/use-away";
+import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { Weather } from "@/services/weather";
 import { WindowCat } from "./Cat";
-import { OBJECTS, RECORD, ROOM, VIEW, VIEW_MASK, WINDOW, place, type SceneObject } from "./scene.config";
+import { OBJECTS, RECORD, ROOM, VIEW, WINDOW, place, viewMask, type SceneObject } from "./scene.config";
 import { ShoreLife } from "../Living/Life";
 import { LivingImage } from "../Living/LivingImage";
 import { openingTrack, setSea, toggle, useRadio } from "../Radio/radio";
 import { DeskClock } from "./DeskClock";
 import { lampClick, pluck, powerUp } from "./scene-audio";
 import type { SceneTexts } from "./scene-texts";
-import { nightAmount, salvadorHour } from "./scene-time";
+import { nightAmount } from "./scene-time";
 import { Rain } from "./Rain";
 import { SceneIntro } from "./SceneIntro";
 import { TiedRibbons } from "./Ribbon";
 import { WindowView } from "./WindowView";
 import { useOverture } from "./use-overture";
+import { useRoomPan } from "./use-room-pan";
 import styles from "./hero.module.css";
 
-const ROOM_SIZES = "(max-aspect-ratio: 1/1) 100vh, (max-aspect-ratio: 3/2) 150vh, 100vw";
-const VIEW_SIZES = "(max-aspect-ratio: 1/1) 50vh, (max-aspect-ratio: 3/2) 70vh, 46vw";
+/** Acima do padrão (75): são as maiores pinturas do site, e a compressão aparece nos degradês. */
+const QUALITY = 85;
+/** Em pé o quarto passa muito da tela: abaixo do tamanho real, senão o celular baixaria a maior versão. */
+const ROOM_SIZES = "(max-aspect-ratio: 6/5) 75vh, (max-width: 1199px) 118vw, (max-aspect-ratio: 3/2) 150vh, 100vw";
+const VIEW_SIZES = "(max-aspect-ratio: 6/5) 50vh, (max-aspect-ratio: 3/2) 78vh, 52vw";
 /** Chuva traz mais vento e mar mais agitado. */
 const AIR = { clear: { wind: 1 }, rain: { wind: 1.7 } };
 /** Estrelas que piscam sobre as pintadas, em % da paisagem. */
@@ -40,8 +46,9 @@ interface HeroSceneProps {
 
 export function HeroScene({ texts, initialHour, initialWeather, name, children }: HeroSceneProps) {
   const root = useRef<HTMLElement>(null);
+  useAway(root);
   const record = useRef<HTMLSpanElement>(null);
-  const [hour, setHour] = useState(initialHour);
+  const hour = useHour(initialHour);
   const [loaded, setLoaded] = useState({ room: false, view: false });
   const [returning] = useState(() => opened);
   const [entered, setEntered] = useState(false);
@@ -51,6 +58,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
   const [lamp, setLamp] = useState<boolean | null>(null);
   const [paint, setPaint] = useState(0);
   const [string, setString] = useState<number | null>(null);
+  const pan = useRoomPan(entered, returning);
   const stage = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLButtonElement>(null);
   const approach = useRef<Animation | null>(null);
@@ -65,24 +73,13 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
     setEntered(true);
     setCurtain(false);
   }, []);
-  const { parts } = useOverture(curtain, song);
+  const { parts } = useOverture(curtain, song, loaded.room && loaded.view);
   const overture = useMemo(() => ({ ...parts, scene: (Number(loaded.room) + Number(loaded.view)) / 2 }), [parts, loaded]);
 
   useEffect(() => {
     if (returning) setEntered(true);
   }, [returning]);
   useEffect(() => setSong(openingTrack().src), []);
-
-  // Hora real de Salvador; `?hora=2.5` permite conferir qualquer momento do dia.
-  useEffect(() => {
-    const forced = new URLSearchParams(location.search).get("hora");
-    const fixed = forced === null || forced === "" ? NaN : Number(forced);
-    if (fixed >= 0 && fixed < 24) return setHour(fixed);
-    const tick = () => setHour(salvadorHour());
-    tick();
-    const timer = setInterval(tick, 30_000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Profundidade: ponteiro e rolagem viram variáveis CSS, sem renderizar de novo.
   useEffect(() => {
@@ -180,10 +177,10 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
   const room = (time: keyof typeof ROOM, main: boolean) => (
     <div className={time === "night" ? `${styles.roomLayer} ${styles.night}` : styles.roomLayer}>
       {(lampOn || entered) && (
-        <Image src={ROOM[time].on} alt={main && lampOn ? texts.alt : ""} fill priority={main && lampOn} sizes={ROOM_SIZES} className={styles.room} onLoad={onRoom} />
+        <Image src={ROOM[time].on} alt={main && lampOn ? texts.alt : ""} fill priority={main && lampOn} sizes={ROOM_SIZES} quality={QUALITY} className={styles.room} onLoad={onRoom} />
       )}
       {(!lampOn || entered) && (
-        <Image src={ROOM[time].off} alt={main && !lampOn ? texts.alt : ""} fill priority={main && !lampOn} sizes={ROOM_SIZES} className={`${styles.room} ${styles.unlit}`} data-visible={!lampOn} onLoad={onRoom} />
+        <Image src={ROOM[time].off} alt={main && !lampOn ? texts.alt : ""} fill priority={main && !lampOn} sizes={ROOM_SIZES} quality={QUALITY} className={`${styles.room} ${styles.unlit}`} data-visible={!lampOn} onLoad={onRoom} />
       )}
     </div>
   );
@@ -191,8 +188,13 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
   /** Só a versão da hora: até ela carregar, vale a janela pintada no quarto. */
   const landscape = (sizes: string, ready?: () => void) => (
     <>
-      {night < 1 && <LivingImage src={VIEW.day[sky]} mask={VIEW_MASK} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} onLoad={ready} />}
-      {night > 0 && <LivingImage src={VIEW.night[sky]} mask={VIEW_MASK} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} className={styles.night} onLoad={ready} />}
+      {/* A opacidade fica na camada: na imagem e na animação, a noite contaria duas vezes. */}
+      {night < 1 && <LivingImage src={VIEW.day[sky]} mask={viewMask("day", sky)} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} quality={QUALITY} onLoad={ready} />}
+      {night > 0 && (
+        <span className={`${styles.outside} ${styles.night}`}>
+          <LivingImage src={VIEW.night[sky]} mask={viewMask("night", sky)} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} quality={QUALITY} onLoad={ready} />
+        </span>
+      )}
       <span className={styles.shore}><ShoreLife quiet={raining || night > 0.5} /></span>
       <span className={styles.lighthouse} />
       {night > 0 && !raining && (
@@ -201,6 +203,14 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
           <b />
         </span>
       )}
+    </>
+  );
+
+  const wide = "(max-aspect-ratio: 3/2) 174vh, 116vw";
+  const flank = (
+    <>
+      {night < 1 && <Image src={VIEW.day[sky]} alt="" fill sizes={wide} quality={QUALITY} />}
+      {night > 0 && <Image src={VIEW.night[sky]} alt="" fill sizes={wide} quality={QUALITY} className={styles.night} />}
     </>
   );
 
@@ -215,59 +225,62 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
       data-rain={raining}
       style={{ "--night": night, "--paint": `${paint * 67}deg` } as CSSProperties}
     >
-      <div ref={stage} className={styles.stage}>
-        {night < 1 && room("day", night <= 0.5)}
-        {night > 0 && room("night", night > 0.5)}
+      <div ref={pan} className={styles.pan} data-lenis-prevent-horizontal="">
+        <div ref={stage} className={styles.stage}>
+          {night < 1 && room("day", night <= 0.5)}
+          {night > 0 && room("night", night > 0.5)}
 
-        <div className={styles.window} style={place(WINDOW)} aria-hidden="true">
-          <div className={styles.view}>{landscape(VIEW_SIZES, onView)}</div>
-          {raining && <Rain />}
-          {!night && !raining && Array.from({ length: 9 }, (_, i) => <i key={i} className={styles.dust} style={{ "--i": i } as CSSProperties} />)}
+          <div className={styles.window} style={place(WINDOW)} aria-hidden="true">
+            <div className={styles.view}>{landscape(VIEW_SIZES, onView)}</div>
+            {raining && <Rain />}
+            {!night && !raining && Array.from({ length: 9 }, (_, i) => <i key={i} className={styles.dust} style={{ "--i": i } as CSSProperties} />)}
+          </div>
+
+          <button ref={pane} type="button" className={`${styles.object} ${styles.pane}`} style={place(WINDOW)} aria-label={texts.window} data-tip={texts.window} onClick={look} />
+          <TiedRibbons />
+          <span className={styles.paint} aria-hidden="true" />
+          <span ref={record} className={styles.record} style={place(RECORD)} aria-hidden="true"><i /></span>
+
+          {OBJECTS.map((object) => {
+            const props = { className: styles.object, style: place(object.rect), "data-object": object.id, "aria-label": texts[object.id], "data-tip": texts[object.id] };
+            const content = (
+              <>
+                {object.image && <Image src={object.image} alt="" fill sizes="20vw" />}
+                {object.id === "violin" && (
+                  <span className={styles.strings} aria-hidden="true">
+                    {[0, 1, 2, 3].map((i) => <i key={i} data-ringing={string === i} />)}
+                  </span>
+                )}
+              </>
+            );
+            return object.href ? (
+              <a key={object.id} href={object.href} {...props}>{content}</a>
+            ) : (
+              <button key={object.id} type="button" onClick={actions[object.id]} aria-pressed={object.id === "turntable" ? sound : object.id === "lamp" ? lampOn : undefined} {...props}>
+                {content}
+              </button>
+            );
+          })}
+
+          <DeskClock
+            time={clock}
+            temperature={temperature}
+            raining={raining}
+            daylight={hour >= 5.5 && hour < 18}
+            tip={texts.clock}
+            label={`Salvador, ${clock}${temperature === null ? "" : `, ${temperature}°C, ${texts[raining ? "raining" : "clear"]}`}`}
+          />
+          <WindowCat hour={hour} label={texts.cat} sound={sound} />
+          <span className={styles.hint} aria-hidden="true">{texts.hint}</span>
         </div>
-
-        <button ref={pane} type="button" className={`${styles.object} ${styles.pane}`} style={place(WINDOW)} aria-label={texts.window} data-tip={texts.window} onClick={look} />
-        <TiedRibbons />
-        <span className={styles.paint} aria-hidden="true" />
-        <span ref={record} className={styles.record} style={place(RECORD)} aria-hidden="true"><i /></span>
-
-        {OBJECTS.map((object) => {
-          const props = { className: styles.object, style: place(object.rect), "data-object": object.id, "aria-label": texts[object.id], "data-tip": texts[object.id] };
-          const content = (
-            <>
-              {object.image && <Image src={object.image} alt="" fill sizes="20vw" />}
-              {object.id === "violin" && (
-                <span className={styles.strings} aria-hidden="true">
-                  {[0, 1, 2, 3].map((i) => <i key={i} data-ringing={string === i} />)}
-                </span>
-              )}
-            </>
-          );
-          return object.href ? (
-            <a key={object.id} href={object.href} {...props}>{content}</a>
-          ) : (
-            <button key={object.id} type="button" onClick={actions[object.id]} aria-pressed={object.id === "turntable" ? sound : object.id === "lamp" ? lampOn : undefined} {...props}>
-              {content}
-            </button>
-          );
-        })}
-
-        <DeskClock
-          time={clock}
-          temperature={temperature}
-          raining={raining}
-          daylight={hour >= 5.5 && hour < 18}
-          tip={texts.clock}
-          label={`Salvador, ${clock}${temperature === null ? "" : `, ${temperature}°C, ${texts[raining ? "raining" : "clear"]}`}`}
-        />
-        <WindowCat hour={hour} label={texts.cat} sound={sound} />
-        <span className={styles.hint} aria-hidden="true">{texts.hint}</span>
       </div>
+      <span className={styles.where} aria-hidden="true" />
 
       {children}
 
       {looking && (
-        <WindowView texts={texts} clock={clock} temperature={temperature} raining={raining} onLeave={stepBack} onClose={stayIn}>
-          <div className={styles.outside} style={{ "--night": night } as CSSProperties}>{landscape("(max-aspect-ratio: 3/2) 174vh, 116vw")}</div>
+        <WindowView texts={texts} clock={clock} temperature={temperature} raining={raining} onLeave={stepBack} onClose={stayIn} flank={flank}>
+          <div className={styles.outside} style={{ "--night": night } as CSSProperties}>{landscape(wide)}</div>
         </WindowView>
       )}
       {curtain && <SceneIntro overture={overture} name={name} texts={texts} target={record} sound={sound} onSound={toggle} onEnter={enter} onDone={finish} />}

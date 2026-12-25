@@ -1,10 +1,10 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { htmlLang } from "@/lib/html-lang";
 import { monthLabel } from "@/lib/months";
 import type { LandingTexts } from "@/services/uiTexts";
 import type { Badge, Certification, CertificationTexts } from "@/types/badges";
+import { MedalPull, SealPull } from "./pull";
 import { SectionHeading } from "./section-heading";
 import "../career.css";
 
@@ -21,6 +21,12 @@ interface AwardsSectionProps {
 
 /** Fitas do Bonfim. */
 const CLOTHS = ["#c51b68", "#ffc23d", "#1f62cf", "#1f8f5a"];
+
+/** "AWS Academy Graduate - Cloud Developing": o que distingue o selo vem depois do traço. */
+function sealName(title: string) {
+  const [program, ...rest] = title.trim().split(/\s+[-–]\s+/);
+  return rest.length ? { name: rest.join(" - "), program } : { name: program, program: "" };
+}
 
 function Credential({ href, className, style, children }: { href?: string | null; className: string; style?: CSSProperties; children: ReactNode }) {
   return href ? (
@@ -50,10 +56,7 @@ export function AwardsSection({ certifications, badges, texts, certificationText
             {certifications.map((item, index) => (
               <li key={item.id} className="act" style={{ "--i": 3 + index } as CSSProperties}>
                 <Credential href={item.credentialUrl} className="medal" style={{ "--cloth": CLOTHS[index % CLOTHS.length], "--drop": [1, 1.5, 1.2, 1.4][index % 4], "--n": index } as CSSProperties}>
-                  <span className="medal-hang">
-                    <span className="medal-ribbon" aria-hidden="true" />
-                    {item.badgeImageUrl && <Image src={item.badgeImageUrl} alt="" width={256} height={256} className="medal-badge" />}
-                  </span>
+                  <MedalPull image={item.badgeImageUrl || null} />
                   <span className="medal-text">
                     <span className="medal-title">{item.title.trim()}</span>
                     <span className="medal-note">{note(item)}</span>
@@ -68,19 +71,22 @@ export function AwardsSection({ certifications, badges, texts, certificationText
 
       {badges.length > 0 && (
         <div className="act" style={{ "--i": 7 } as CSSProperties}>
-          <h3 className="mb-3 text-sm font-semibold text-roxo100">{badgesTitle}</h3>
+          <h3 className="mb-3 font-semibold text-roxo100">{badgesTitle}</h3>
           <ul className="rail seals" data-lenis-prevent-horizontal>
-            {badges.map((badge) => (
+            {badges.map((badge) => {
+              const { name, program } = sealName(badge.title);
+              return (
               <li key={badge.id}>
                 <Credential href={badge.badgeUrl} className="seal">
-                  <Image src={badge.imageUrl} alt="" width={64} height={64} />
+                  <SealPull image={badge.imageUrl} />
                   <span>
-                    <span className="seal-title">{badge.title.trim()}</span>
-                    <span className="seal-note">{badge.issuer}, {monthLabel(badge.issueDate, locale)}</span>
+                    <span className="seal-title">{name}</span>
+                    <span className="seal-note">{program || badge.issuer}, {monthLabel(badge.issueDate, locale)}</span>
                   </span>
                 </Credential>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       )}

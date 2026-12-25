@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useAway } from "@/hooks/use-away";
 import { nextStop } from "@/lib/panel-stops";
 import { scroller } from "../Atmosphere/scroller";
 import { playCue, type Cue } from "../Radio/cues";
@@ -10,7 +11,9 @@ const GUIDED = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine) 
 const TRAVEL_S = 1.15;
 const ease = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
-/** Conduz a rolagem da landing: uma tela por gesto da roda, do trackpad ou do teclado. */
+const boxOf = (el: HTMLElement) => ({ top: el.getBoundingClientRect().top + scrollY, height: el.offsetHeight });
+
+/** Conduz a rolagem do site público: uma tela por gesto da roda, do trackpad ou do teclado. */
 export function StageScroll() {
   useEffect(() => {
     const guided = matchMedia(GUIDED);
@@ -25,7 +28,8 @@ export function StageScroll() {
       if (!lenis) return false;
       const panels = [...document.querySelectorAll<HTMLElement>("[data-panel]")]
         .filter((panel) => panel.offsetHeight)
-        .map((panel) => ({ top: panel.getBoundingClientRect().top + scrollY, height: panel.offsetHeight }));
+        .map((panel) => ({ ...boxOf(panel), steps: [...panel.querySelectorAll<HTMLElement>("[data-step]")].filter((step) => step.offsetHeight).map(boxOf) }));
+      if (!panels.length) return false;
       const max = document.documentElement.scrollHeight - innerHeight;
       const target = nextStop(panels, scrollY, direction, innerHeight, max);
       if (target === null) return false;
@@ -81,12 +85,14 @@ export function StageScroll() {
 }
 
 /**
- * Uma tela da landing. Marca `data-on` quando está em cena; os filhos com `.act`
+ * Uma tela do site. Marca `data-on` quando está em cena; os filhos com `.act`
  * entram na ordem de `--i`, e toca o som do lugar (`cue`). Vazio (seção sem conteúdo), não ocupa espaço.
- * Fora da landing, `free` deixa a altura livre e a rolagem comum, sem encaixe.
+ * `top` é a abertura das páginas internas: a arte passa por baixo do menu. Lista mais alta que a tela:
+ * marque os itens com `data-step` e a rolagem para de item em item.
  */
-export function Panel({ id, bleed, free, cue, children }: { id?: string; bleed?: boolean; free?: boolean; cue?: Cue; children: ReactNode }) {
+export function Panel({ id, bleed, top, cue, children }: { id?: string; bleed?: boolean; top?: boolean; cue?: Cue; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  useAway(ref);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -98,12 +104,13 @@ export function Panel({ id, bleed, free, cue, children }: { id?: string; bleed?:
           el.dataset.on = "true";
         }
         // Só some ao sair quando a tela inteira troca de uma vez.
-        else if (!free && guided.matches && el.offsetHeight <= innerHeight + 4) delete el.dataset.on;
+        else if (guided.matches && el.offsetHeight <= innerHeight + 4) delete el.dataset.on;
       },
       { rootMargin: "-28% 0px -28% 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cue, free]);
-  return <div ref={ref} id={id} data-panel={free ? undefined : ""} className={`panel ${bleed ? "panel-bleed" : ""} ${free ? "panel-free" : ""}`}>{children}</div>;
+  }, [cue]);
+  // Nasce longe da vista (hooks/use-away.ts): figuras e animações só começam quando a tela se aproxima.
+  return <div ref={ref} id={id} data-away="" data-panel="" className={`panel ${bleed ? "panel-bleed" : ""} ${top ? "page-top" : ""}`}>{children}</div>;
 }

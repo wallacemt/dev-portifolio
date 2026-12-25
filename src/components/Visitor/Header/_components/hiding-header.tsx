@@ -12,13 +12,13 @@ export function HidingHeader({ children }: { children: ReactNode }) {
       // Tremidas da rolagem suave não contam.
       if (!el || Math.abs(moved) < 6) return;
       last = scrollY;
-      el.dataset.away = String(moved > 0 && scrollY > 120 && !el.contains(document.activeElement));
+      el.dataset.tucked = String(moved > 0 && scrollY > 120 && !el.contains(document.activeElement));
     };
     addEventListener("scroll", scroll, { passive: true });
     return () => removeEventListener("scroll", scroll);
   }, []);
   return (
-    <header ref={ref} onFocus={() => { if (ref.current) ref.current.dataset.away = "false"; }} className="site-header pointer-events-none sticky top-0 z-30 max-h-screen min-w-screen">
+    <header ref={ref} onFocus={() => { if (ref.current) ref.current.dataset.tucked = "false"; }} className="site-header pointer-events-none sticky top-0 z-30 max-h-screen min-w-screen">
       {children}
     </header>
   );

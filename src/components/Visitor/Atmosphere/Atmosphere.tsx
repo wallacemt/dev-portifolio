@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 import { cursorTip } from "./cursor-tip";
+import { dragRails } from "./drag-rails";
 import { scroller } from "./scroller";
 
 /** Rolagem suave, dicas junto ao ponteiro, luz que segue o ponteiro em botões e cartões, e a estrela do clique. */
@@ -24,6 +25,7 @@ export function Atmosphere() {
   }, []);
 
   useEffect(() => cursorTip(), []);
+  useEffect(() => dragRails(), []);
 
   useEffect(() => {
     const light = (event: PointerEvent) => {

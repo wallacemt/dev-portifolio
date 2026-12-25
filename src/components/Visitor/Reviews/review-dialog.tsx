@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import type { ReviewsTexts } from "@/services/reviewsPublic";
 import { REVIEW_COLORS, REVIEW_FIGURES, type PublicReview, type ReviewColor } from "@/types/review";
 import { ReviewForm } from "./review-form";
+import { ReviewText } from "./review-text";
 import { Woodcut } from "./woodcut";
 
 /** Papel tingido dos folhetos de feira. */
@@ -63,7 +64,7 @@ export function ReviewDialog({ slip, onClose, texts, language }: { slip: Slip; o
             <Woodcut figure={cover.figure} />
             <div>
               <p className="text-sm font-semibold">{texts[read.review.aspect]}</p>
-              <blockquote lang={read.review.language}>{read.review.message}</blockquote>
+              <ReviewText key={read.review.id} review={read.review} texts={texts} language={language} />
               <Signature review={read.review} texts={texts} />
             </div>
           </article>

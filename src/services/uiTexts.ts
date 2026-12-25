@@ -1,4 +1,6 @@
-import { API } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
+import { CONTACT_FALLBACK, type ContactTexts } from "./contact-texts";
+import type { ExperienceTexts } from "./timeline";
 
 export interface LandingTexts {
   projectsTitle: string;
@@ -39,6 +41,11 @@ export interface LandingTexts {
   ctaPitch: string;
   roomLight: string;
   streetPlayer: string;
+  ctaTitle: string;
+  ctaProject: string;
+  ctaProjectHint: string;
+  ctaHire: string;
+  ctaHireHint: string;
 }
 
 export interface FooterTexts {
@@ -76,7 +83,7 @@ export const LANDING_FALLBACK = {
   tvOn: "Ligar a TV",
   tvOff: "Desligar a TV",
   tvChannel: "Trocar de canal",
-  petCat: "Fazer carinho no gato",
+  petCat: "Fazer carinho no gato Olavo",
   photosPause: "Parar as fotos",
   photosPlay: "Passar as fotos",
   portraitHeadphones: "{name} sentado em um banco, com fones de ouvido, diante de um fundo azul.",
@@ -85,7 +92,12 @@ export const LANDING_FALLBACK = {
   portraitArmchair: "{name} em uma poltrona de couro, com a mão perto do rosto, diante de uma parede cor de terra.",
   portraitWindow: "Em preto e branco, {name} segura o violino enquanto a luz da janela risca a parede.",
   portraitCopper: "{name} sentado em um banco de madeira, de colete xadrez, sob uma luz cor de cobre.",
-  ctaPitch: "Conte o que você quer construir, mesmo que ainda seja um rascunho. A primeira conversa é para entender a ideia e ver se faz sentido seguirmos juntos.",
+  ctaPitch: "Pode ser só um rascunho. Você me conta o que precisa, eu digo o que dá para fazer, em quanto tempo e por quanto. Se eu não for a pessoa certa, digo isso também.",
+  ctaTitle: "Tem uma ideia na gaveta? Vamos tirar ela de lá.",
+  ctaProject: "Quero um projeto",
+  ctaProjectHint: "Site, sistema, aplicativo ou integração",
+  ctaHire: "Quero você no meu time",
+  ctaHireHint: "Vaga ou contrato, com o link se tiver",
   streetPlayer: "Pedir uma música ao violonista",
   roomLight: "Luz do quarto: acender ou apagar",
 };
@@ -99,6 +111,13 @@ export const FOOTER_FALLBACK: FooterTexts = {
   privacy: "Este site usa Umami, sem cookies e sem dados pessoais identificáveis.",
   goodnight: "Fim do dia por aqui. Obrigado pela visita.",
   backToTop: "Voltar para a janela",
+};
+/** Só o que a rota da linha do tempo ainda não traz em um backend antigo. */
+export const EXPERIENCE_FALLBACK = {
+  title: "Experiência",
+  description: "Onde trabalhei, o que construí e o que estudei no caminho, do mais recente ao começo.",
+  callTitle: "Seu time pode ser a próxima linha daqui.",
+  callButton: "Falar sobre uma vaga",
 };
 /** Rótulos das páginas internas. */
 export const PAGES_FALLBACK = {
@@ -121,14 +140,44 @@ export const PAGES_FALLBACK = {
   stackDesign: "Design",
   stackDevops: "Infraestrutura",
   stackOther: "Outras ferramentas",
+  request: "Solicitar este serviço",
+  relatedWork: "Projetos nessa linha",
+  wantSimilar: "Quero algo assim",
+  nextProject: "Próximo projeto",
+  previousProject: "Projeto anterior",
+  close: "Fechar",
+  previousImage: "Imagem anterior",
+  nextImage: "Próxima imagem",
+  seeProjects: "Ver esses projetos",
+  playHint: "Arraste e jogue as habilidades. Clique em uma para ver onde ela já foi usada.",
+  usedIn: "Usada em",
+  notUsed: "Ainda sem projeto publicado com ela.",
+  all: "Todas",
+  type_technologist: "Tecnólogo",
+  type_technical: "Curso técnico",
+  type_bootcamp: "Bootcamp",
+  type_course: "Curso",
+  type_certificate: "Certificado",
+  type_posGraduation: "Pós-graduação",
+  type_other: "Formação",
 };
 export type PagesTexts = typeof PAGES_FALLBACK;
 
+/** Textos do formulário de contato, no idioma da página. */
+export const getContactTexts = async (language: string): Promise<ContactTexts> => ({
+  ...CONTACT_FALLBACK,
+  ...(await getUiTexts<ContactTexts>("contact", language).catch(() => null)),
+});
+
+export const getExperienceTexts = async (language: string): Promise<ExperienceTexts> => ({
+  ...EXPERIENCE_FALLBACK,
+  ...(await getUiTexts<ExperienceTexts>("experience", language).catch(() => null) as ExperienceTexts),
+});
+
 export interface VideosTexts { title: string; description: string; error: string; empty: string; retry: string }
 
-export async function getUiTexts<T>(context: "landing" | "videos" | "hero" | "footer" | "pages", language: string): Promise<T> {
-  const { data } = await API.get<T>("/utilis/ui-texts", { params: { context, language } });
-  return data;
+export async function getUiTexts<T>(context: "landing" | "videos" | "hero" | "footer" | "pages" | "contact" | "experience", language: string): Promise<T> {
+  return publicGet<T>("/utilis/ui-texts", { context, language });
 }
 
 /** Textos das páginas internas junto com os da landing, que elas também usam. */

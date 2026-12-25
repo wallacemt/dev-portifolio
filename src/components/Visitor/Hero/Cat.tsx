@@ -30,6 +30,12 @@ const sill = (sheet: CatSheet) => {
 };
 export const WindowCat = ({ hour, ...cat }: { hour: number; label: string; sound: boolean }) => <Cat routine={catMoodOf(hour)} spot={sill} {...cat} />;
 
+/** No mesmo parapeito, quando o quarto aparece em outra página. */
+export function RoomCat({ hour, label }: { hour: number; label: string }) {
+  const { on } = useRadio();
+  return <Cat routine={catMoodOf(hour)} spot={sill} label={label} sound={on} className={styles.visiting} />;
+}
+
 /** O mesmo gato em outros lugares do site: `--cat` é a largura dele deitado; `left` e `bottom` marcam onde ele se apoia. */
 export function VisitingCat({ label, className, always }: { label: string; className: string; always?: CatMood }) {
   const { on } = useRadio();

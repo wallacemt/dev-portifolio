@@ -33,7 +33,7 @@ export function FormationStats({ stats, texts, locale }: FormationStatsProps) {
       {statsData.map(({ value, label, suffix }, index) => (
         <div key={label} className="flex flex-col-reverse justify-end gap-2 md:px-8 md:first:pl-0" style={{ "--i": 8 + index } as CSSProperties}>
           <dt className="text-sm text-foreground/75">{label}</dt>
-          <dd className="font-principal text-5xl text-foreground md:text-6xl">
+          <dd className="font-principal text-5xl whitespace-nowrap text-foreground md:text-6xl">
             <Tally value={value} locale={locale} delay={450 + index * 160} />
             {suffix}
           </dd>

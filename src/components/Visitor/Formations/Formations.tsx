@@ -1,5 +1,3 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { htmlLang } from "@/lib/html-lang";
 import { getAllBadges } from "@/services/badgeApi";
@@ -11,10 +9,10 @@ import { SectionRetry } from "../Landing/_components/section-retry";
 import { RibbonsBackdrop } from "../Landing/backdrops";
 import { Panel } from "../Landing/stage";
 import { PageHero } from "../Page/PageHero";
+import type { TimelineStep } from "../Timeline/steps";
+import { Timeline } from "../Timeline/Timeline";
 
-const year = (date: string) => new Date(date).getUTCFullYear();
-
-/** A igreja no alto da ladeira: os estudos por ano e, nas fitas, as certificações. */
+/** A igreja no alto da ladeira: os estudos em linha do tempo e, nas fitas, as certificações. */
 export async function Formations({ language }: { language: string }) {
   const [texts, data, credentials, seals] = await Promise.all([
     getPageTexts(language),
@@ -33,38 +31,34 @@ export async function Formations({ language }: { language: string }) {
     [formations.filter(({ certificationUrl }) => certificationUrl).length, labels.stats.certificaos],
   ] as const;
 
+  const typeLabel = (type: string) => texts[`type_${type}` in texts ? (`type_${type}` as "type_other") : "type_other"];
+  const steps = formations.map(({ id, title, institution, image, initialDate, endDate, description, workload, concluded, certificationUrl, type }): TimelineStep => ({
+    id, group: type, title: title.trim(), place: institution.trim(), image: image || null, description,
+    start: initialDate.slice(0, 7), end: concluded ? (endDate || initialDate).slice(0, 7) : null,
+    tags: [typeLabel(type), concluded ? labels.formationStatsText.conclude : labels.formationStatsText.inProgress],
+    facts: workload ? [texts.hours.replace("{hours}", workload.toLocaleString(locale))] : [],
+    highlights: [], techs: [],
+    links: certificationUrl ? [{ label: labels.formationStatsText.certificationText, href: certificationUrl }] : [],
+  }));
+
   return (
     <>
-      <PageHero title={labels.title} description={labels.description} art={{ src: "/hero/paisagem-tarde.jpg", mask: "/hero/mascara-paisagem.png", className: "page-hero-church" }} cue="bells">
+      <PageHero language={language} title={labels.title} description={labels.description} place="shore" cue="bells">
         <dl className="page-stats act" style={{ "--i": 4 } as CSSProperties}>
           {stats.map(([value, label]) => <div key={label}><dt>{label}</dt><dd className="font-principal">{value.toLocaleString(locale)}</dd></div>)}
         </dl>
       </PageHero>
-      <Panel free>
-        <ol className="studies">
-          {formations.map(({ id, title, institution, image, initialDate, endDate, description, workload, concluded, certificationUrl }) => {
-            const from = year(initialDate);
-            const to = endDate ? year(endDate) : from;
-            return (
-              <li key={id}>
-                <p className="studies-years font-principal"><time dateTime={String(from)}>{from}</time>{to !== from && <> – <time dateTime={String(to)}>{to}</time></>}</p>
-                <div>
-                  <h2>{title}</h2>
-                  <p className="studies-school">{image && <Image src={image} alt="" width={32} height={32} />}{institution}</p>
-                  <p className="max-w-prose leading-relaxed text-foreground/85">{description}</p>
-                </div>
-                <div className="studies-facts">
-                  <p>{concluded ? labels.formationStatsText.conclude : labels.formationStatsText.inProgress}</p>
-                  {workload > 0 && <p>{texts.hours.replace("{hours}", workload.toLocaleString(locale))}</p>}
-                  {certificationUrl && <a href={certificationUrl} target="_blank" rel="noopener noreferrer" className="link-line inline-flex min-h-11 w-fit items-center gap-1 font-semibold text-foreground">{labels.formationStatsText.certificationText} <ArrowUpRightIcon aria-hidden="true" /></a>}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+      <Panel>
+        <Timeline
+          steps={steps}
+          filters={[...new Set(formations.map(({ type }) => type))].map((type) => ({ key: type, label: typeLabel(type) }))}
+          texts={{ all: texts.all, present: labels.formationStatsText.inProgress, more: "", empty: "" }}
+          now={new Date().toISOString().slice(0, 7)}
+          locale={locale}
+        />
       </Panel>
       {credentials && (credentials.certifications.length > 0 || Boolean(seals?.badges.length)) && (
-        <Panel free>
+        <Panel>
           <RibbonsBackdrop />
           <AwardsSection complete certifications={credentials.certifications} badges={seals?.badges ?? []} texts={texts} certificationTexts={credentials.texts} badgesTitle={seals?.texts.title ?? ""} language={language} />
         </Panel>

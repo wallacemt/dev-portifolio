@@ -1,0 +1,88 @@
+.nav-name {
+  flex: none;
+  line-height: 1;
+}
+.nav-name b {
+  color: var(--Destaque);
+  font-weight: inherit;
+}
+.nav-name i {
+  display: inline-block;
+  font-style: normal;
+  transition: translate 0.45s var(--soft), color 0.45s;
+}
+.nav-items {
+  position: relative;
+}
+.nav-item {
+  display: block;
+  padding-block: 0.55rem;
+  color: #fbf3e8d1;
+  white-space: nowrap;
+  transition: color 0.35s;
+}
+.nav-item[aria-current="page"] {
+  color: var(--ambar);
+}
+/* Uma corda só para todos: corre até o item e vibra ao parar. */
+.nav-bow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 0.55s var(--soft), width 0.55s var(--soft), opacity 0.35s;
+}
+.nav-bow[data-on="true"] {
+  opacity: 1;
+}
+.nav-bow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nav-bow path {
+  fill: none;
+  stroke: var(--ambar);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nav-item:focus-visible,
+.nav-name:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .nav-item:hover {
+    color: #fff6e8;
+  }
+  .nav-name:hover i {
+    translate: 0 -3px;
+  }
+  .nav-name:hover i:nth-child(even) {
+    color: #ffd9a3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-bow path {
+    animation: nav-string 0.95s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-bow,
+  .nav-name i {
+    transition: none;
+  }
+}
+@keyframes nav-string {
+  0% { d: path("M0 6Q50 6 100 6"); }
+  30% { d: path("M0 6Q50 19 100 6"); }
+  44% { d: path("M0 6Q50 -4 100 6"); }
+  57% { d: path("M0 6Q50 13 100 6"); }
+  70% { d: path("M0 6Q50 1.5 100 6"); }
+  84% { d: path("M0 6Q50 8.4 100 6"); }
+  100% { d: path("M0 6Q50 6 100 6"); }
+}

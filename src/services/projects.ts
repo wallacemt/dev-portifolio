@@ -1,31 +1,12 @@
 import { ProjectAdd, ProjectAddResponse, ProjectFilters, ProjectResponse, ProjectUpdate } from "@/types/projects";
 import { API, ownerId, setupAuth, SimpleResponse } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
 
 export const getProjects = async (language: string = "pt", filters?: ProjectFilters): Promise<ProjectResponse> => {
   try {
-    const queryParams = new URLSearchParams();
-
-    if (filters) {
-      if (filters.search && filters.search.trim()) {
-        queryParams.append("search", filters.search.trim());
-      }
-      if (filters.tech && filters.tech !== "all") {
-        queryParams.append("tech", filters.tech);
-      }
-      if (filters.orderBy) {
-        queryParams.append("orderBy", filters.orderBy);
-      }
-      if (filters.page) {
-        queryParams.append("page", filters.page);
-      }
-    }
-
-    queryParams.set("language", language);
-    queryParams.set("limit", "6");
-    queryParams.set("activate", "true");
-
-    const response = await API.get(`/projects/owner/${ownerId}?${queryParams.toString()}`);
-    return response.data as ProjectResponse;
+    const { search, tech, orderBy, page } = filters ?? {};
+    const picked = { search: search?.trim(), tech: tech === "all" ? undefined : tech, orderBy };
+    return await publicGet<ProjectResponse>(`/projects/owner/${ownerId}`, { ...picked, page, language, limit: 6, activate: true }, Object.values(picked).some(Boolean));
   } catch (error) {
     console.error("Error fetching projects:", error);
     throw error;
@@ -33,13 +14,12 @@ export const getProjects = async (language: string = "pt", filters?: ProjectFilt
 };
 export const getAllProjects = async (language: string = "pt"): Promise<ProjectResponse> => {
   try {
-    const first = await API.get<ProjectResponse>(`/projects/owner/${ownerId}`, { params: { page: 1, limit: 100, language } });
-    const result = first.data;
+    const result = await publicGet<ProjectResponse>(`/projects/owner/${ownerId}`, { page: 1, limit: 100, language });
     let meta = result.meta;
     while (meta.hasNextPage) {
-      const response = await API.get<ProjectResponse>(`/projects/owner/${ownerId}`, { params: { page: meta.page + 1, limit: 100, language } });
-      result.projects.push(...response.data.projects);
-      meta = response.data.meta;
+      const next = await publicGet<ProjectResponse>(`/projects/owner/${ownerId}`, { page: meta.page + 1, limit: 100, language });
+      result.projects.push(...next.projects);
+      meta = next.meta;
     }
     return { ...result, meta: { ...meta, total: result.projects.length } };
   } catch (error) {
@@ -49,8 +29,7 @@ export const getAllProjects = async (language: string = "pt"): Promise<ProjectRe
 };
 export const getTechsProject = async (): Promise<string[]> => {
   try {
-    const response = await API.get(`/projects/owner/${ownerId}/techs`);
-    return response.data as string[];
+    return await publicGet<string[]>(`/projects/owner/${ownerId}/techs`);
   } catch (error) {
     console.error("Error fetching project techs:", error);
     return [];

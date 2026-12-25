@@ -13,7 +13,7 @@ export async function Reviews({ language, filters }: { language: string; filters
   }
   return (
     <>
-      <PageHero title={first.texts.title} description={first.texts.description} art={{ src: "/hero/paisagem-noite-limpa.jpg", mask: "/hero/mascara-paisagem.png", className: "page-hero-church" }} cue="clothesline" />
+      <PageHero language={language} title={first.texts.title} description={first.texts.description} place="shore" cue="clothesline" />
       <ReviewWall key={JSON.stringify(filters)} first={first} filters={filters} language={language} />
     </>
   );

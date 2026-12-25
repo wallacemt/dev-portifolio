@@ -1,14 +1,13 @@
 import { test, expect, mock } from "bun:test";
 
 const requests = [];
-mock.module("@/lib/axios", () => ({
-  ownerId: "test-owner",
-  setupAuth: () => {},
-  API: { get: async (url, config) => {
-    requests.push({ url, params: config.params });
-    const page = config.params.page;
-    return { data: { projects: [{ id: `project-${page}` }], texts: {}, meta: { page, limit: 100, total: 3, hasNextPage: page < 3 } } };
-  } },
+mock.module("@/lib/axios", () => ({ ownerId: "test-owner", setupAuth: () => {}, API: {}, getBaseURL: () => "http://test" }));
+mock.module("@/lib/public-api", () => ({
+  publicGet: async (url, params) => {
+    requests.push({ url, params });
+    const { page } = params;
+    return { projects: [{ id: `project-${page}` }], texts: {}, meta: { page, limit: 100, total: 3, hasNextPage: page < 3 } };
+  },
 }));
 const { getAllProjects } = await import("../src/services/projects");
 const { ownerListParams, ownerListFilter } = await import("../src/components/Owner/use-owner-list");

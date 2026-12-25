@@ -1,13 +1,203 @@
-
-
-.bm-item {
-  display: inline-block;
-  text-decoration: none;
+/* A pílula flutua: ocupa só o que precisa e deixa a pintura à vista. */
+.pocket-space {
+  position: relative;
+  height: 64px;
+  interpolate-size: allow-keywords;
 }
-
-.bm-cross-button {
-  height: 32px !important;
-  width: 32px !important;
-  top: 24px !important;
-  right: 24px !important;
+.pocket {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  translate: -50% 0;
+  border: 1px solid #fbf3e833;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #ffffff24, transparent 46%), #1f0d3f8c;
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: 0 14px 34px -16px #05010f, inset 0 1px 0 #ffffff3d, inset 0 -1px 0 #ffffff12;
+  color: #fbf3e8;
+  transition: width 0.6s var(--soft), border-radius 0.6s var(--soft), background-color 0.6s;
+}
+[data-open="true"] > .pocket {
+  width: min(100vw - 24px, 27rem);
+  border-radius: 30px;
+  background-color: #1a0a36c7;
+}
+.pocket-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  width: 100%;
+  height: 50px;
+  padding: 0 1rem 0 1.25rem;
+}
+.pocket-bar:focus-visible {
+  border-radius: 26px;
+  outline: 2px solid var(--ambar);
+  outline-offset: -3px;
+}
+.pocket-place {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  white-space: nowrap;
+}
+.pocket-place > span {
+  grid-area: 1 / 1;
+  font-weight: 600;
+  opacity: 0;
+  translate: 0 -12px;
+  transition: opacity 0.35s, translate 0.5s var(--soft);
+}
+.pocket-place > .font-principal {
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.pocket-place > [data-shown="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+.pocket-place b {
+  color: var(--Destaque);
+  font-weight: inherit;
+}
+/* Três cordas; aberta, viram o X. */
+.pocket-strings {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+.pocket-strings i {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ambar);
+  transition: rotate 0.5s var(--soft), translate 0.5s var(--soft), scale 0.4s var(--soft);
+}
+.pocket-strings i:nth-child(2) {
+  scale: 0.68 1;
+  transform-origin: right;
+}
+[data-open="true"] .pocket-strings i:nth-child(1) {
+  rotate: 45deg;
+  translate: 0 7px;
+}
+[data-open="true"] .pocket-strings i:nth-child(2) {
+  scale: 0 1;
+}
+[data-open="true"] .pocket-strings i:nth-child(3) {
+  rotate: -45deg;
+  translate: 0 -7px;
+}
+.pocket-sheet {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 0;
+  min-width: 100%;
+  visibility: hidden;
+  transition: grid-template-rows 0.6s var(--soft), visibility 0s 0.6s;
+}
+[data-open="true"] .pocket-sheet {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.6s var(--soft);
+}
+.pocket-sheet > div {
+  min-height: 0;
+  max-height: calc(100svh - 90px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.pocket-sheet ul {
+  padding: 0.35rem 1.25rem 0.75rem;
+}
+.pocket-sheet li + li {
+  border-top: 1px solid #fbf3e81a;
+}
+.pocket-sheet a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(48px, 8svh, 62px);
+  font-size: clamp(1.5rem, 3.8svh, 1.95rem);
+  line-height: 1.1;
+}
+.pocket-sheet a svg {
+  position: absolute;
+  inset: auto auto 2px 0;
+  width: 4.5rem;
+  height: 12px;
+  overflow: visible;
+  opacity: 0;
+}
+.pocket-sheet a path {
+  fill: none;
+  stroke: var(--ambar);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.pocket-sheet a[aria-current="page"] {
+  color: var(--ambar);
+}
+.pocket-sheet a[aria-current="page"] svg {
+  opacity: 1;
+}
+.pocket-languages {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  padding: 0.75rem 1.1rem 1.15rem;
+  background: #0f062459;
+}
+.pocket-languages button {
+  min-height: 46px;
+  border-radius: 14px;
+  color: #fbf3e8cc;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pocket-languages button[aria-pressed="true"] {
+  background: #fbf3e8;
+  color: #2a1452;
+}
+.pocket-sheet :focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: -2px;
+}
+.pocket-veil {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  background: #0f06248c;
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition: opacity 0.5s, visibility 0s 0.5s;
+}
+[data-open="true"] > .pocket-veil {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.5s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-open="true"] .pocket-sheet :is(li, .pocket-languages) {
+    animation: pocket-rise 0.6s var(--soft) calc(0.1s + var(--n) * 45ms) backwards;
+  }
+  [data-open="true"] .pocket-sheet a[aria-current="page"] path {
+    animation: nav-string 0.95s ease-out 0.4s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pocket,
+  .pocket * {
+    transition: none !important;
+  }
+}
+@keyframes pocket-rise {
+  from { opacity: 0; transform: translateY(18px); }
 }

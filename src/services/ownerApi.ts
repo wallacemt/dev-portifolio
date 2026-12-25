@@ -1,11 +1,11 @@
+import { publicGet } from "@/lib/public-api";
 import { API, ownerId, setupAuth } from "@/lib/axios";
 import { AdminOverview, AiConfigResponse, OwnerDataOptionalRequest, OwnerHeroUpdate, OwnerResponse, UpdateAiConfigRequest } from "@/types/owner";
 import { ownerRequest } from "./ownerRequest";
 
 export const getOwner = async (language: string = "pt"): Promise<OwnerResponse> => {
   try {
-    const response = await API.get(`/owner/${ownerId}?language=${language}`);
-    return response.data as OwnerResponse;
+    return await publicGet<OwnerResponse>(`/owner/${ownerId}`, { language });
   } catch (error) {
     throw error;
   }

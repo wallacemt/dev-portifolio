@@ -3,7 +3,7 @@ const GAP = 16;
 
 /**
  * Dica discreta que acompanha o ponteiro. Basta `data-tip="texto"` no elemento.
- * No teclado, aparece embaixo do elemento focado; no toque, não aparece.
+ * No teclado, aparece embaixo do elemento focado; no toque, só com `data-tip-tap` (o que não tem outra ação).
  * É só um reforço visual: o nome acessível continua sendo o do próprio elemento.
  */
 export function cursorTip(): () => void {
@@ -50,19 +50,26 @@ export function cursorTip(): () => void {
     y = event.clientY;
     if (tip.dataset.on) place();
   };
-  const focus = (event: FocusEvent) => {
-    const el = event.target as HTMLElement;
-    if (!el.dataset?.tip || !el.matches(":focus-visible")) return;
+  const under = (el: HTMLElement) => {
     const box = el.getBoundingClientRect();
     x = box.left + box.width / 2 - GAP;
     y = Math.min(box.bottom, innerHeight - 60);
     show(el, 0);
+  };
+  const focus = ({ target }: FocusEvent) => {
+    const el = target as HTMLElement;
+    if (el.dataset?.tip && el.matches(":focus-visible")) under(el);
+  };
+  const tap = ({ target }: Event) => {
+    const el = (target as Element).closest?.<HTMLElement>("[data-tip-tap]");
+    if (el) under(el);
   };
   const listeners: [string, EventListener][] = [
     ["pointerover", over as EventListener],
     ["pointermove", move as EventListener],
     ["pointerdown", hide],
     ["focusin", focus as EventListener],
+    ["click", tap],
     ["focusout", hide],
     ["scroll", hide],
   ];

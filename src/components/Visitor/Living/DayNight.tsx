@@ -1,0 +1,42 @@
+"use client";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { useHour } from "@/hooks/use-hour";
+import { useWeather } from "@/hooks/use-weather";
+import { CLEAR } from "@/services/weather";
+import { nightAmount } from "../Hero/scene-time";
+import { ROOM, VIEW, viewMask } from "../Hero/scene.config";
+import { LivingImage } from "./LivingImage";
+
+interface DayNightProps {
+  /** Hora de Salvador no servidor (`salvadorHour()`). */
+  hour: number;
+  /** A orla do hero ou o quarto dele. */
+  place: "shore" | "room";
+  priority?: boolean;
+  children?: (state: { night: number; raining: boolean }) => ReactNode;
+}
+
+/** A mesma pintura do hero em outro lugar do site, na luz da hora de Salvador: de tarde, de noite ou no meio do caminho. */
+export function DayNight({ hour, place, priority, children }: DayNightProps) {
+  const night = nightAmount(useHour(hour));
+  const { raining } = useWeather(CLEAR);
+  const sky = raining ? "rain" : "clear";
+  const image = { alt: "", sizes: "100vw", priority };
+  const layer = (time: "day" | "night") => (
+    <span className="absolute inset-0" style={{ opacity: time === "night" ? night : 1 }}>
+      {place === "shore" ? (
+        <LivingImage key={sky} src={VIEW[time][sky]} mask={viewMask(time, sky)} {...image} />
+      ) : (
+        <Image src={ROOM[time].on} fill quality={85} {...image} alt="" />
+      )}
+    </span>
+  );
+  return (
+    <>
+      {night < 1 && layer("day")}
+      {night > 0 && layer("night")}
+      {children?.({ night, raining })}
+    </>
+  );
+}
