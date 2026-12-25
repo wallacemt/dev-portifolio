@@ -1,8 +1,8 @@
 FROM oven/bun:canary-alpine 
 WORKDIR /app
 
-COPY package.json tsconfig.json ./
-RUN bun install
+COPY bun.lock package.json tsconfig.json ./
+RUN bun install --frozen-lockfile
 
 COPY . .
 
