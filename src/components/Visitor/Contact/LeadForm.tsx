@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftIcon, ArrowRightIcon, EnvelopeSimpleIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, EnvelopeSimpleIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { isAxiosError } from "axios";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { htmlLang } from "@/lib/html-lang";
@@ -33,6 +33,7 @@ interface LeadFormProps {
 
 const DRAFT_KEY = "contact:draft";
 const ERROR_TEXT = { required: "errorRequired", choose: "errorChoose", short: "errorShort", email: "errorEmail", phone: "errorPhone", link: "errorLink" } as const;
+const HELD_TEXT = { wait: "checkWait", click: "checkClick", failed: "checkFailed", ready: "checkWait" } as const;
 const LISTS = ["platforms", "materials", "integrations"];
 type State = "idle" | "sending" | "sent";
 
@@ -64,7 +65,9 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   const last = step === steps.length - 1;
   const service = services.find(({ sId }) => sId === draft.service);
   const project = draft.kind === "project";
-  const { box, getToken, renew } = useTurnstile(last && state !== "sent", htmlLang(language));
+  const { box, check, token: verified, renew } = useTurnstile(last && state !== "sent", htmlLang(language));
+  /** Na última etapa, só envia depois da verificação. */
+  const held = last && canSend && check !== "ready";
 
   useEffect(() => {
     opened.current = Date.now();
@@ -140,18 +143,18 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (state === "sending") return;
+    if (state === "sending" || held) return;
     const website = String(new FormData(event.currentTarget).get("website") ?? "");
     const found = checkLead(draft, steps[step]);
     setErrors(found);
     if (Object.keys(found).length) return focusFirst(found);
     if (!last) return go(step + 1);
     if (!canSend) return void location.assign(leadMail(email, draft, title));
+    const turnstileToken = verified.current;
+    if (!turnstileToken) return renew();
     setState("sending");
     setFailure("");
     try {
-      const turnstileToken = await getToken();
-      if (!turnstileToken) throw new Error("turnstile");
       const token = await sendLead(leadBody(draft, {
         language, source, website, turnstileToken, elapsedMs: Date.now() - opened.current, prefilled: Boolean(prefilled) && prefilled === draft.service,
         referrer: document.referrer, query: new URLSearchParams(location.search),
@@ -289,14 +292,16 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
       {last && <div ref={box} className="lead-check" />}
       {last && <p className="lead-privacy">{texts.privacy}</p>}
       {last && !canSend && <p className="lead-privacy">{texts.unavailable}</p>}
+      <p id="lead-held" role="status" className="lead-privacy empty:hidden">{held && state === "idle" ? texts[HELD_TEXT[check]] : ""}</p>
       <p role="alert" className="field-error empty:hidden">{failure}</p>
       <div className="lead-actions">
         {step > 0 && <button type="button" className="btn btn-quiet" onClick={() => go(step - 1)}><ArrowLeftIcon aria-hidden="true" /> {texts.back}</button>}
-        <button type="submit" className="btn btn-primary" disabled={state === "sending"}>
+        <button type="submit" className="btn btn-primary" disabled={state === "sending" || held} aria-describedby={held ? "lead-held" : undefined}>
           {state === "sending" ? texts.sending : !last ? texts.next : canSend ? texts.send : texts.byEmail}
           {last ? <PaperPlaneTiltIcon aria-hidden="true" weight="bold" className="btn-icon" /> : <ArrowRightIcon aria-hidden="true" weight="bold" className="btn-icon" />}
         </button>
-        {failure && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
+        {held && check === "failed" && <button type="button" className="btn btn-quiet" onClick={renew}><ArrowClockwiseIcon aria-hidden="true" /> {texts.checkRetry}</button>}
+        {(failure || (held && check !== "wait")) && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
       </div>
     </form>
   );
