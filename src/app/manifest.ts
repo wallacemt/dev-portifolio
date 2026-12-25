@@ -13,24 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "pt-BR",
     dir: "ltr",
     icons: [
-      {
-        src: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/icon-192_he5jz2.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/icon-512_wnbbem.png", 
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/apple-touch-icon_z7bs1v.png", 
-        sizes: "180x180",
-        type: "image/png",
-        purpose: "any",
-      },
+      { src: "/logo/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/logo/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/logo/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

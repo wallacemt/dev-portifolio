@@ -26,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#2F0559", width: "device-width"
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteURL()),
   formatDetection: { email: false, address: false, telephone: false },
-  icons: { icon: [{ url: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/favicon-16x16_tkhuxm.png", sizes: "16x16", type: "image/png" }, { url: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/favicon-32x32_oumosx.png", sizes: "32x32", type: "image/png" }], apple: [{ url: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/apple-touch-icon_z7bs1v.png", sizes: "180x180", type: "image/png" }], shortcut: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/favicon_ih9jni.ico" },
+  icons: { icon: [{ url: "/logo/icon-32.png", sizes: "32x32", type: "image/png" }, { url: "/logo/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/logo/apple-touch-icon.png", shortcut: "/favicon.ico" },
   manifest: "/manifest.webmanifest", verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
   category: "technology", referrer: "origin-when-cross-origin",
 };

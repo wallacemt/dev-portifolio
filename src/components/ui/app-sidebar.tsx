@@ -64,7 +64,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   Wallace<span className="text-Destaque">.Dev</span>
                 </h1>
                 <Image
-                  src="https://res.cloudinary.com/dg9hqvlas/image/upload/v1751925493/Black_Creative_W_Letter_Logo-removebg-preview_yka3ae.png"
+                  src="/logo/icon-192.png"
                   alt="Logo"
                   width={80}
                   height={80}
