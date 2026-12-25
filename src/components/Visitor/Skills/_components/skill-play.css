@@ -1,0 +1,184 @@
+/* O salão das habilidades: discos com peso, e a ficha do escolhido ao lado. */
+.play {
+  display: grid;
+  gap: 1.25rem;
+}
+.play-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.6rem;
+}
+.play-filters button {
+  min-height: 46px;
+  background: linear-gradient(90deg, #a8713a, var(--ambar) 30%, #fbf3e8) 0 calc(100% - 4px) / 0 3px no-repeat;
+  color: #fbf3e8bf;
+  font-weight: 600;
+  transition: background-size 0.6s var(--soft), color 0.4s;
+}
+.play-filters button[aria-pressed="true"] {
+  background-size: 100% 3px;
+  color: #fbf3e8;
+}
+.play-filters button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.play-stage {
+  display: grid;
+  gap: 1.75rem;
+}
+.play-hall {
+  position: relative;
+  height: clamp(20rem, 56svh, 40rem);
+  /* Entram por cima, mas não passam das paredes nem do chão. */
+  clip-path: inset(-12rem 0 -1rem);
+  border-bottom: 5px solid #ead9bd;
+  background: radial-gradient(70% 60% at 50% 100%, #6a35ad4d, transparent);
+}
+/* Sem espaço ao lado, o salão divide a altura com a ficha. */
+@media (max-width: 1023px) {
+  .play-hall {
+    height: clamp(13rem, 33svh, 34rem);
+  }
+  .play-filters {
+    flex-wrap: nowrap;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    overflow: auto hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .play-filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+.disc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--r, 30px) * 2);
+  height: calc(var(--r, 30px) * 2);
+  border-radius: 50%;
+  /* Sem `none`: um gesto vertical ainda rola a página no celular. */
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+/* Até a tela chegar, esperam escondidos: ficariam por cima da abertura e dos filtros. */
+.play-hall:not([data-ready][data-seen]) .disc {
+  visibility: hidden;
+}
+/* O disco desenhado fica dentro do botão: o botão carrega a posição. */
+.disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #7a48bb, #3a1a70 48%, #1d0b3e 88%);
+  box-shadow: inset 0 1px 0 #ffffff3d, inset 0 -7px 14px #0b041873, 0 10px 14px -9px #05010f;
+  transition: background 0.4s, box-shadow 0.4s, scale 0.5s var(--soft);
+}
+.disc img {
+  position: relative;
+  width: 52%;
+  height: 52%;
+  object-fit: contain;
+  pointer-events: none;
+  /* Contorno claro: há logos quase pretos. */
+  filter: drop-shadow(0 0 1px #fbf3e8d9) drop-shadow(0 0 1px #fbf3e880);
+  transition: scale 0.5s var(--soft);
+}
+.disc[aria-pressed="true"]::before {
+  background: radial-gradient(circle at 32% 24%, #ffe6c2, var(--ambar) 55%, #e0853f);
+  box-shadow: inset 0 1px 0 #fff, 0 0 34px -2px #ffb86599;
+}
+.disc:active::before {
+  scale: 1.07;
+}
+.disc:focus-visible {
+  outline: 3px solid #fbf3e8;
+  outline-offset: 2px;
+}
+.disc[data-out] {
+  pointer-events: none;
+}
+.disc[data-out]::before,
+.disc[data-out] img {
+  scale: 0;
+}
+.play-card > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+  color: #fbf3e8e0;
+  line-height: 1.55;
+}
+.play-card img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.play-card h2 {
+  color: #fbf3e8;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.05;
+}
+.play-card h3 {
+  margin-top: 0.5rem;
+  color: var(--ambar);
+  font-weight: 600;
+}
+.play-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin-bottom: 0.5rem;
+  color: #fbf3e8;
+  font-size: 1.0625rem;
+}
+.play-hint {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--textura-roxo-1-1-hex);
+}
+.play-hint svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--ambar);
+}
+@media (max-width: 899px) {
+  .play-card > div {
+    grid-template-columns: 64px 1fr;
+    column-gap: 1rem;
+    min-height: 13rem;
+  }
+  .play-card h2 {
+    align-self: center;
+  }
+  .play-card > div > :not(img, h2) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) {
+  .play-stage {
+    grid-template-columns: 1fr 17rem;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-card > div {
+    animation: play-card 0.5s var(--soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc::before,
+  .disc img {
+    transition: none;
+  }
+}
+@keyframes play-card {
+  from { opacity: 0; transform: translateY(14px); }
+}

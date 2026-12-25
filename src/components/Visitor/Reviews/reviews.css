@@ -1,0 +1,451 @@
+/* Varal de cordel: folhetos presos na corda, de ponta a ponta da tela. */
+.clothesline {
+  --ink: #231338;
+  --booklet: clamp(14.5rem, 37svh, 18.5rem);
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-block: 18px 28px;
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+@media (max-width: 640px) {
+  .clothesline {
+    --booklet: clamp(13rem, 36svh, 17rem);
+    padding-block: 14px 12px;
+  }
+}
+.clothesline::-webkit-scrollbar {
+  display: none;
+}
+.clothesline > div {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+.clothesline ul {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13.25rem, 1fr);
+}
+.clothesline > div > svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  overflow: visible;
+}
+.clothesline > div > svg path {
+  fill: none;
+  stroke: #e9d3ad;
+  stroke-width: 2.5;
+}
+.clothesline li {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--drop);
+  scroll-snap-align: center;
+}
+/* Andando: a posição de cada folheto vem de use-moving-line.ts. */
+.clothesline[data-live] {
+  overflow: clip visible;
+}
+.clothesline[data-live] > div {
+  width: 100%;
+}
+.clothesline[data-live] ul {
+  display: block;
+  height: calc(var(--sag) + var(--booklet));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.clothesline[data-live] ul:active {
+  cursor: grabbing;
+}
+.clothesline[data-live] li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-top: 0;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.booklet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 11.75rem;
+  height: var(--booklet);
+  margin-top: -5px;
+  padding: 1.1rem 0.9rem 0.85rem;
+  background: linear-gradient(100deg, #00000012, transparent 9%), var(--paper);
+  color: var(--ink);
+  text-align: center;
+  rotate: calc((mod(var(--n), 3) - 1) * 1.1deg);
+  transform-origin: 50% 0;
+  box-shadow: 0 22px 34px -20px #05010fcc;
+}
+/* Pregadores de madeira. */
+.booklet::before,
+.booklet::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 9px;
+  height: 27px;
+  border-radius: 2px;
+  background: linear-gradient(#0000 44%, #6b431f 44% 52%, #0000 52%), linear-gradient(90deg, #d9a566, #a8713a);
+}
+.booklet::before {
+  left: 20px;
+}
+.booklet::after {
+  right: 20px;
+}
+.booklet:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 4px;
+}
+.booklet-text {
+  display: -webkit-box;
+  flex-shrink: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.booklet-name {
+  width: 100%;
+  margin-top: auto;
+  overflow: hidden;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.booklet-blank {
+  --paper: #f4ead8;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.booklet-blank svg {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.woodcut {
+  flex-shrink: 0;
+  height: 44%;
+  fill: #231338;
+}
+.woodcut :is(.cut, .ink) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+.woodcut .cut {
+  stroke: var(--paper);
+}
+.woodcut .ink {
+  stroke: #231338;
+  stroke-width: 3;
+}
+
+.woodcut-sheet {
+  aspect-ratio: 1;
+  background: var(--ink, #231338);
+  mask: url("/reviews/xilogravuras.webp") var(--x) var(--y) / 400% 300% no-repeat;
+}
+
+/* Página com todos os recados: texto inteiro, em colunas. */
+.wall-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.wall-bar .page-filters {
+  flex: 1 1 18rem;
+  max-width: 34rem;
+}
+.wall ul {
+  columns: 20rem;
+  column-gap: 1.5rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2000px;
+}
+.wall li {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+  padding: 1.35rem 1.4rem 1.25rem;
+  background: linear-gradient(100deg, #00000012, transparent 6%), var(--paper);
+  color: #231338;
+}
+.wall-kind {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.wall-kind time {
+  font-weight: 400;
+}
+.wall blockquote {
+  margin-block: 0.7rem 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #231338;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.wall a:focus-visible {
+  outline: 2px solid #231338;
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .wall-bar .page-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* O folheto aberto. */
+.slip {
+  --form-ink: #231338;
+  --form-mark: #231338;
+  --form-on-mark: #f4ead8;
+  --form-fail: #a3163b;
+  color-scheme: light;
+  width: min(44rem, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88svh, 46rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(100deg, #00000014, transparent 5%), var(--paper);
+  color: #231338;
+  box-shadow: 0 40px 90px -30px #05010f;
+}
+.slip::backdrop {
+  background: #0f0624cc;
+}
+.slip-page {
+  position: relative;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+.slip-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.25rem;
+}
+.slip :focus-visible {
+  outline: 2px solid #231338;
+  outline-offset: 2px;
+}
+.slip h3 {
+  padding-right: 2.5rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.slip-read {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+.slip-read .woodcut {
+  width: 9rem;
+  height: auto;
+}
+.slip-read blockquote {
+  margin-block: 0.75rem 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.slip-form {
+  display: grid;
+  gap: 1.1rem;
+}
+.slip-error {
+  color: #a3163b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.slip-send {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0.6rem 1.6rem;
+  background: #231338;
+  color: #f4ead8;
+  font-weight: 700;
+}
+.slip-send:disabled {
+  opacity: 0.6;
+}
+.slip-sent {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2rem;
+  font-size: 1.125rem;
+}
+.slip-sent h3:focus-visible {
+  outline: none;
+}
+.slip-pair {
+  display: grid;
+  gap: 1.1rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .slip-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .slip-read {
+    grid-template-columns: 11rem 1fr;
+    gap: 2.25rem;
+  }
+  .slip-read .woodcut {
+    width: 100%;
+  }
+}
+/* Escolha da capa: figura e papel, com o folheto pronto ao lado. */
+.slip-cover {
+  display: grid;
+  gap: 1.25rem;
+}
+.slip-cover .booklet {
+  --ink: #231338;
+  --booklet: 15rem;
+  margin: 12px auto 0;
+  rotate: -1.4deg;
+  transition: background-color 0.4s;
+}
+.slip-picks {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+.slip-picks legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.slip-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+}
+.slip-figures label,
+.slip-colors label {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.3s, box-shadow 0.3s;
+}
+.slip-figures label {
+  aspect-ratio: 1;
+  background: #ffffff59;
+}
+.slip-figures .woodcut {
+  width: 74%;
+  height: auto;
+}
+.slip-figures label:has(:checked) {
+  background: var(--paper);
+  box-shadow: 0 0 0 2px #231338;
+}
+.slip-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.slip-colors label {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px #23133866;
+}
+.slip-colors label:has(:checked) {
+  box-shadow: 0 0 0 3px #f4ead8, 0 0 0 5px #231338;
+}
+.slip-cover label:has(:focus-visible) {
+  outline: 2px solid #231338;
+  outline-offset: 4px;
+}
+.wall .woodcut {
+  float: right;
+  width: 4.25rem;
+  height: auto;
+  margin: 0 0 0.5rem 0.9rem;
+}
+.wall .wall-kind {
+  flex-direction: column;
+}
+@media (min-width: 640px) {
+  .slip-cover {
+    grid-template-columns: 12.5rem 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slip-cover .woodcut {
+    animation: stamp 0.45s var(--soft);
+  }
+  .booklet {
+    transition: translate 0.5s var(--soft);
+  }
+  [data-on] .booklet {
+    animation: booklet-sway calc(4.2s + mod(var(--n), 4) * 0.5s) ease-in-out calc(var(--n) * -0.9s) infinite alternate;
+  }
+  .slip[open] {
+    animation: slip-open 0.45s var(--soft);
+  }
+}
+@media (hover: hover) {
+  .booklet:hover {
+    translate: 0 3px;
+  }
+}
+@media (scripting: none) {
+  .needs-script,
+  .clothesline li:has(.booklet-blank) {
+    display: none;
+  }
+}
+@keyframes booklet-sway {
+  from { transform: rotate(-0.9deg) skewX(-0.5deg); }
+  to { transform: rotate(1.2deg) skewX(0.8deg); }
+}
+@keyframes slip-open {
+  from { opacity: 0; transform: translateY(18px) rotate(-1.2deg); }
+}
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.18) rotate(3deg); }
+}
+.review-swap {
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.slip-read blockquote:has(+ .review-swap) {
+  margin-bottom: 0.25rem;
+}

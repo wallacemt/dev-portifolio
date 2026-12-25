@@ -2,70 +2,50 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function SectionHeaderSkeleton() {
   return (
-    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-      <div className="max-w-xl w-full">
-        <Skeleton className="h-9 w-64 mb-2" />
-        <Skeleton className="h-5 w-full max-w-md" />
-      </div>
-      <Skeleton className="h-5 w-24 shrink-0" />
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <Skeleton className="h-12 w-72 max-w-full" />
+      <Skeleton className="h-5 w-full max-w-md" />
     </div>
   );
 }
 
-function FeaturedProjectsSkeleton() {
+/** Mesmo espaço do cinema: título e programação de um lado, tela do outro. */
+export function FeaturedProjectsSkeleton() {
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 md:px-12 py-16">
+    <div className="flex min-h-[100svh] flex-col-reverse justify-end gap-8 px-6 pt-28 lg:flex-row lg:items-center lg:gap-16 lg:px-20 lg:pt-0">
+      <div className="flex w-full flex-col gap-5 lg:w-[34%]">
+        <SectionHeaderSkeleton />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}
+      </div>
+      <Skeleton className="aspect-video w-full rounded-none lg:w-[56%]" />
+    </div>
+  );
+}
+
+export function SkillsHighlightsSkeleton() {
+  return (
+    <>
       <SectionHeaderSkeleton />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="w-full aspect-[4/3] rounded-2xl" />
-        ))}
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-7" />)}
       </div>
-    </section>
+    </>
   );
 }
 
-function SkillsHighlightsSkeleton() {
+export function StatsStripSkeleton() {
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 md:px-12 py-16">
-      <SectionHeaderSkeleton />
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className={`h-16 rounded-xl ${i % 3 === 0 ? "sm:col-span-2" : ""}`} />
-        ))}
-      </div>
-    </section>
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+    </div>
   );
 }
 
-function StatsStripSkeleton() {
+export function CtaSkeleton() {
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 md:px-12 py-8">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CtaSkeleton() {
-  return (
-    <section className="w-full max-w-4xl mx-auto px-4 md:px-12 py-16 text-center flex flex-col items-center">
-      <Skeleton className="h-6 w-80 max-w-full mb-6" />
+    <div className="grid min-h-[100svh] place-content-center justify-items-center gap-6">
+      <Skeleton className="h-10 w-80 max-w-full" />
       <Skeleton className="h-12 w-48 rounded-full" />
-    </section>
-  );
-}
-
-export function LandingExtrasSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <FeaturedProjectsSkeleton />
-      <SkillsHighlightsSkeleton />
-      <StatsStripSkeleton />
-      <CtaSkeleton />
     </div>
   );
 }

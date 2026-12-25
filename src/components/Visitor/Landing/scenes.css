@@ -1,0 +1,614 @@
+/* Cenas da landing: cinema dos projetos, TV do vídeo e cordas. */
+
+/* Pintura com uma tela viva dentro. Em pé: arte no topo, texto embaixo. */
+.scene {
+  /* Altura reservada ao texto; quando falta espaço, a arte sobe até --lift-max. */
+  --text-h: 320px;
+  --lift-max: 14vw;
+  --lift: clamp(0px, 104vw - (100svh - var(--text-h)), var(--lift-max));
+  --text-top: max(80vw - var(--lift), min(104vw - var(--lift), 100svh - var(--text-h)));
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.scene-art {
+  --x: var(--tx);
+  --y: var(--ty);
+  --w: var(--tw);
+  --h: var(--th);
+  position: absolute;
+  inset: calc(var(--lift) * -1) 0 auto;
+  aspect-ratio: 2 / 3;
+}
+.scene-art > :is(img, canvas) {
+  /* A pintura escurece a partir de onde o texto começa. */
+  mask-image: linear-gradient(
+    transparent,
+    #000 12%,
+    #000 calc(var(--text-top) + var(--lift) - 4vw),
+    #0003 calc(var(--text-top) + var(--lift) + 12vw),
+    transparent 96%
+  );
+}
+.scene-wide {
+  display: none;
+}
+.scene-screen,
+.scene-light {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+/* A cor do que está na tela escorre pela parede e pelo chão. */
+.scene-light {
+  scale: 1.35 1.5;
+  filter: blur(clamp(28px, 5vw, 80px)) saturate(1.5);
+  opacity: 0.42;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+/* A caixa passa por cima da tela pintada: só o texto recebe toque, senão ela trava o vídeo. */
+.scene-text {
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.8svh, 1.6rem);
+  margin-top: auto;
+  padding: var(--text-top) 24px clamp(1.25rem, 3.5svh, 2.5rem);
+}
+
+.scene-text > * {
+  pointer-events: auto;
+}
+
+/* A TV tem menos texto, e o gato em cima dela não pode sumir atrás do menu. */
+.scene[data-text="right"] {
+  --text-h: 330px;
+  --lift-max: 8vw;
+}
+@media (min-width: 640px) {
+  .scene[data-text="left"] {
+    --text-h: 360px;
+  }
+}
+
+@media (min-aspect-ratio: 5/4) {
+  .scene-art {
+    --x: var(--wx);
+    --y: var(--wy);
+    --w: var(--ww);
+    --h: var(--wh);
+    aspect-ratio: 3 / 2;
+    /* Tela larga corta mais embaixo do que em cima; tela quase quadrada não corta. */
+    top: min(0px, (100svh - 66.67vw) * 0.22);
+  }
+  .scene-art > :is(img, canvas) {
+    mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent 99%);
+  }
+  .scene-tall {
+    display: none;
+  }
+  .scene-wide {
+    display: block;
+  }
+  .scene-text {
+    justify-content: center;
+    gap: clamp(0.9rem, 2.6svh, 2rem);
+    width: 35.5%;
+    min-height: 100svh;
+    margin: 0;
+    padding: max(88px, 17svh) 1rem clamp(1.25rem, 3.5svh, 2.5rem) clamp(2rem, 5vw, 6.5rem);
+  }
+  .scene[data-text="right"] .scene-text {
+    width: 35%;
+    margin-left: auto;
+    padding-inline: 0 clamp(2rem, 5vw, 6.5rem);
+  }
+}
+
+/* Cinema */
+.film {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.film-frame {
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.5s 0.15s;
+}
+.film-frame[data-showing="true"] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+.film-count {
+  position: absolute;
+  z-index: 3;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 99px;
+  background: #0f0624c9;
+  color: #fbf3e8;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.film-leader {
+  display: none;
+}
+.film:focus-visible,
+.tube-picture:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: -3px;
+}
+
+/* Programação: um título em cartaz, os outros recolhidos. */
+.playbill li {
+  border-top: 1px solid #fbf3e826;
+}
+.playbill li:last-child {
+  border-bottom: 1px solid #fbf3e826;
+}
+.playbill-title {
+  display: block;
+  width: 100%;
+  padding-block: clamp(0.45rem, 1.3svh, 0.9rem);
+  color: #fbf3e8b8;
+  font-size: clamp(1.15rem, min(2vw, 3.4svh), 1.8rem);
+  line-height: 1.15;
+  text-align: left;
+  transition: color 0.4s;
+}
+.playbill [data-current="true"] .playbill-title {
+  color: var(--ambar);
+}
+.playbill-title:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.playbill-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.6s var(--soft), opacity 0.4s;
+}
+.playbill-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.playbill-body p:last-child {
+  padding-bottom: clamp(0.6rem, 1.6svh, 1.1rem);
+}
+.playbill [data-current="true"] .playbill-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .playbill-title:hover {
+    color: #fbf3e8;
+  }
+  .playbill [data-current="true"] .playbill-title:hover {
+    color: var(--ambar);
+  }
+}
+
+/* Em pé, a programação vira fichas lado a lado: a próxima aparece na beirada. */
+@media (max-aspect-ratio: 5/4) {
+  .playbill {
+    display: flex;
+    gap: 1.25rem;
+    margin-inline: -24px;
+    padding-inline: 24px calc(100% - min(80%, 30rem) - 24px);
+    overflow: auto hidden;
+    scroll-padding-inline: 24px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .playbill::-webkit-scrollbar {
+    display: none;
+  }
+  .playbill li {
+    flex: none;
+    width: min(80%, 30rem);
+    border-block: 1px solid #fbf3e826;
+    scroll-snap-align: start;
+  }
+  .playbill .playbill-title {
+    overflow: hidden;
+    font-size: 1.35rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .playbill .playbill-body {
+    grid-template-rows: 1fr;
+    opacity: 0.55;
+  }
+  .playbill [data-current="true"] .playbill-body {
+    opacity: 1;
+  }
+}
+
+/* TV de tubo */
+.tube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.6% / 3%;
+  background: #0b0418;
+}
+/* Vídeo do tamanho da janela, quando não há tela cheia. */
+.tube:popover-open {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.tube:popover-open > * {
+  animation: none !important;
+}
+.tube:popover-open > iframe {
+  flex: 1;
+  min-height: 0;
+}
+.tube-bar {
+  display: flex;
+  order: -1;
+  justify-content: space-between;
+  padding: max(0.4rem, env(safe-area-inset-top)) 1.25rem 0.4rem;
+  color: #fbf3e8;
+}
+.tube-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tube-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0b041838 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 clamp(20px, 4vw, 60px) #0b0418d9;
+}
+.tube-play {
+  position: absolute;
+  z-index: 1;
+  right: 6%;
+  bottom: 9%;
+  display: grid;
+  place-content: center;
+  width: clamp(44px, 4.6vw, 68px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ambar);
+  color: #1d0b3e;
+  font-size: clamp(1.1rem, 1.9vw, 1.7rem);
+  box-shadow: 0 12px 30px -10px #05010f;
+  transition: scale 0.7s var(--soft);
+}
+@media (hover: hover) {
+  .tube-picture:hover .tube-play {
+    scale: 1.04;
+  }
+}
+
+/* Cordas */
+.strings-board {
+  --name: 8.7rem;
+  --count: 1.4rem;
+  --gap: 0.75rem;
+  position: relative;
+  touch-action: pan-y;
+}
+/* Braço de ébano sob as cordas, com a pestana de marfim à esquerda. */
+.strings-board::before {
+  content: "";
+  position: absolute;
+  inset: -0.35rem calc(var(--count) + var(--gap)) -0.35rem calc(var(--name) + var(--gap));
+  border-left: 7px solid #ead9bd;
+  border-radius: 3px 10px 10px 3px;
+  background:
+    linear-gradient(#ffffff14, transparent 16% 84%, #00000073),
+    repeating-linear-gradient(1.2deg, #ffffff05 0 2px, transparent 2px 9px),
+    linear-gradient(90deg, #0b0418, #1b0c2e 45%, #2a1430);
+  box-shadow: 0 30px 40px -26px #05010f, inset 9px 0 12px -8px #000;
+}
+.string-row {
+  display: grid;
+  grid-template-columns: var(--name) 1fr var(--count);
+  align-items: center;
+  gap: var(--gap);
+  position: relative;
+  height: clamp(32px, 4.7svh, 50px);
+}
+.string-name {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  height: 100%;
+  min-width: 0;
+  color: #fbf3e8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.4s;
+}
+/* Cravelha com o símbolo da tecnologia. */
+.string-peg {
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: clamp(28px, 4.2svh, 40px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #56308f, #1d0b3e 72%);
+  box-shadow: 0 6px 12px -6px #05010f, inset 0 1px 0 #ffffff24;
+  transition: rotate 0.8s var(--soft);
+}
+.string-peg img {
+  width: auto;
+  height: clamp(15px, 2.3svh, 22px);
+}
+.string-name:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.string-line {
+  position: relative;
+  height: 100%;
+}
+.string-line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.string-line path {
+  fill: none;
+  stroke: #e6c79a;
+  stroke-width: var(--thick);
+  filter: drop-shadow(0 5px 3px #05010f99);
+}
+/* Marcação de madrepérola incrustada no braço. */
+.string-line i {
+  position: absolute;
+  left: var(--at);
+  top: 50%;
+  width: clamp(11px, 1.9svh, 17px);
+  aspect-ratio: 0.8;
+  translate: -50% -50%;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(120deg, #ffe9c8, var(--ambar) 45%, #ffd9f2);
+  transition: scale 0.5s var(--soft);
+}
+.string-line svg {
+  z-index: 1;
+}
+.string-count {
+  color: #fbf3e8c7;
+  font-size: 0.85rem;
+  text-align: right;
+}
+.string-count span {
+  display: none;
+}
+@media (min-width: 768px) {
+  .string-count span {
+    display: inline;
+  }
+  .string-row {
+    height: clamp(34px, 5.1svh, 50px);
+  }
+  .strings-board {
+    --name: 11.5rem;
+    --count: 5.5rem;
+    --gap: 1.25rem;
+  }
+  .string-name {
+    font-size: 1rem;
+  }
+}
+@media (hover: hover) {
+  .string-name:hover {
+    color: var(--ambar);
+  }
+  .string-name:hover .string-peg {
+    rotate: 14deg;
+  }
+  .string-row:hover .string-line i {
+    scale: 1.2;
+  }
+}
+
+/* Coreografia das cenas: só com JavaScript e sem pedido de menos movimento. */
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .film-frame[data-showing="true"] {
+    animation: film-focus 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .scene-light {
+    animation: light-in 1.2s ease-out;
+  }
+  /* Contagem antes do filme: o ponteiro dá duas voltas e a imagem aparece. */
+  .film-leader {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    background:
+      radial-gradient(circle, transparent 0 17%, #3a1f66 17.4% 17.9%, transparent 18.3% 21%, #3a1f66 21.4% 21.9%, transparent 22.3%),
+      linear-gradient(#3a1f66, #3a1f66) 50% / 1px 100% no-repeat,
+      linear-gradient(#3a1f66, #3a1f66) 50% / 100% 1px no-repeat,
+      conic-gradient(#a994cb var(--sweep), #d8cfe8 0);
+  }
+  .panel[data-on] .film-leader {
+    animation: leader-sweep 0.55s linear 0.35s 2, leader-out 0.18s linear 1.45s forwards;
+  }
+  .panel:not([data-on]) .tube > * {
+    opacity: 0;
+  }
+  .panel[data-on] .tube > * {
+    animation: tube-on 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s backwards;
+  }
+  .string-row .string-line svg {
+    transform-origin: left;
+  }
+  .panel[data-on] .string-row .string-line svg {
+    animation: string-out 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.2s + var(--i) * 60ms) backwards;
+  }
+}
+@keyframes film-focus {
+  from { filter: blur(9px) brightness(2); scale: 1.03; }
+}
+@keyframes light-in {
+  from { opacity: 0; }
+}
+@keyframes leader-sweep {
+  to { --sweep: 360deg; }
+}
+@keyframes leader-out {
+  to { opacity: 0; visibility: hidden; }
+}
+/* Um risco de luz que abre na vertical, como um tubo antigo. */
+@keyframes tube-on {
+  0% { opacity: 1; transform: scale(0, 0.006); filter: brightness(8); }
+  40% { transform: scale(1, 0.006); filter: brightness(8); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes string-out {
+  from { transform: scaleX(0); }
+}
+
+/* Botões pintados da TV: giram de verdade. Posições em % das duas artes. */
+.tv-knob {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: url("/landing/botao-tv.webp") center / 100%;
+  transition: rotate 0.5s var(--soft), filter 0.4s;
+}
+.tv-knob::before {
+  /* Área de toque confortável, maior que o botão pintado. */
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 40px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.tv-power {
+  --size: 5.1%;
+  left: 87.4%;
+  top: 28.4%;
+}
+.tv-power[aria-pressed="false"] {
+  rotate: -85deg;
+}
+.tv-channel {
+  --size: 4.2%;
+  left: 87.4%;
+  top: 33.85%;
+  rotate: var(--turn);
+}
+.tv-knob:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 3px;
+}
+.tv-cat {
+  --cat: 30%;
+  left: 52%;
+  bottom: 78.2%;
+}
+/* No celular o menu desce mais sobre a arte: o gato encolhe para não sumir atrás dele. */
+@media (max-width: 639px) and (max-aspect-ratio: 5/4) {
+  .tv-cat {
+    --cat: 23%;
+  }
+}
+@media (hover: hover) {
+  .tv-knob:hover {
+    filter: brightness(1.25);
+  }
+}
+@media (min-aspect-ratio: 5/4) {
+  .tv-power {
+    --size: 3.4%;
+    left: 58.4%;
+    top: 36.8%;
+  }
+  .tv-channel {
+    --size: 2.8%;
+    left: 58.3%;
+    top: 45%;
+  }
+  .tv-cat {
+    /* Janela larga e baixa sobe a pintura: o gato encolhe para caber entre o menu e a TV. */
+    --cat: clamp(6vw, (17.5vw + min(0px, (100svh - 66.67vw) * 0.22) - 84px) * 0.94, 19.5vw);
+    left: 32%;
+    bottom: 73.4%;
+  }
+}
+
+/* Desligada: o vidro escuro reflete a janela do quarto. */
+.tube-off,
+.tube-static {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.tube-off {
+  background:
+    linear-gradient(112deg, transparent 18%, #c99bff17 19% 34%, transparent 35% 39%, #c99bff0f 40% 47%, transparent 48%),
+    radial-gradient(120% 120% at 30% 10%, #2c1a4a, #0c0518 70%);
+}
+.tube-static {
+  background: repeating-radial-gradient(circle at 17% 32%, #fff 0 0.6px, #14052b 1.1px 2.3px), repeating-linear-gradient(0deg, #ffffff66 0 2px, transparent 2px 5px);
+  background-size: 137px 91px, 100% 7px;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tube[data-power="off"][data-used] .tube-off {
+    animation: tube-off 0.5s ease-out;
+  }
+  .tube[data-power="on"][data-used] > :is(button, iframe) {
+    animation: tube-on 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  }
+  .tube-static {
+    animation: static-jump 0.12s steps(3) infinite;
+  }
+}
+@keyframes tube-off {
+  0% { background-color: #fff; clip-path: inset(0); filter: brightness(9); }
+  45% { clip-path: inset(49.4% 0); filter: brightness(9); }
+  70% { clip-path: inset(49.4% 49%); filter: brightness(9); }
+  71% { clip-path: inset(0); filter: none; }
+}
+@keyframes static-jump {
+  to { background-position: 61px 43px, 0 11px; }
+}

@@ -11,7 +11,7 @@ export const getUmamiWebsites = () => ownerRequest<UmamiWebsite[]>("get", `${bas
 export const configureUmami = (id: string, data: UmamiAction) =>
   ownerRequest<{ message: string; project: AdminProject }>("put", `${base}/${id}/umami`, data);
 export const captureProject = (id: string, data: CaptureInput) =>
-  ownerRequest<CaptureResponse>("post", `${base}/${id}/capture`, data, CAPTURE_TIMEOUT_MS);
+  ownerRequest<CaptureResponse>("post", `${base}/${id}/capture`, data, { timeout: CAPTURE_TIMEOUT_MS });
 export function getProjectMetrics(id: string, startDate: Date, endDate: Date) {
   const range = new URLSearchParams({ startDate: startDate.toISOString(), endDate: endDate.toISOString() });
   return ownerRequest<AnalyticsResponse>("get", `${base}/${id}/metrics?${range}`);

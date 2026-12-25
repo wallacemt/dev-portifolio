@@ -1,10 +1,10 @@
+import { publicGet } from "@/lib/public-api";
 import { API, ownerId, setupAuth } from "@/lib/axios";
 import type { Badge, BadgeInput, BadgeResponse } from "@/types/badges";
 
 export const getAllBadges = async (language: string = "pt"): Promise<BadgeResponse> => {
   try {
-    const response = await API.get<BadgeResponse>(`/badges/owner/${ownerId}?language=${language}`);
-    return response.data;
+    return await publicGet<BadgeResponse>(`/badges/owner/${ownerId}`, { language });
   } catch (error) {
     throw error;
   }
@@ -12,8 +12,7 @@ export const getAllBadges = async (language: string = "pt"): Promise<BadgeRespon
 
 export const getBadgeById = async (id: string, language: string = "pt"): Promise<Badge> => {
   try {
-    const response = await API.get<Badge>(`/badges/${id}?language=${language}`);
-    return response.data;
+    return await publicGet<Badge>(`/badges/${id}`, { language });
   } catch (error) {
     throw error;
   }

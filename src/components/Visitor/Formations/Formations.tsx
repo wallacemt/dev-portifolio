@@ -1,84 +1,68 @@
-import { getFormations } from "@/services/formationApi";
+import type { CSSProperties } from "react";
+import { htmlLang } from "@/lib/html-lang";
 import { getAllBadges } from "@/services/badgeApi";
 import { getAllCertifications } from "@/services/certificationApi";
-import { FormationsContent } from "./_components/formations-content";
-import { BadgesSection } from "./_components/badges-section";
-import { CertificationsSection } from "./_components/certifications-section";
-import { simulateDelay } from "@/utilis/simulate-dalay";
+import { getFormations } from "@/services/formationApi";
+import { getPageTexts } from "@/services/uiTexts";
+import { AwardsSection } from "../Landing/_components/awards-section";
+import { SectionRetry } from "../Landing/_components/section-retry";
+import { RibbonsBackdrop } from "../Landing/backdrops";
+import { Panel } from "../Landing/stage";
+import { PageHero } from "../Page/PageHero";
+import type { TimelineStep } from "../Timeline/steps";
+import { Timeline } from "../Timeline/Timeline";
 
-export const revalidate = 60;
+/** A igreja no alto da ladeira: os estudos em linha do tempo e, nas fitas, as certificações. */
+export async function Formations({ language }: { language: string }) {
+  const [texts, data, credentials, seals] = await Promise.all([
+    getPageTexts(language),
+    getFormations(language).catch(() => null),
+    getAllCertifications(language).catch(() => null),
+    getAllBadges(language).catch(() => null),
+  ]);
+  if (!data) return <div className="grid min-h-[80svh] place-content-center"><SectionRetry message={texts.loadError} retryLabel={texts.retry} /></div>;
 
-interface FormationsProps {
-  language: string;
-}
-export async function Formations({ language }: FormationsProps) {
-  await simulateDelay(3000);
+  const { formations, texts: labels } = data;
+  const locale = htmlLang(language);
+  const done = formations.filter(({ concluded }) => concluded);
+  const stats = [
+    [formations.length, labels.stats.formations],
+    [done.reduce((sum, { workload }) => sum + (workload || 0), 0), labels.stats.studyHours],
+    [formations.filter(({ certificationUrl }) => certificationUrl).length, labels.stats.certificaos],
+  ] as const;
 
-  const formations = await getFormations(language).catch((error) => {
-    console.error("Error fetching formations:", error);
-    return {
-      formations: [],
-      texts: {
-        title: language === "pt" ? "Erro ao carregar formações" : "Error fetch formations",
-        description: language === "pt" ? "Recarregue a pagina e tente novamente" : "Try-again",
-        formationStatsText: {
-          inProgress: "",
-          certificationText: "",
-          conclude: "",
-        },
-        stats: {
-          formations: language === "pt" ? "Formações" : "Formations",
-          studyHours: language === "pt" ? "Horas de Estudo" : "Study Hours",
-          institution: language === "pt" ? "Instituição" : "Institution",
-          certificaos: language === "pt" ? "Certificados" : "Certificates",
-        },
-      },
-    };
-  });
-
-  const badges = await getAllBadges(language).catch((error) => {
-    console.error("Error fetching badges:", error);
-    return {
-      badges: [],
-      texts: {
-        title: language === "pt" ? "Badges & Conquistas" : "Badges & Achievements",
-        description:
-          language === "pt"
-            ? "Reconhecimentos e conquistas obtidas ao longo da minha jornada profissional"
-            : "Recognition and achievements obtained throughout my professional journey",
-      },
-    };
-  });
-
-  const certifications = await getAllCertifications(language).catch((error) => {
-    console.error("Error fetching certifications:", error);
-    return {
-      certifications: [],
-      texts: {
-        title: language === "pt" ? "Certificações Profissionais" : "Professional Certifications",
-        description:
-          language === "pt"
-            ? "Certificações validadas que comprovam conhecimento e expertise técnica"
-            : "Validated certifications that prove technical knowledge and expertise",
-      },
-    };
-  });
+  const typeLabel = (type: string) => texts[`type_${type}` in texts ? (`type_${type}` as "type_other") : "type_other"];
+  const steps = formations.map(({ id, title, institution, image, initialDate, endDate, description, workload, concluded, certificationUrl, type }): TimelineStep => ({
+    id, group: type, title: title.trim(), place: institution.trim(), image: image || null, description,
+    start: initialDate.slice(0, 7), end: concluded ? (endDate || initialDate).slice(0, 7) : null,
+    tags: [typeLabel(type), concluded ? labels.formationStatsText.conclude : labels.formationStatsText.inProgress],
+    facts: workload ? [texts.hours.replace("{hours}", workload.toLocaleString(locale))] : [],
+    highlights: [], techs: [],
+    links: certificationUrl ? [{ label: labels.formationStatsText.certificationText, href: certificationUrl }] : [],
+  }));
 
   return (
     <>
-      <section className="w-full md:min-w-screen mx-auto px-4 md:px-12 py-8  relative overflow-hidden" id="formations">
-        <FormationsContent formations={formations} language={language} />
-
-        {certifications.certifications.length > 0 && (
-          <CertificationsSection
-            certifications={certifications.certifications}
-            texts={certifications.texts}
-            language={language}
-          />
-        )}
-
-        {badges.badges.length > 0 && <BadgesSection texts={badges.texts} badges={badges.badges} language={language} />}
-      </section>
+      <PageHero language={language} title={labels.title} description={labels.description} place="shore" cue="bells">
+        <dl className="page-stats act" style={{ "--i": 4 } as CSSProperties}>
+          {stats.map(([value, label]) => <div key={label}><dt>{label}</dt><dd className="font-principal">{value.toLocaleString(locale)}</dd></div>)}
+        </dl>
+      </PageHero>
+      <Panel>
+        <Timeline
+          steps={steps}
+          filters={[...new Set(formations.map(({ type }) => type))].map((type) => ({ key: type, label: typeLabel(type) }))}
+          texts={{ all: texts.all, present: labels.formationStatsText.inProgress, more: "", empty: "" }}
+          now={new Date().toISOString().slice(0, 7)}
+          locale={locale}
+        />
+      </Panel>
+      {credentials && (credentials.certifications.length > 0 || Boolean(seals?.badges.length)) && (
+        <Panel>
+          <RibbonsBackdrop />
+          <AwardsSection complete certifications={credentials.certifications} badges={seals?.badges ?? []} texts={texts} certificationTexts={credentials.texts} badgesTitle={seals?.texts.title ?? ""} language={language} />
+        </Panel>
+      )}
     </>
   );
 }

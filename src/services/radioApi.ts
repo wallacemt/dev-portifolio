@@ -1,0 +1,29 @@
+import type { OnAir } from "@/components/Visitor/Radio/radio";
+import { ownerRequest } from "./ownerRequest";
+
+export interface RadioTrack {
+  id: string;
+  title: string;
+  artist: string;
+  seconds: number;
+  /** Segundo da música original em que o trecho começa. */
+  start: number;
+  addedAt: string;
+}
+export interface OwnerRadio { onAir: boolean; listeners: number; now: OnAir; tracks: RadioTrack[] }
+export interface NewTrack { title: string; artist: string; start?: number; file: File }
+
+const UPLOAD_TIMEOUT_MS = 180_000;
+
+export const getRadio = () => ownerRequest<OwnerRadio>("get", "/radio/private");
+export const setOnAir = (onAir: boolean) => ownerRequest<{ message: string }>("put", "/radio/private/on-air", { onAir });
+/** O arquivo vai cru no corpo; a API corta, nivela o volume e guarda. */
+export const addTrack = ({ file, title, artist, start }: NewTrack) => {
+  const query = new URLSearchParams({ title, artist, ...(start !== undefined && { start: String(start) }) });
+  return ownerRequest<{ track: RadioTrack }>("post", `/radio/private/tracks/create?${query}`, file, { timeout: UPLOAD_TIMEOUT_MS, headers: { "Content-Type": "application/octet-stream" } });
+};
+export const updateTrack = (id: string, credit: { title: string; artist: string }) => ownerRequest<{ message: string }>("put", `/radio/private/tracks/${id}/update`, credit);
+export const deleteTrack = (id: string) => ownerRequest<{ message: string }>("delete", `/radio/private/tracks/${id}/delete`);
+/** Trecho guardado, como endereço local: a rota exige o token, que um `<audio>` não envia. */
+export const getTrackAudio = async (id: string) =>
+  URL.createObjectURL(await ownerRequest<Blob>("get", `/radio/private/tracks/${id}/audio`, undefined, { responseType: "blob" }));

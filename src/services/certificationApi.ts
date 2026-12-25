@@ -1,10 +1,10 @@
+import { publicGet } from "@/lib/public-api";
 import { API, ownerId, setupAuth } from "@/lib/axios";
 import type { Certification, CertificationInput, CertificationResponse } from "@/types/badges";
 
 export const getAllCertifications = async (language: string = "pt"): Promise<CertificationResponse> => {
   try {
-    const response = await API.get<CertificationResponse>(`/certifications/owner/${ownerId}?language=${language}`);
-    return response.data;
+    return await publicGet<CertificationResponse>(`/certifications/owner/${ownerId}`, { language });
   } catch (error) {
     throw error;
   }
@@ -12,8 +12,7 @@ export const getAllCertifications = async (language: string = "pt"): Promise<Cer
 
 export const getCertificationById = async (id: string, language: string = "pt"): Promise<Certification> => {
   try {
-    const response = await API.get<Certification>(`/certifications/${id}?language=${language}`);
-    return response.data;
+    return await publicGet<Certification>(`/certifications/${id}`, { language });
   } catch (error) {
     throw error;
   }

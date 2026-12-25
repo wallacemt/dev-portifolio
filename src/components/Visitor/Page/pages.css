@@ -1,0 +1,1331 @@
+/* Páginas internas: cada uma é um lugar da cidade ou do quarto. */
+
+/* O <main> encolhe até o conteúdo: aqui ele ocupa a tela, e a arte passa por baixo do menu. */
+.page-top {
+  z-index: 1;
+}
+main:has(> .page-top) {
+  width: 100%;
+  margin-top: -64px;
+  padding-top: 0;
+}
+.page-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.place {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  /* A imagem inteira à vista; só a beirada se desfaz na página. */
+  mask-image: linear-gradient(#000 90%, transparent);
+}
+.page-hero[data-closing="true"] .place {
+  mask-image: linear-gradient(transparent, #000 14%, #000 90%, transparent);
+}
+/* Do tamanho da arte, como `object-fit: cover`: o que se toca acompanha a pintura em qualquer tela. */
+.place-stage {
+  --w: max(104cqw, 104cqh * var(--ratio));
+  --h: calc(var(--w) / var(--ratio));
+  position: absolute;
+  left: calc((100cqw - var(--w)) * var(--fx));
+  top: calc((100cqh - var(--h)) * var(--fy));
+  width: var(--w);
+  height: var(--h);
+}
+.place-art,
+.place-dark {
+  position: absolute;
+  inset: 0;
+}
+.place-art :is(img, canvas) {
+  object-fit: cover;
+}
+.place-dark {
+  background: #12062ecc;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.place[data-lit="false"] .place-dark {
+  opacity: 1;
+}
+.place-glow {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -42%;
+  background: radial-gradient(closest-side, #ffc27a52, #ff9a4d1f 45%, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.place[data-lit="false"] .place-glow {
+  opacity: 0;
+}
+.place-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.place-dust i {
+  position: absolute;
+  left: calc(34% + var(--n) * 4.4%);
+  bottom: calc(18% + mod(var(--n) * 17, 50) * 1%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe9c4;
+  opacity: 0;
+}
+.place-touch {
+  position: absolute;
+  z-index: 1;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.place-touch::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(closest-side, #ffdca84d, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.place-touch:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+.place-notes i {
+  position: absolute;
+  left: 46%;
+  top: 30%;
+  color: var(--ambar);
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  font-style: normal;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .place-touch:hover::after {
+    opacity: 1;
+  }
+}
+.page-hero::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0f062480, transparent 22%), radial-gradient(82% 92% at 0% 100%, #0f0624f2, #0f0624c7 46%, transparent 80%);
+}
+.page-hero-text {
+  /* O vão ao redor do texto deixa tocar na pintura. */
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(0.75rem, 2svh, 1.25rem);
+  width: min(100% - 48px, 72rem);
+  margin-inline: auto;
+  padding: 96px 0 clamp(3rem, 11svh, 7rem);
+}
+.page-hero-text > * {
+  pointer-events: auto;
+}
+.page-hero h1 {
+  font-size: clamp(2.8rem, min(8.4vw, 15svh), 7.5rem);
+  line-height: 1;
+}
+.page-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(1.5rem, 4vw, 2.75rem);
+  margin-top: 0.5rem;
+}
+.page-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.page-stats dt {
+  color: #fbf3e8d9;
+  font-size: 0.9rem;
+}
+.page-stats dd {
+  color: var(--ambar);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.page-hero[data-closing="true"] h2 {
+  max-width: 14ch;
+  font-size: clamp(2rem, min(4vw, 8svh), 3.6rem);
+}
+.call-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+}
+@media (max-width: 639px) {
+  .call-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1.25rem;
+  }
+}
+.call-facts dt {
+  color: var(--textura-roxo-1-1-hex);
+  font-size: 0.95rem;
+}
+.call-facts dd {
+  max-width: 24ch;
+  color: #fbf3e8;
+  font-weight: 600;
+}
+
+/* Experiência: a linha do tempo e, ao lado, o que saiu dela. */
+.career-desk {
+  display: grid;
+  gap: clamp(2rem, 5svh, 3.5rem);
+}
+.built {
+  display: grid;
+  align-content: center;
+  gap: clamp(1.5rem, 4.5svh, 2.75rem);
+  min-width: 0;
+}
+.built section {
+  min-width: 0;
+}
+.built h2 {
+  margin-bottom: 0.9rem;
+  color: #fbf3e8;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  line-height: 1.1;
+}
+.built-shots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+.built-shots a {
+  display: grid;
+  gap: 0.55rem;
+  color: #fbf3e8;
+  font-size: 0.95rem;
+}
+.built-shots strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.built-shots a > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  background: #0b0418;
+  box-shadow: 0 24px 34px -22px #05010f;
+  rotate: calc((mod(var(--n), 2) - 0.5) * 2.4deg);
+  transition: rotate 0.6s var(--soft), scale 0.6s var(--soft);
+}
+.built-shots img {
+  object-fit: cover;
+  object-position: top;
+}
+.built-shots a:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .built-shots a:hover > span {
+    rotate: 0deg;
+    scale: 1.05;
+  }
+}
+/* Cada ferramenta corre sobre uma corda: mais projetos, mais longe vai. */
+.built-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1.75rem;
+}
+.built-tools li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 46px;
+  color: #fbf3e8;
+  font-weight: 600;
+}
+.built-tools li::before,
+.built-tools li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #fbf3e82e;
+}
+.built-tools li::after {
+  height: 2px;
+  background: linear-gradient(90deg, #a8713a, var(--ambar));
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+.built-tools img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.built-tools span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.built-tools small {
+  margin-left: auto;
+  color: var(--textura-roxo-1-1-hex);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .built-tools small {
+    font-size: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .career-desk {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .panel:has(> .career-desk) {
+    max-width: 86rem;
+  }
+  .built {
+    position: sticky;
+    top: 104px;
+  }
+  .career-desk .timeline-year {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .career-desk .timeline-year > h2 {
+    position: static;
+  }
+}
+
+/* Projetos: o mais recente na tela do cinema, filtros na plateia. */
+.film.title-card {
+  display: grid;
+  place-items: center;
+  padding: 6%;
+  background:
+    radial-gradient(circle, transparent 0 40%, #ffffff14 40.3% 40.8%, transparent 41.1%),
+    radial-gradient(90% 90% at 50% 45%, #6a35ad, #2a0f54);
+}
+/* O letreiro do filme em cartaz. */
+.film-billing {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: clamp(1.75rem, 5vw, 4.5rem) clamp(0.75rem, 2vw, 1.75rem) clamp(0.6rem, 1.4vw, 1.2rem);
+  background: linear-gradient(transparent, #0f0624e0 70%);
+  color: #fbf3e8;
+  text-align: left;
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+}
+.film-billing strong {
+  font-size: clamp(1.25rem, 2.6vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.page-filters {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 26rem;
+}
+/* No celular, o disco da rádio fica no canto de baixo: o último filtro passa acima dele. */
+@media (max-width: 639px) {
+  .scene-text:has(.page-filters) {
+    padding-bottom: 5.25rem;
+  }
+}
+.page-filters input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #fbf3e859;
+  border-radius: 10px;
+  background: #0f0624cc;
+  color: #fbf3e8;
+  font-size: 1rem;
+}
+.page-filters input[type="search"] {
+  padding-left: 2.75rem;
+}
+.page-filters input::-webkit-search-cancel-button {
+  display: none;
+}
+.page-filters .search {
+  position: relative;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  translate: 0 -50%;
+  color: var(--ambar);
+}
+.page-filters ::placeholder {
+  color: #fbf3e8bf;
+}
+.page-filters :focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.page-filters .btn {
+  justify-self: start;
+}
+/* Um filme por tela. */
+.reels .panel {
+  max-width: 92rem;
+}
+.reel {
+  display: grid;
+  gap: clamp(0.5rem, 2svh, 1.5rem);
+}
+.reels-end {
+  display: grid;
+  gap: 1.5rem;
+  padding: 88px 0 2.5rem;
+}
+.reels-end:not(:has(button, p:not(:empty))) {
+  display: none;
+}
+/* Película com os furos em cima e embaixo. */
+.reel-strip {
+  display: block;
+  width: 100%;
+  padding-block: 20px;
+  background:
+    linear-gradient(#0b0418, #0b0418) 0 20px / 100% calc(100% - 40px) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #f4ead829 9px 21px, transparent 21px 30px) 0 6px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #f4ead829 9px 21px, transparent 21px 30px) 0 calc(100% - 6px) / 100% 8px no-repeat,
+    #0b0418;
+  transition: background-position 0.9s var(--soft);
+}
+.reel-strip:focus-visible,
+.skill summary:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+.reel-strip {
+  position: relative;
+}
+.reel-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9.5;
+}
+.reel-image {
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.3s, scale 1.2s var(--soft);
+}
+.reel-image[data-showing="true"] {
+  opacity: 1;
+}
+/* Onde o trailer está. */
+.reel-ticks {
+  position: absolute;
+  inset: auto 14px 30px;
+  display: flex;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.reel-ticks i {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: #fbf3e880;
+  box-shadow: 0 0 6px #0f062499;
+}
+.reel-ticks i[data-now] {
+  background: var(--ambar);
+}
+.reel-text {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  padding-top: 1.35rem;
+}
+.reel-text h2 {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+@media (hover: none) {
+  .reel-ticks {
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .reel-strip:hover {
+    /* O filme anda um quadro. */
+    background-position: 0 20px, 30px 6px, 30px calc(100% - 6px), 0 0;
+  }
+  .reel-strip:hover .reel-ticks {
+    opacity: 1;
+  }
+  .reel-strip:hover .reel-image {
+    scale: 1.025;
+  }
+}
+
+/* Ficha do projeto: a sala escura, com a luz da cena vazando em volta. */
+.film-room {
+  color: #fbf3e8;
+}
+.film-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem clamp(1rem, 3.5vw, 4rem);
+  background: linear-gradient(#0f0624 55%, transparent);
+}
+.film-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  color: #fbf3e8d9;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+.film-bar .film-close {
+  justify-content: center;
+  width: 48px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #fbf3e81f;
+  color: #fbf3e8;
+  font-size: 1.2rem;
+}
+.film-bar button:hover {
+  color: var(--ambar);
+}
+.film-room button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+.film-sheet {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  width: min(100% - clamp(2rem, 7vw, 8rem), 90rem);
+  margin-inline: auto;
+  padding: 0.5rem 0 clamp(3rem, 9svh, 6rem);
+}
+.film-sheet-glow {
+  position: absolute;
+  inset: -10% -20% auto;
+  height: 95svh;
+  opacity: 0.42;
+  filter: blur(70px) saturate(1.5);
+  mask-image: linear-gradient(#000 40%, transparent);
+  pointer-events: none;
+}
+.film-sheet-glow img {
+  object-fit: cover;
+}
+.film-sheet-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  max-height: 72svh;
+  width: 100%;
+  border-radius: 4px;
+  background: #0b0418;
+  box-shadow: 0 40px 80px -40px #000;
+  touch-action: pan-y;
+  view-transition-name: film;
+}
+.film-sheet-still {
+  object-fit: contain;
+}
+.film-sheet-turn {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 9%, 84px);
+  color: #fbf3e8;
+  font-size: 1.6rem;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 5px #000) drop-shadow(0 0 2px #000);
+  transition: opacity 0.3s;
+}
+.film-sheet-turn:focus-visible {
+  outline-offset: -4px !important;
+}
+.film-sheet-strip {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 4px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.film-sheet-strip button {
+  position: relative;
+  display: block;
+  width: clamp(84px, 9vw, 116px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 3px;
+  opacity: 0.6;
+  transition: opacity 0.4s;
+}
+.film-sheet-strip button:is([aria-pressed="true"], :hover, :focus-visible) {
+  opacity: 1;
+}
+.film-sheet-strip button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ambar);
+}
+.film-sheet-text {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1.6rem;
+  min-width: 0;
+}
+.film-techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: -9px;
+}
+.film-techs button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  transition: background-color 0.3s, translate 0.4s var(--soft);
+}
+.film-techs img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  /* Contorno claro: logos pretos somem no fundo escuro. */
+  filter: drop-shadow(0 0 1px #fbf3e8b3);
+}
+.film-techs span {
+  color: var(--ambar);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .film-techs button:hover {
+    background: #fbf3e81f;
+    translate: 0 -3px;
+  }
+}
+.film-next {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: clamp(13rem, 38svh, 22rem);
+  overflow: hidden;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.film-next img {
+  z-index: -1;
+  object-fit: cover;
+  object-position: top;
+  filter: brightness(0.32) saturate(1.1);
+  transition: scale 1.4s var(--soft), filter 0.8s;
+}
+.film-next b {
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.film-next b svg {
+  display: inline;
+  color: var(--ambar);
+  font-size: 0.6em;
+  transition: translate 0.6s var(--soft);
+}
+@media (hover: hover) {
+  .film-sheet-turn:hover {
+    opacity: 1;
+  }
+  .film-next:hover img {
+    scale: 1.04;
+    filter: brightness(0.45) saturate(1.1);
+  }
+  .film-next:hover b svg {
+    translate: 0.25em;
+  }
+}
+@media (max-width: 639px) {
+  .film-bar button:not(.film-close):first-child span {
+    display: none;
+  }
+}
+/* A imagem viaja do cartaz para a tela; o resto só se dissolve. */
+::view-transition-group(film) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(film),
+::view-transition-new(film) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Habilidades: cordas por área. */
+.stacks {
+  display: grid;
+  gap: clamp(3rem, 9svh, 6rem);
+}
+.stacks section {
+  display: grid;
+  gap: 1.25rem;
+}
+.stacks h2 {
+  color: #fbf3e8;
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1.08;
+}
+.stacks ul {
+  display: grid;
+  align-items: start;
+  column-gap: 2.5rem;
+}
+.skill summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 64px;
+  list-style: none;
+}
+.skill summary::-webkit-details-marker {
+  display: none;
+}
+.skill-name {
+  flex: 1;
+  color: #fbf3e8;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.skill svg {
+  position: absolute;
+  inset: auto 0 -9px;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+  pointer-events: none;
+}
+.skill svg path {
+  fill: none;
+  stroke: #e6c79a80;
+  stroke-width: 1.4;
+}
+/* A vibração aparece por cima da corda parada. */
+.skill svg path + path {
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+.skill[open] svg path {
+  stroke: var(--ambar);
+  stroke-width: 2.2;
+}
+.skill .string-peg {
+  width: 38px;
+}
+.skill .string-peg img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+}
+.skill[open] .string-peg {
+  rotate: 24deg;
+}
+.skill-more {
+  padding: 1rem 0 1.25rem;
+  color: #fbf3e8d9;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Serviços: a pincelada, o texto e os quadros do que já foi feito. */
+.works-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  max-width: 46rem;
+}
+.works-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fbf3e8;
+  font-weight: 600;
+}
+.works-item {
+  display: grid;
+  gap: 2rem;
+}
+.works-text {
+  display: grid;
+  align-content: center;
+  gap: 1.15rem;
+}
+.works h2 {
+  position: relative;
+  width: fit-content;
+  padding-bottom: 0.5rem;
+  color: #fbf3e8;
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.works h2 svg {
+  position: absolute;
+  inset: auto 0 -0.35rem;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+}
+.works h2 path {
+  fill: none;
+  stroke: var(--paint);
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.works dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+}
+.works dt {
+  color: var(--textura-roxo-1-1-hex);
+  font-size: 0.95rem;
+}
+.works dd {
+  color: #fbf3e8;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.easel h3 {
+  margin-bottom: 0.9rem;
+  color: #fbf3e8d9;
+  font-weight: 600;
+}
+.easel ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem 1rem;
+}
+.easel li:first-child {
+  grid-column: 1 / -1;
+}
+.easel ul[data-count="2"] li:last-child {
+  grid-column: 1 / -1;
+}
+.easel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.easel button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 4px;
+}
+.easel-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #160a2a;
+  /* A tinta do serviço escorre pela borda da tela. */
+  box-shadow: 0 5px 0 var(--paint), 0 30px 40px -26px #05010f;
+  transition: box-shadow 0.6s var(--soft);
+}
+.easel-frame img {
+  object-fit: cover;
+  object-position: top;
+  transition: scale 1.2s var(--soft);
+}
+.easel-name {
+  display: block;
+  margin-top: 0.85rem;
+  color: #fbf3e8;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .easel button:hover .easel-frame {
+    box-shadow: 0 11px 0 var(--paint), 0 36px 46px -26px #05010f;
+  }
+  .easel button:hover img {
+    scale: 1.03;
+  }
+}
+
+/* Em uma coluna só, as telas do cavalete ficam lado a lado: o serviço cabe em uma tela. */
+@media (max-width: 1023px) {
+  .works-item {
+    gap: 1.5rem;
+  }
+  .works-text {
+    gap: clamp(0.6rem, 1.6svh, 1.15rem);
+  }
+  .works dl {
+    gap: 0.5rem 2rem;
+  }
+  .works dd {
+    font-size: 1.1rem;
+  }
+  .easel ul {
+    display: flex;
+    gap: 1rem;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    padding-bottom: 6px;
+    overflow: auto hidden;
+    scroll-padding-inline: 24px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .easel ul::-webkit-scrollbar {
+    display: none;
+  }
+  .easel li {
+    flex: 0 0 min(78%, 40rem);
+    scroll-snap-align: start;
+  }
+  .easel li:only-child {
+    flex-basis: 100%;
+  }
+}
+
+/* Vídeos: a estante de fitas, na mesma parede da TV. Duas fileiras; cada ano é um vão. */
+.tape-wall {
+  --tape: 66vw;
+  --side: 1.5rem;
+  --wood: linear-gradient(#8f4a2c, #6d3121 22%, #57251d);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.75rem, 2svh, 1.5rem);
+  min-width: 0;
+  min-height: 100svh;
+  padding-block: 84px 1.5rem;
+  background:
+    radial-gradient(60% 46% at 50% 0, #7a2a9c80, transparent),
+    radial-gradient(90% 60% at 50% 62%, #4a1a7a66, transparent),
+    linear-gradient(transparent, #1a0933 18% 82%, transparent);
+}
+.tape-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-inline: var(--side);
+}
+.tape:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: -3px;
+}
+.tape-index {
+  display: flex;
+  gap: 0.35rem;
+}
+.tape-index button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-bottom: 2px solid #fbf3e833;
+  color: #fbf3e8bf;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s, border-color 0.3s;
+}
+.tape-index small {
+  margin-left: 0.25rem;
+  color: #fbf3e899;
+  font-weight: 400;
+}
+.tape-index button[aria-pressed="true"] {
+  border-color: var(--ambar);
+  color: var(--ambar);
+}
+.tape-index button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 2px;
+}
+.tape-rail {
+  overflow: auto hidden;
+  padding: 0 var(--side) 1.75rem;
+  scroll-padding-inline: calc(var(--side) + 12px);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.tape-case {
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  border: 12px solid #6d3121;
+  border-color: #a5593a #57251d #57251d #8f4a2c;
+  border-radius: 6px;
+  background: linear-gradient(#130717, #26102b);
+  box-shadow: 0 30px 40px -22px #05010f, inset 0 14px 24px #05010fb3;
+}
+/* Montante de madeira entre um ano e outro. */
+.tape-bay + .tape-bay {
+  border-left: 12px solid #6d3121;
+  box-shadow: inset 12px 0 16px -10px #05010f;
+}
+.tape-bay h3 {
+  height: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+/* Plaquinha de latão; acompanha a rolagem dentro do próprio ano. */
+.tape-bay h3 span {
+  position: sticky;
+  z-index: 2;
+  left: calc(var(--side) + 14px);
+  display: block;
+  width: max-content;
+  margin-left: 14px;
+  padding: 0.35rem 0.8rem 0.4rem;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(#ffd79c, #d99a4e);
+  color: #2a1208;
+  box-shadow: 0 6px 10px -4px #05010f;
+}
+.tape-bay ul {
+  display: grid;
+  height: 100%;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(var(--half), var(--tape));
+}
+.tape-bay li {
+  display: flex;
+  scroll-snap-align: start;
+}
+.tape,
+.tape-bay .tape-gap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.tape-box {
+  position: relative;
+  display: block;
+  margin: 2.9rem 14px 0;
+}
+.tape-gap .tape-box {
+  flex: 1;
+}
+.tape-gap .tape-cassette {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  height: min(100%, 4.2rem);
+}
+.tape-cassette {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  width: 92%;
+  height: 34%;
+  transition: translate 0.7s var(--soft);
+}
+.tape-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Caixa da fita, com a lombada à esquerda. */
+.tape-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-left: 11px solid #5b35a5;
+  border-radius: 2px 4px 0 0;
+  aspect-ratio: 16 / 9;
+  background: #160a2a;
+  box-shadow: 0 -1px #ffffff2b, 10px 0 18px -12px #05010f;
+}
+.tape[aria-current] .tape-cover {
+  border-left-color: var(--ambar);
+}
+.tape[aria-current] .tape-cassette {
+  translate: 0 -46%;
+}
+/* Frente da tábua, onde ficam o título e a etiqueta com a data. */
+.tape-front {
+  display: grid;
+  align-content: space-between;
+  gap: 0.35rem;
+  height: 5.6rem;
+  padding: 0.55rem 14px 0.6rem;
+  border-top: 3px solid #c9794a;
+  background: var(--wood);
+}
+.tape-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #fbf3e8;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tape-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+.tape-date time {
+  padding: 0.05rem 0.5rem;
+  border-radius: 3px;
+  background: #fbf3e8;
+  color: #2a1208;
+  font-weight: 600;
+}
+.tape-date b {
+  color: #ffd79c;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .tape:hover .tape-cassette {
+    translate: 0 -72%;
+  }
+  .tape-index button:hover {
+    color: #fbf3e8;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tape[data-playing] .tape-reel {
+    animation: tape-spin 3s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-cassette {
+    transition: none;
+  }
+}
+@keyframes tape-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (min-width: 640px) {
+  .tape-wall {
+    --tape: 41vw;
+    --side: clamp(2rem, 4vw, 5rem);
+  }
+}
+/* Tela deitada: a fita encolhe para as duas fileiras caberem na altura. */
+@media (min-aspect-ratio: 5/4) {
+  .tape-wall {
+    --tape: min(24rem, 21.5vw, (100svh - 520px) * 0.888 + 28px);
+  }
+}
+/* Tela deitada e baixa: uma fileira só. */
+@media (min-aspect-ratio: 5/4) and (max-height: 719px) {
+  .tape-wall {
+    --tape: min(34vw, (100svh - 330px) * 1.777 + 28px);
+  }
+  .tape-bay ul {
+    grid-template-columns: repeat(var(--n), var(--tape));
+  }
+  .tape-gap {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .page-hero::after {
+    background: linear-gradient(#0f062480, transparent 18% 40%, #0f0624c7 70%, #0f0624e6);
+  }
+  /* O texto dos serviços começa no alto, em cima da bancada. */
+  .page-hero[data-place="studio"]::after {
+    background: linear-gradient(#0f062480, transparent 14% 24%, #0f0624bf 48%, #0f0624e0 75%);
+  }
+}
+@media (min-width: 640px) {
+  .stacks ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 768px) {
+  .page-hero-text {
+    padding-inline: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  .reel {
+    grid-template-columns: 1.7fr 1fr;
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    align-items: center;
+  }
+  .reels li:nth-child(even) .reel {
+    grid-template-columns: 1fr 1.7fr;
+  }
+  .reels li:nth-child(even) .reel-text {
+    order: -1;
+  }
+  /* Janela baixa: o quadro encolhe para o filme caber na tela. */
+  .reel-strip {
+    max-width: calc((100svh - 190px) * 1.68);
+    margin-inline: auto;
+  }
+  /* Na foto, a mão fica à esquerda e o tecido escuro à direita. */
+  .page-hero[data-place="hands"]::after {
+    background: linear-gradient(#0f062480, transparent 22%), radial-gradient(72% 92% at 100% 100%, #0f0624f2, #0f0624b8 46%, transparent 78%);
+  }
+  .page-hero[data-place="hands"] .page-hero-text {
+    padding-left: max(3rem, 52%);
+  }
+  .page-hero[data-place="hands"] h1 {
+    font-size: clamp(2.8rem, min(6vw, 13svh), 6.5rem);
+  }
+  .film-sheet {
+    grid-template-columns: 1.75fr 1fr;
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+  .works-item {
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .works > li:nth-child(even) .works-text {
+    order: 1;
+  }
+  .works > li:nth-child(even) .works-item {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .stacks section {
+    grid-template-columns: 15rem 1fr;
+    gap: 3rem;
+  }
+  .stacks h2 {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+  }
+}
+/* Janela baixa: dois quadros lado a lado para o serviço caber em uma tela. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .easel ul[data-count="2"] li {
+    grid-column: auto;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .works h2 path {
+    stroke-dasharray: 1;
+    animation: brush 1s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 32%;
+  }
+  .place-stage {
+    animation: hero-settle 2.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+    transform: translate(calc(var(--lean-x, 0) * -1.6%), calc(var(--lean-y, 0) * -1.6%));
+    transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* A arte sobe mais devagar que a página. */
+  .page-top .place {
+    animation: place-leave linear both;
+    animation-timeline: view();
+    animation-range: exit;
+  }
+  .place-dust i {
+    animation: place-dust calc(8s + var(--n) * 0.9s) linear calc(var(--n) * -2.3s) infinite;
+  }
+  .place-glow {
+    animation: place-glow 6s ease-in-out infinite alternate;
+  }
+  .place-notes i {
+    animation: place-note 1.7s ease-out;
+  }
+  .place-notes i:nth-child(2) {
+    --side: -34px;
+    animation-delay: 0.12s;
+  }
+  .place-notes i:nth-child(3) {
+    --side: 46px;
+    animation-delay: 0.26s;
+  }
+  /* Primeiro o lugar, inteiro; depois a sombra e o texto. */
+  .page-hero::after {
+    animation: hero-shade 1s ease-out 0.4s backwards;
+  }
+  /* Entrada só com CSS: o texto não espera o JavaScript. */
+  .page-top .page-hero .act.act {
+    opacity: 1;
+    animation: act-rise 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.55s + var(--i) * 100ms) backwards;
+  }
+  .page-top .page-hero .act.act-title {
+    animation-name: act-title;
+    animation-duration: 1.1s;
+  }
+}
+@keyframes brush {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hero-shade {
+  from { opacity: 0; }
+}
+@keyframes hero-settle {
+  from { scale: 1.06; }
+}
+@keyframes place-leave {
+  to { transform: translateY(16%); }
+}
+@keyframes place-dust {
+  20%, 70% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(46px, -170px); }
+}
+@keyframes place-glow {
+  from { opacity: 0.55; }
+}
+@keyframes place-note {
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--side, 14px), -110px) rotate(14deg); }
+}

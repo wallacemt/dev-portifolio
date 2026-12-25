@@ -1,0 +1,142 @@
+/* A janela em tela cheia. */
+.outlook {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #14052b;
+  color: #fbf3e8;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  cursor: grab;
+}
+.outlook::backdrop {
+  background: transparent;
+}
+.outlook:active {
+  cursor: grabbing;
+}
+.outlook[data-idle="true"] {
+  cursor: none;
+}
+/* 3:2 como a pintura, sempre maior que a tela: a sobra é o que se vê ao olhar para os lados. */
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(116vw, 174dvh);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+/* O reflexo da pintura de cada lado: na beirada, céu, horizonte e mar se encontram sem emenda. */
+.flank {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(100% - 1px)) scaleX(-1);
+}
+.flank:first-child {
+  transform: translateX(calc(-100% + 1px)) scaleX(-1);
+}
+.scene :is(img, canvas) {
+  object-fit: cover;
+  pointer-events: none;
+}
+.outlook > canvas {
+  pointer-events: none;
+}
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 9rem;
+  background: linear-gradient(transparent, #0a031acc);
+  pointer-events: none;
+}
+.bar {
+  position: absolute;
+  inset: auto clamp(12px, 1.6vw, 28px) max(clamp(12px, 2svh, 22px), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: clamp(0.4rem, 1.6vw, 0.9rem);
+}
+.bar p {
+  display: grid;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.bar b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bar .hint {
+  margin-inline: auto;
+  color: #fbf3e8c7;
+}
+.tool {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #f8ead62e;
+  border-radius: 50%;
+  background: #160a2ee6;
+  font-size: 1.25rem;
+  transition: border-color 0.4s, color 0.4s;
+}
+.tool:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .tool:hover {
+    border-color: #ffb865b3;
+    color: #ffb865;
+  }
+}
+@media (max-width: 720px) {
+  .bar .hint {
+    display: none;
+  }
+  .bar p {
+    margin-right: auto;
+  }
+}
+/* No celular os botões ocupam a linha toda: hora e tempo sobem. */
+@media (max-width: 480px) {
+  .bar {
+    justify-content: space-between;
+  }
+  .bar p {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 0.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outlook {
+    animation: arrive 0.75s ease-out 0.42s backwards;
+  }
+  .outlook[data-leaving="true"] {
+    opacity: 0;
+    transition: opacity 0.5s ease-in;
+  }
+  .bar,
+  .shade {
+    transition: opacity 0.8s, translate 0.8s;
+  }
+  .outlook[data-idle="true"] :is(.bar, .shade):not(:focus-within) {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes arrive {
+  from { opacity: 0; }
+}

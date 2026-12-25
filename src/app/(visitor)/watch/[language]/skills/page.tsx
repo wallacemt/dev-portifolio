@@ -1,75 +1,20 @@
-import { Metadata } from "next";
-import { Skills as SK } from "@/components/Visitor/Skills/Skills";
-import { SkillsContentSkeleton } from "@/components/Visitor/Skills/_components/skills-tabs-content-skeleton";
 import { Suspense } from "react";
-import {
-  generateMetadata as generateSEOMetadata,
-  getLanguageSpecificContent,
-  generateBreadcrumbStructuredData,
-} from "@/lib/seo-utils";
-import { getOwner } from "@/services/ownerApi";
+import { Skills } from "@/components/Visitor/Skills/Skills";
+import { PageWaiting } from "@/components/Visitor/Page/PageHero";
 import { StructuredData } from "@/components/Visitor/SEO/StructuredData";
-import { getSiteURL } from "@/lib/axios";
+import { breadcrumbStructuredData, pageMetadata } from "@/lib/seo-utils";
 
-interface SkillProps {
-  params: Promise<{ language: string }>;
-}
+export const revalidate = 60;
+export { onFirstVisit as generateStaticParams } from "@/lib/on-first-visit";
+export const generateMetadata = pageMetadata("skills");
 
-export async function generateMetadata({ params }: { params: Promise<{ language: string }> }): Promise<Metadata> {
+export default async function Page({ params }: { params: Promise<{ language: string }> }) {
   const { language } = await params;
-
-  try {
-    const owner = await getOwner(language);
-    const content = getLanguageSpecificContent(language);
-    const baseUrl = getSiteURL();
-
-    return generateSEOMetadata(
-      {
-        title: `${content.skillsTitle} | ${owner.name} - ${owner.occupation}`,
-        description: `Conheça as habilidades técnicas de ${owner.name}. Tecnologias, linguagens de programação, frameworks e ferramentas de desenvolvimento.`,
-        keywords: [
-          ...content.keywords,
-          "habilidades",
-          "skills",
-          "tecnologias",
-          "linguagens programação",
-          "frameworks",
-          "ferramentas desenvolvimento",
-          "competências técnicas",
-          owner.name.toLowerCase(),
-        ],
-        canonicalUrl: `${baseUrl}/watch/${language}/skills`,
-        author: owner.name,
-        language,
-        ogImage: `${baseUrl}/og-image-skills-${language === "pt" ? "pt" : "en"}.png`,
-      },
-      owner
-    );
-  } catch{
-    const content = getLanguageSpecificContent(language);
-    return generateSEOMetadata({
-      title: `${content.skillsTitle} | ${content.siteName}`,
-      description: `Habilidades técnicas em desenvolvimento web, tecnologias e ferramentas de programação.`,
-      keywords: [...content.keywords, "habilidades", "skills", "tecnologias"],
-      language,
-    });
-  }
-}
-
-export default async function Skills({ params }: SkillProps) {
-  const { language } = await params;
-  const baseUrl = getSiteURL();
-  const content = getLanguageSpecificContent(language);
-  const breadcrumbData = generateBreadcrumbStructuredData([
-    { name: content.homeTitle, url: `${baseUrl}/watch/${language}` },
-    { name: content.skillsTitle, url: `${baseUrl}/watch/${language}/skills` },
-  ]);
-
   return (
     <>
-      <StructuredData data={breadcrumbData} />
-      <Suspense fallback={<SkillsContentSkeleton />}>
-        <SK language={language} />
+      <StructuredData data={breadcrumbStructuredData(language, "skills")} />
+      <Suspense fallback={<PageWaiting />}>
+        <Skills language={language} />
       </Suspense>
     </>
   );

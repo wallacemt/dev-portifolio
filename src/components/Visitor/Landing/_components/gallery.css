@@ -1,0 +1,415 @@
+/* Além do código: salas com quadros pintados que se abrem. */
+.gallery {
+  position: relative;
+  display: grid;
+  gap: clamp(0.9rem, 2.4svh, 1.6rem);
+  min-width: 0;
+}
+.gallery-rooms {
+  min-width: 0;
+}
+.gallery-doors {
+  display: flex;
+  gap: 0.1rem;
+  overflow: auto hidden;
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+.gallery-doors button {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 52px;
+  padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+  color: #fbf3e8c4;
+  font-weight: 600;
+  transition: color 0.4s;
+}
+.gallery-doors img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  opacity: 0.65;
+  transition: opacity 0.4s, transform 0.6s var(--soft);
+}
+.gallery-doors small {
+  color: #d9b8ff;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* Arco de violino sob a sala aberta. */
+.gallery-doors button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.4rem 2px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a8713a, var(--ambar) 30%, #fbf3e8);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--soft);
+}
+.gallery-doors button[aria-pressed="true"] {
+  color: #fbf3e8;
+}
+.gallery-doors button[aria-pressed="true"]::after {
+  transform: none;
+}
+.gallery-doors button[aria-pressed="true"] img {
+  opacity: 1;
+  transform: rotate(-6deg) scale(1.12);
+}
+.gallery-doors button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: -2px;
+}
+
+.gallery-wall {
+  display: flex;
+  gap: 0.75rem;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+.gallery-wall::-webkit-scrollbar,
+.gallery-doors::-webkit-scrollbar {
+  display: none;
+}
+.gallery-wall[hidden] {
+  display: none;
+}
+.canvas {
+  position: relative;
+  flex: 0 0 min(74vw, 300px);
+  height: clamp(300px, 52svh, 460px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1d0b3e;
+  box-shadow: 0 26px 40px -26px #05010f;
+  isolation: isolate;
+  scroll-snap-align: center;
+}
+.canvas-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.canvas-art img {
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+.canvas-art[data-object="true"] {
+  background: radial-gradient(90% 70% at 50% 30%, #6a35a8, #1d0b3e);
+}
+.canvas-art[data-object="true"] img {
+  padding: 12% 12% 45%;
+  object-fit: contain;
+}
+.canvas-spine {
+  display: none;
+}
+.canvas-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5.5rem 1.15rem 1.1rem;
+  background: linear-gradient(transparent, #12042bcc 38%, #12042bf5);
+  color: #fbf3e8;
+}
+.canvas-label h3 {
+  font-size: 1.6rem;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.canvas-now {
+  margin-bottom: 0.3rem;
+  color: var(--ambar);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.canvas-byline {
+  margin-top: 0.3rem;
+  color: #d9b8ff;
+  font-size: 0.9rem;
+}
+.canvas-note {
+  margin-top: 0.55rem;
+  font-size: 0.925rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.canvas-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-size: 0.925rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #d9b8ff99;
+  text-underline-offset: 4px;
+}
+/* No celular o Spotify abre no aplicativo; na tela grande, toca aqui. */
+.canvas-play {
+  display: none;
+}
+.canvas-more .canvas-art {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  rotate: -7deg;
+  scale: 1.32;
+}
+.canvas-more .canvas-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0.55;
+}
+.canvas-label iframe {
+  width: 100%;
+  height: 80px;
+  margin-top: 0.7rem;
+  border: 0;
+  border-radius: 12px;
+}
+.gallery-pause {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .gallery-doors,
+  .gallery-wall {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .gallery-rooms {
+    padding-right: 3.5rem;
+  }
+  /* Todas as salas à vista: nada se esconde atrás do botão de pausa. */
+  .gallery-doors {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .gallery-doors button {
+    min-height: 44px;
+    gap: 0.3rem;
+    padding: 0 0.4rem 0 0.2rem;
+    font-size: 0.95rem;
+  }
+  .gallery-pause {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    padding: 0;
+  }
+  .canvas-play {
+    display: inline-flex;
+  }
+  .canvas-app {
+    display: none;
+  }
+  .gallery-wall {
+    gap: 0.5rem;
+    height: clamp(290px, 51svh, 500px);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .canvas {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 9rem;
+    height: 100%;
+    transition: flex-grow 0.9s var(--soft), max-width 0.9s var(--soft);
+  }
+  .canvas[data-open="true"] {
+    flex-grow: 7;
+    max-width: 30rem;
+  }
+  .canvas:only-child {
+    max-width: 34rem;
+  }
+  /* A pintura não estica com o quadro: a moldura é que se abre sobre ela. */
+  .canvas-art {
+    inset: 0 auto 0 50%;
+    width: max(100%, 25rem);
+    translate: -50% 0;
+    filter: brightness(0.62) saturate(0.8);
+    transition: filter 0.8s;
+  }
+  .canvas[data-open="true"] .canvas-art {
+    filter: none;
+  }
+  .canvas-spine {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 1.1rem;
+    color: #fbf3e8;
+    font-weight: 600;
+  }
+  .canvas-spine span {
+    max-height: 85%;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 8px #05010f, 0 0 2px #05010f;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+  }
+  .canvas-spine:focus-visible {
+    outline: 3px solid var(--ambar);
+    outline-offset: -4px;
+  }
+  .canvas[data-open="true"] .canvas-spine span {
+    opacity: 0;
+  }
+  .canvas-label {
+    /* Largura do quadro aberto: o texto não quebra diferente durante a abertura. */
+    width: min(30rem, 62vw);
+    padding-right: 1.6rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0s 0.3s;
+  }
+  .canvas[data-open="true"] .canvas-label {
+    max-width: 100%;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.6s 0.35s;
+  }
+  .canvas-label h3 {
+    font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  }
+  .canvas-label::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--ambar);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-wall:not([hidden]) .canvas {
+    animation: canvas-in 0.8s var(--soft) calc(var(--n) * 55ms) backwards;
+  }
+  .canvas[data-open="true"] .canvas-art img {
+    animation: canvas-pan 14s ease-in-out infinite alternate;
+  }
+  .gallery[data-running="true"] .canvas[data-open="true"] .canvas-label::after {
+    animation: canvas-hold var(--hold) linear;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .canvas-art,
+  .canvas-label {
+    transition: none !important;
+  }
+}
+@media (scripting: none) {
+  .gallery-wall[hidden] {
+    display: flex;
+  }
+  .gallery-rooms,
+  .gallery-pause {
+    display: none;
+  }
+}
+@keyframes canvas-in {
+  from { opacity: 0; transform: translateY(26px) rotate(1.2deg); }
+}
+@keyframes canvas-pan {
+  to { scale: 1.07; translate: 0 -1.5%; }
+}
+@keyframes canvas-hold {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+
+/* Meus desenhos: a porta mostra um deles e o desenho inteiro abre por cima da página. */
+.gallery-doors .gallery-portrait {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 45% 38%;
+}
+.drawing {
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: #fbf3e8;
+}
+.drawing::backdrop {
+  background: #0b0320e6;
+}
+.drawing figure {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.drawing img {
+  width: auto;
+  height: auto;
+  max-width: 92vw;
+  max-height: calc(100svh - 8.5rem);
+  border-radius: 4px;
+  box-shadow: 0 30px 60px -20px #05010f;
+}
+.drawing figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  text-align: center;
+}
+/* Largura e altura iguais: sem isso o botão vira uma elipse. */
+.drawing .btn-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+}
+.drawing figcaption p {
+  color: #d9b8ff;
+}
+.drawing figcaption strong {
+  display: block;
+  color: #fbf3e8;
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+.drawing-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawing[open] img {
+    animation: drawing-in 0.5s var(--soft, ease-out);
+  }
+}
+@keyframes drawing-in {
+  from { opacity: 0; transform: translateY(14px); }
+}

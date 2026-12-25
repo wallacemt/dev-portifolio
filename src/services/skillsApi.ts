@@ -1,17 +1,11 @@
 import { API, ownerId, setupAuth, SimpleResponse } from "@/lib/axios";
+import { publicGet } from "@/lib/public-api";
 import type { SkillFormData } from "@/lib/validations/skills";
 import type { Skill, SkillResponse } from "@/types/skills";
 
 export const getSkills = async (language = "pt", page = 1, limit = 5): Promise<SkillResponse> => {
   try {
-    const queryParams = new URLSearchParams();
-
-    queryParams.set("language", language);
-    queryParams.set("page", String(page));
-    queryParams.set("limit", String(limit));
-
-    const response = await API.get(`/skills/owner/${ownerId}?${queryParams.toString()}`);
-    return response.data as SkillResponse;
+    return await publicGet<SkillResponse>(`/skills/owner/${ownerId}`, { language, page, limit });
   } catch (error) {
     throw error;
   }
@@ -19,8 +13,7 @@ export const getSkills = async (language = "pt", page = 1, limit = 5): Promise<S
 
 export const getSkillNotFilter = async (language = "pt"): Promise<SkillResponse> => {
   try {
-    const response = await API.get(`/skills/owner/${ownerId}?pagination=false&language=${language}`);
-    return response.data as SkillResponse;
+    return await publicGet<SkillResponse>(`/skills/owner/${ownerId}`, { pagination: false, language });
   } catch (error) {
     throw error;
   }

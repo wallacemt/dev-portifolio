@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { interestSchema, interestToForm, interestToPayload, spotifyEmbed } from "../src/lib/validations/interest";
+import { interestSchema, interestToForm, interestToPayload } from "../src/lib/validations/interest";
+import { spotifyEmbed } from "../src/lib/spotify";
 
 const ID = "37i9dQZF1DXcBWIGoYBM5M";
 

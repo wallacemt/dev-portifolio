@@ -1,24 +1,8 @@
-import Script from "next/script";
-
-interface StructuredDataProps {
-  data: unknown | unknown[];
-}
-
-export function StructuredData({ data }: StructuredDataProps) {
-  const jsonLd = Array.isArray(data) ? data : [data];
-
-  return (
-    <>
-      {jsonLd.map((item, index) => (
-        <Script
-          key={index}
-          id={`structured-data-${index}`}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(item),
-          }}
-        />
-      ))}
-    </>
-  );
-}
+/** Dados que os buscadores leem. Vão no HTML do servidor; o `<` escapado impede que um texto feche a tag. */
+export const StructuredData = ({ data }: { data: object | object[] }) => (
+  <>
+    {[data].flat().map((item, index) => (
+      <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(item).replace(/</g, "\\u003c") }} />
+    ))}
+  </>
+);

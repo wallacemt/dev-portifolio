@@ -1,10 +1,10 @@
+import { publicGet } from "@/lib/public-api";
 import { API, ownerId, setupAuth, SimpleResponse } from "@/lib/axios";
 import type { FormationPayload } from "@/lib/validations/formations";
 import { Formation, FormationResponse } from "@/types/formations";
 export const getFormations = async (language: string = "pt"): Promise<FormationResponse> => {
   try {
-    const response = await API.get<FormationResponse>(`/formations/owner/${ownerId}?language=${language}`);
-    return response.data;
+    return await publicGet<FormationResponse>(`/formations/owner/${ownerId}`, { language });
   } catch (error) {
     throw error;
   }

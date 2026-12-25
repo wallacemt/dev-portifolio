@@ -1,0 +1,315 @@
+/* A rádio: um disco que a pessoa põe onde quiser; o cartão da faixa sai de trás dele. `--y` vem do dock.ts. */
+.radio {
+  --edge: clamp(12px, 1.6vw, 28px);
+  position: fixed;
+  z-index: 46;
+  top: calc(84px + var(--y) * (100svh - 146px));
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+}
+.radio[data-side="right"] {
+  right: var(--edge);
+  left: auto;
+  flex-direction: row-reverse;
+}
+.radio[data-dragging] {
+  z-index: 60;
+}
+.radio-disc {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.radio[data-dragging] .radio-disc,
+.radio[data-dragging] .radio-disc button {
+  cursor: grabbing;
+}
+.radio-disc button {
+  transition: scale 0.35s var(--soft);
+}
+.radio[data-dragging] .radio-disc button {
+  scale: 1.12;
+}
+/* Escondida, sobra uma aba na borda da tela. */
+.radio[data-hidden] {
+  --edge: 0px;
+}
+.radio-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 44px;
+  height: 48px;
+  border: 1px solid #fbf3e82e;
+  border-left: 0;
+  border-radius: 0 16px 16px 0;
+  background: #160a2ee6;
+  color: #fbf3e8c7;
+  transition: color 0.3s;
+}
+.radio[data-side="right"] .radio-tab {
+  flex-direction: row-reverse;
+  border-width: 1px 0 1px 1px;
+  border-radius: 16px 0 0 16px;
+}
+.radio[data-on="true"] .radio-tab {
+  color: var(--ambar);
+}
+.radio-tab:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: -4px;
+}
+.radio-card {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-left: -24px;
+  padding: 0 6px 0 34px;
+  border: 1px solid #fbf3e81f;
+  border-radius: 0 99px 99px 0;
+  background: #160a2ef2;
+  box-shadow: 0 12px 28px -16px #05010f;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-14px);
+  transition: opacity 0.35s, transform 0.6s var(--soft), visibility 0s 0.6s;
+}
+.radio-disc {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.radio-card p {
+  display: grid;
+  max-width: min(13rem, 46vw);
+  margin-right: 6px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.radio-card :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.radio-card b {
+  font-weight: 600;
+}
+.radio-card span {
+  color: #fbf3e8b3;
+}
+.radio-card .radio-live {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+  color: var(--ambar);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.radio-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: on-air 2.4s ease-in-out infinite;
+}
+@keyframes on-air {
+  50% {
+    opacity: 0.3;
+  }
+}
+.radio-card button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border-radius: 99px;
+  color: #fbf3e8c7;
+  transition: color 0.3s;
+}
+.radio-card button:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: -4px;
+}
+.radio[data-shown="true"] .radio-card,
+.radio:focus-within:not([data-dragging]) .radio-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .radio:hover:not([data-dragging]) .radio-card {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .radio-card button:hover {
+    color: var(--ambar);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio-card {
+    transition: none;
+  }
+  .radio-live i {
+    animation: none;
+  }
+}
+@media (scripting: none) {
+  .radio {
+    display: none;
+  }
+}
+/* O cartão abre a lista do que já tocou. */
+.radio-card > p > a {
+  display: grid;
+  min-width: 0;
+  transition: color 0.3s;
+}
+.radio-card :is(a, button):focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: -2px;
+}
+.radio-played {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  width: min(21rem, calc(100vw - 24px));
+  max-height: min(24rem, 60svh);
+  padding: 0.9rem 0.5rem 0.5rem;
+  overflow-y: auto;
+  border: 1px solid #fbf3e81f;
+  border-radius: 18px;
+  background: #160a2ef7;
+  box-shadow: 0 24px 50px -24px #05010f;
+  scrollbar-width: none;
+}
+.radio-played > p {
+  display: block;
+  max-width: none;
+  margin: 0 0 0.4rem;
+  padding-inline: 0.7rem;
+  color: #d9b8ff;
+}
+.radio-played li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+}
+.radio-played li a > span {
+  display: grid;
+  min-width: 0;
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+.radio-played li a svg {
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .radio-card a:hover {
+    color: var(--ambar);
+  }
+}
+@media (max-width: 480px) {
+  .radio-card > p {
+    max-width: 27vw;
+  }
+}
+
+/* Do lado direito, tudo espelhado. */
+.radio[data-side="right"] .radio-card {
+  margin: 0 -24px 0 0;
+  padding: 0 34px 0 14px;
+  border-radius: 99px 0 0 99px;
+}
+.radio[data-side="right"]:not([data-shown="true"], :hover, :focus-within) .radio-card {
+  transform: translateX(14px);
+}
+.radio[data-side="right"] .radio-played {
+  right: 0;
+  left: auto;
+}
+/* No alto da tela, o painel abre para baixo. */
+.radio[data-down] .radio-played {
+  top: calc(100% + 12px);
+  bottom: auto;
+}
+.radio[data-dragging] .radio-card {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.radio-volume {
+  display: block;
+  padding: 0 0.7rem 0.9rem;
+  font-size: 0.78rem;
+}
+.radio-volume > span:first-child {
+  color: #d9b8ff;
+}
+.radio-volume > span + span {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: visible;
+}
+.radio-volume svg {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+.radio-volume output {
+  width: 1.75rem;
+  color: #fbf3e8;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.radio-volume input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+.radio-volume input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--ambar) var(--fill), #fbf3e833 0);
+}
+.radio-volume input::-moz-range-track {
+  height: 4px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--ambar) var(--fill), #fbf3e833 0);
+}
+.radio-volume input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 3px solid #160a2e;
+  border-radius: 50%;
+  background: #fbf3e8;
+  box-shadow: 0 0 0 1px var(--ambar);
+  appearance: none;
+}
+.radio-volume input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #160a2e;
+  border-radius: 50%;
+  background: #fbf3e8;
+}
+.radio-volume input:focus-visible {
+  outline: 2px solid var(--ambar);
+  border-radius: 12px;
+}

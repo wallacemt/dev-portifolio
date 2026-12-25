@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Award, BellRing, CheckCircle2, ChevronRight, Code, Languages, type LucideIcon, Sparkles, Wallet } from "lucide-react";
+import { Award, BellRing, CheckCircle2, ChevronRight, Code, Languages, type LucideIcon, MessageSquareQuote, Sparkles, Wallet } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminOverview } from "@/services/ownerApi";
 import type { AdminOverview } from "@/types/owner";
@@ -28,9 +28,10 @@ function projectsItem(rows: { id: string; title: string }[], one: string, many: 
 }
 
 function toItems(data: AdminOverview): Item[] {
-  const { newLeads, projects, heroMissing, translations, overdueCertifications: overdue, pricingReviewDue } = data;
+  const { newLeads, pendingReviews, projects, heroMissing, translations, overdueCertifications: overdue, pricingReviewDue } = data;
   return [
     ...(newLeads ? [{ icon: BellRing, title: count(newLeads, "contato novo", "contatos novos"), detail: "Ainda sem leitura", href: "/owner/leads" }] : []),
+    ...(pendingReviews ? [{ icon: MessageSquareQuote, title: count(pendingReviews, "avaliação para aprovar", "avaliações para aprovar"), detail: "Só aparecem no site depois do seu ok", href: "/owner/reviews" }] : []),
     ...(heroMissing.length ? [{ icon: Sparkles, title: "Topo da landing incompleto", detail: `Falta: ${heroMissing.map((field) => HERO_FIELDS[field] ?? field).join(", ")}`, href: "/owner/account?tab=hero" }] : []),
     ...projectsItem(projects.withoutDeployment, "projeto sem link do app", "projetos sem link do app"),
     ...projectsItem(projects.withoutScreenshots, "projeto sem capturas", "projetos sem capturas", "capturas"),

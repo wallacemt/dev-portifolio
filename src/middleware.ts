@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIP, getGeoLocation } from "@/lib/analytics-utils";
-import { isSupportedLanguage, resolveLanguageFromCountryCode } from "@/lib/geo-language";
+import { DEFAULT_LANGUAGE, isSupportedLanguage, resolveLanguageFromCountryCode } from "@/lib/geo-language";
 
 const LANGUAGE_COOKIE = "preferredLanguage";
 const LANGUAGE_MANUAL_COOKIE = "languageManuallySet";
@@ -38,6 +38,11 @@ export async function middleware(request: NextRequest) {
       sameSite: "lax",
       path: "/",
     });
+  } else if (/^\/watch(\/|$)/.test(pathname) && !isSupportedLanguage(pathname.split("/")[2])) {
+    // Idioma que não existe: a mesma página no idioma padrão, em vez de uma cópia com outro endereço.
+    const url = request.nextUrl.clone();
+    url.pathname = ["/watch", DEFAULT_LANGUAGE, ...pathname.split("/").slice(3)].join("/");
+    response = NextResponse.redirect(url, 308);
   } else if (pathname.startsWith("/owner")) {
     if (pathname === "/owner/auth" && token) {
       const url = request.nextUrl.clone();

@@ -26,7 +26,7 @@ export function SectionRetry({ message, retryLabel }: SectionRetryProps) {
       <button
         onClick={handleRetry}
         disabled={isRetrying}
-        className="px-4 py-2 bg-roxo600 text-white rounded hover:bg-roxo700 transition-colors disabled:opacity-50 cursor-pointer"
+        className="btn btn-outline"
       >
         {isRetrying ? "..." : retryLabel}
       </button>

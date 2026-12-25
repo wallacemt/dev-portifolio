@@ -1,0 +1,80 @@
+/* Barra de rolagem própria: só com mouse e JavaScript. No toque, vale a do sistema. */
+.scroll-string {
+  display: none;
+}
+@media (scripting: enabled) and (hover: hover) and (pointer: fine) {
+  html.visitor {
+    scrollbar-width: none;
+  }
+  html.visitor::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-string {
+    position: fixed;
+    z-index: 45;
+    top: 14px;
+    right: 0;
+    bottom: 14px;
+    display: block;
+    width: 24px;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .scroll-string[data-on="true"] {
+    opacity: 1;
+  }
+  .scroll-string[data-on="false"] {
+    pointer-events: none;
+  }
+  .scroll-string svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .scroll-string path {
+    fill: none;
+    stroke: #e6c79a;
+    stroke-width: 1.5;
+    stroke-opacity: 0.55;
+    transition: stroke-opacity 0.4s;
+  }
+  /* Trastes: uma marca por tela. */
+  .scroll-string i {
+    position: absolute;
+    left: 7px;
+    width: 10px;
+    height: 1.5px;
+    background: #fbf3e8;
+    opacity: 0.3;
+    transition: opacity 0.4s, scale 0.5s var(--soft);
+  }
+  /* Losango de madrepérola, como as marcações do braço do violino. */
+  .scroll-bead {
+    position: absolute;
+    left: 5px;
+    top: -13px;
+    width: 14px;
+    height: 26px;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(120deg, #ffe9c8, var(--ambar) 45%, #ffd9f2 80%, #c99bff);
+    pointer-events: none;
+    transition: scale 0.4s var(--soft);
+  }
+  .scroll-string:is(:hover, [data-held]) path {
+    stroke-opacity: 0.95;
+  }
+  .scroll-string:is(:hover, [data-held]) i {
+    opacity: 0.8;
+    scale: 1.5 1;
+  }
+  .scroll-string:is(:hover, [data-held]) .scroll-bead {
+    scale: 1.2;
+  }
+  body[data-scroll-locked] .scroll-string {
+    opacity: 0;
+  }
+}
