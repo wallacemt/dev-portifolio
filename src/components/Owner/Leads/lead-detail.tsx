@@ -1,14 +1,14 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { Archive, Check, Mail, MessageCircle, RotateCcw, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { Archive, Check, Mail, MailWarning, MessageCircle, RotateCcw, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { ARCHIVE_REASONS, formatRange, LEAD_KIND, LEAD_STATUS, leadLabel, replyLinks } from "@/lib/leads";
-import { deleteLead, getLead, retainLead, updateLeadStatus } from "@/services/leadsApi";
+import { deleteLead, getLead, resendLeadNotification, retainLead, updateLeadStatus } from "@/services/leadsApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Lead, LeadArchivedReason, LeadStatus } from "@/types/leads";
 import { ConfirmDialog, LoadError, selectClass } from "../owner-kit";
@@ -97,6 +97,20 @@ export function LeadDetail({ id, onClose, onChange }: { id: string; onClose: () 
       setPending(false);
     }
   };
+  const resend = async () => {
+    setPending(true);
+    try {
+      const { lead: updated } = await resendLeadNotification(id);
+      setData(updated);
+      if (updated.notifyStatus === "sent") toast.success("E-mails enviados");
+      else toast.error("O envio falhou de novo", { description: updated.notifyLastError ?? undefined });
+      onChange();
+    } catch (reason) {
+      toast.error(errorMessage(reason));
+    } finally {
+      setPending(false);
+    }
+  };
   const setStatus = (status: LeadStatus, message: string, reason?: LeadArchivedReason) => run(() => updateLeadStatus(id, status, reason), message);
 
   return (
@@ -131,6 +145,13 @@ export function LeadDetail({ id, onClose, onChange }: { id: string; onClose: () 
                 <Button variant="outline" disabled={pending} onClick={() => setStatus("replied", "Marcado como respondido")}><Check />Já respondi</Button>
               )}
             </div>
+            {lead.notifyStatus === "failed" && (
+              <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm">
+                <MailWarning className="size-5 shrink-0" aria-hidden />
+                <p className="min-w-0 flex-1">Um e-mail deste contato não saiu.{lead.notifyLastError && ` ${lead.notifyLastError}.`}</p>
+                <Button variant="outline" size="sm" disabled={pending} onClick={resend}>Reenviar</Button>
+              </div>
+            )}
             <LeadSections lead={lead} />
           </>}
         </div>
