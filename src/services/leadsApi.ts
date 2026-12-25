@@ -8,6 +8,8 @@ export const getLead = (id: string) => ownerRequest<Lead>("get", `/leads/private
 export const updateLeadStatus = (id: string, status: LeadStatus, archivedReason?: LeadArchivedReason) =>
   ownerRequest<LeadChanged>("put", `/leads/private/${id}/status`, { status, archivedReason });
 export const retainLead = (id: string) => ownerRequest<LeadChanged>("put", `/leads/private/${id}/retain`);
+/** Tenta de novo o que ainda não saiu: aviso ao dono e agradecimento. */
+export const resendLeadNotification = (id: string) => ownerRequest<LeadChanged>("post", `/leads/private/${id}/resend-notification`);
 export const deleteLead = (id: string) => ownerRequest<{ message: string }>("delete", `/leads/private/${id}/delete`);
 export const deleteLeadsByEmail = (email: string) => ownerRequest<{ deleted: number }>("delete", "/leads/private/by-email", { email });
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(getSiteURL()),
   title: "Wallace Santana",
   robots: { index: false, follow: true },
-  icons: { shortcut: "https://res.cloudinary.com/dg9hqvlas/image/upload/v1755800847/favicon_ih9jni.ico" },
+  icons: { shortcut: "/favicon.ico" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
