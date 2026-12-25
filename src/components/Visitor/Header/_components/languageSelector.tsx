@@ -2,6 +2,7 @@
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Language } from "@/types/utilis";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Flag } from "./flag";
 
 interface LanguageSelectorProps {
   translations: {
@@ -11,18 +12,21 @@ interface LanguageSelectorProps {
 
 export const LanguageSelector = ({ translations }: LanguageSelectorProps) => {
   const { language, setLenguage } = useLanguage();
+  const current = language in translations ? language : "pt";
+  const name = translations[current]?.nativeName;
   return (
-    <Select value={language} onValueChange={setLenguage} defaultValue={language}>
+    <Select value={current} onValueChange={setLenguage}>
       <SelectTrigger
-        aria-label="Language"
-        className="w-[74px] rounded-full border border-[#fbf3e833] bg-transparent px-3 text-sm transition-colors duration-500 hover:border-[#ffb86599]"
+        aria-label={`Language: ${name}`}
+        data-tip={name}
+        className="rounded-full border border-[#fbf3e833] bg-transparent px-3 transition-colors duration-500 hover:border-[#ffb86599]"
       >
-        <SelectValue placeholder="PT" defaultValue={language in translations ? language : "pt"} />
+        <SelectValue><Flag code={current} /></SelectValue>
       </SelectTrigger>
-      <SelectContent>
-        {Object.entries(translations).map(([code, lang]) => (
-          <SelectItem key={lang.nativeName} value={code} className="capitalize">
-            {code.toUpperCase()}
+      <SelectContent className="min-w-0">
+        {Object.entries(translations).map(([code, { nativeName }]) => (
+          <SelectItem key={code} value={code} textValue={nativeName} aria-label={nativeName} lang={code} data-tip={nativeName} className="min-h-9 cursor-pointer">
+            <Flag code={code} />
           </SelectItem>
         ))}
       </SelectContent>

@@ -72,19 +72,55 @@
 }
 /* O retrato do Olavo, em porta-retrato de madeira, ao lado da cama. */
 .keepsake {
+  position: relative;
   width: clamp(92px, 11vw, 140px);
+  rotate: -2.5deg;
+  transition: rotate 0.6s var(--soft), translate 0.6s var(--soft);
+}
+/* A ponta da carta atrás do quadro avisa que há algo ali. */
+.keepsake-letter {
+  position: absolute;
+  right: -13px;
+  bottom: 14px;
+  width: 74%;
+  aspect-ratio: 3 / 2;
+  border-radius: 3px;
+  background:
+    linear-gradient(to bottom right, transparent 49%, #b98a55 50% 51%, transparent 52%) 0 0 / 50% 60% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, #b98a55 50% 51%, transparent 52%) 100% 0 / 50% 60% no-repeat,
+    #ecd3a4;
+  rotate: 9deg;
+  transition: translate 0.6s var(--soft), rotate 0.6s var(--soft);
+}
+.keepsake-frame {
+  position: relative;
+  display: block;
   padding: 7px 7px 0;
   border-radius: 3px;
   background: linear-gradient(135deg, #a8713a, #6b3f1f 55%, #8a5a2c);
   box-shadow: 0 20px 26px -16px #05010f, inset 0 0 0 1px #ffffff26;
-  rotate: -2.5deg;
 }
 .keepsake img {
   width: 100%;
   height: auto;
   box-shadow: 0 0 0 1px #2a1207;
 }
-.keepsake figcaption {
+.keepsake:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 6px;
+}
+@media (hover: hover) {
+  .keepsake:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+  .keepsake:hover .keepsake-letter {
+    translate: 10px -6px;
+    rotate: 14deg;
+  }
+}
+.keepsake-frame > .font-principal {
+  display: block;
   padding-block: 0.2rem 0.3rem;
   color: #ffe9c4;
   font-size: 1.05rem;

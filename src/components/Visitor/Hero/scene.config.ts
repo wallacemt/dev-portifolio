@@ -66,8 +66,32 @@ export const OBJECTS: SceneObject[] = [
   { id: "easel", rect: { x: 1374, y: 420, w: 162, h: 250 } },
 ];
 
-/** Folha presa na tela do cavalete; os desenhos já vêm na perspectiva dela (drawings.ts). */
-export const EASEL_SHEET: Rect = { x: 1384, y: 422, w: 152, h: 246 };
+/**
+ * Imagem colada em um objeto inclinado da pintura. `clip` são os cantos do objeto dentro de `rect`;
+ * `box` é a folha por baixo, posta de lado por `matrix`. Tudo em % para valer em qualquer tamanho.
+ */
+export interface Sheet {
+  rect: Rect;
+  clip: string;
+  box: { left: string; top: string; width: string; height: string };
+  matrix: string;
+}
+/** Tela do cavalete. O 0,68 achata o desenho: ela está virada para o lado. */
+export const EASEL_SHEET: Sheet = {
+  rect: { x: 1384, y: 422, w: 152, h: 246 },
+  clip: "polygon(30.4% 3.4%, 100% 1.5%, 100% 22.5%, 78% 98.7%, 3.3% 93.1%)",
+  box: { left: "29.2%", top: "-1.4%", width: "117.2%", height: "99.1%" },
+  matrix: "matrix(0.68, 0.0268, -0.1826, 1, 0, 0)",
+};
+/** Tela do computador. */
+export const SCREEN_SHEET: Sheet = {
+  rect: { x: 1163, y: 461, w: 191.5, h: 123.5 },
+  clip: "polygon(3.6% 3.4%, 99.2% 0.9%, 97.4% 99.1%, 0.8% 97%)",
+  box: { left: "2.4%", top: "0.6%", width: "98%", height: "99%" },
+  matrix: "matrix(1, -0.0019, -0.0384, 1, 0, 0)",
+};
+/** Estilos de quem corta e de quem inclina. */
+export const lay = ({ rect, clip, box, matrix }: Sheet) => ({ outer: { ...place(rect), clipPath: clip }, inner: { ...box, transform: matrix } });
 
 /** Relógio digital apoiado no parapeito. */
 export const CLOCK: Rect = { x: 978, y: 447, w: 122, h: 57.7 };

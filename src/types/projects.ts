@@ -18,6 +18,9 @@ export interface Project {
   previewImage: string;
   /** Optional clean logo/icon, preferred over previewImage in compact cards (e.g. landing highlights). */
   logoUrl?: string | null;
+  /** Página de apresentação, quando não é a do app. Ausentes se o backend ainda for o anterior. */
+  landing?: string | null;
+  landingImage?: string | null;
   lastUpdate?: string | Date | null;
   /** ISO date the project was created. Sent by the backend alongside `dateLabelKey: "addedAt"`. */
   createdAt?: string | null;
@@ -67,6 +70,7 @@ export interface ProjectAdd {
   techs: string[];
   screenshots: string[];
   deployment: string;
+  landing?: string;
   backend?: string;
   frontend?: string;
   previewImage: string;

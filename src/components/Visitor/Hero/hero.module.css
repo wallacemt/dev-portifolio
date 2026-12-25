@@ -174,12 +174,86 @@
   pointer-events: none;
   filter: brightness(calc(0.94 - var(--night) * 0.3)) sepia(0.14) saturate(calc(1 - var(--night) * 0.15));
 }
+.sheet > span,
+.screen > span {
+  position: absolute;
+  transform-origin: 0 0;
+}
 .sheet img {
+  object-fit: cover;
   opacity: 0;
   transition: opacity 0.6s;
 }
 .sheet img[data-visible="true"] {
   opacity: 1;
+}
+
+/* O navegador aberto no computador: a tela tem luz própria e à noite quase não escurece. */
+.screen {
+  position: absolute;
+  container-type: inline-size;
+  pointer-events: none;
+  filter: brightness(calc(0.94 - var(--night) * 0.1)) saturate(0.95);
+}
+.screen > span {
+  display: flex;
+  flex-direction: column;
+}
+.screen > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffd9a326, transparent 34%);
+}
+.browser {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.6cqw;
+  height: 8.6cqw;
+  padding-inline: 4cqw 3cqw;
+  background: #2b2036;
+}
+.browser i {
+  width: 2.3cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6b5e;
+}
+.browser i:nth-child(2) { background: #ffbe4a; }
+.browser i:nth-child(3) { background: #4fc96b; }
+.browser b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin-left: 1.5cqw;
+  padding-inline: 3cqw;
+  border-radius: 3cqw;
+  background: #fbf3e81f;
+  color: #fbf3e8d9;
+  font-size: 3.9cqw;
+  font-weight: 500;
+  line-height: 5.8cqw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.webpage {
+  position: relative;
+  flex: 1;
+  background: #1b1026;
+}
+.webpage img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    animation: boot 0.9s ease-out 0.5s backwards;
+  }
+}
+@keyframes boot {
+  0% { opacity: 0; filter: brightness(2.4) blur(3px); }
+  45% { opacity: 1; }
 }
 
 .record {

@@ -1,11 +1,11 @@
 "use client";
-import { ArrowsOutIcon, ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { ArrowsOutIcon, ArrowUpRightIcon, InstagramLogoIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { spotifyEmbed } from "@/lib/spotify";
-import type { DrawingsTexts, PublicInterests } from "@/services/interestsPublic";
+import { DRAWINGS_PROFILE, type DrawingsTexts, type LabeledDrawing } from "@/services/drawings";
+import type { PublicInterests } from "@/services/interestsPublic";
 import type { InterestCategory, PublicInterest } from "@/types/interest";
-import { DRAWINGS, drawingSrc } from "../../drawings";
 import { isSoundOn, lampClick } from "../../Hero/scene-audio";
 import { stop } from "../../Radio/radio";
 import { artOf, CATEGORY_OBJECT, CATEGORY_ORDER } from "../interest-art";
@@ -27,22 +27,26 @@ const GLIMPSE = 4;
 const glimpse = (items: PublicInterest[], everything: PublicInterest[]) =>
   [...new Set([...items, ...everything].map(({ title }) => artOf(title)).filter((art): art is string => Boolean(art)))].slice(0, GLIMPSE);
 
-/** Só aparece se o frontend subir antes do backend que traz `interests.drawings`. */
-const DRAWINGS_FALLBACK: DrawingsTexts = { title: "Meus desenhos", technique: "Desenho meu, em lápis de cor", view: "Ver o desenho inteiro", previous: "Desenho anterior", next: "Próximo desenho", close: "Fechar" };
-
 type RoomId = InterestCategory | "drawings";
 /** `slides` conta os quadros da parede; nas salas de interesses, o último é o "E mais…". */
 type Room = { category: RoomId; slides: number };
+interface Props extends PublicInterests {
+  /** Os mais recentes do Instagram; vazia, a sala não aparece. */
+  drawings: LabeledDrawing[];
+  drawingsTexts: DrawingsTexts;
+  pauseLabel: string;
+  playLabel: string;
+}
 type InterestRoom = Room & { category: InterestCategory; items: PublicInterest[] };
 
 /** Parede de quadros: cada categoria é uma sala; o quadro escolhido se abre e os outros viram lombada. */
-export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLabel, playLabel }: PublicInterests & { pauseLabel: string; playLabel: string }) {
+export function BeyondCodeSection({ now, favorites, others = [], texts, drawings, drawingsTexts, pauseLabel, playLabel }: Props) {
   // O que está em andamento vem primeiro na sua sala.
   const walls: InterestRoom[] = CATEGORY_ORDER.map((category) => ({ category, items: [...now, ...favorites, ...others].filter((item) => item.category === category) }))
     .filter(({ items }) => items.length)
     .map((wall) => ({ ...wall, slides: wall.items.length + 1 }));
-  const rooms: Room[] = [{ category: "drawings", slides: DRAWINGS.length }, ...walls];
-  const [room, setRoom] = useState<RoomId>("drawings");
+  const rooms: Room[] = [...(drawings.length ? [{ category: "drawings" as const, slides: drawings.length }] : []), ...walls];
+  const [room, setRoom] = useState<RoomId>(rooms[0].category);
   const [open, setOpen] = useState(0);
   const [auto, setAuto] = useState(true);
   const [held, setHeld] = useState(false);
@@ -52,8 +56,7 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
   const root = useRef<HTMLDivElement>(null);
   const everything = [...now, ...favorites, ...others];
   const andMore = texts.andMore ?? "E mais…";
-  const drawings = texts.drawings ?? DRAWINGS_FALLBACK;
-  const nameOf = (category: RoomId) => (category === "drawings" ? drawings.title : (texts.categories?.[category] ?? category));
+  const nameOf = (category: RoomId) => (category === "drawings" ? drawingsTexts.title : (texts.categories?.[category] ?? category));
   const position = rooms.findIndex(({ category }) => category === room);
   const running = auto && !held && visible && !playing && viewing === null;
 
@@ -115,7 +118,7 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
             {rooms.map(({ category, slides }) => (
               <button key={category} type="button" aria-pressed={category === room} onClick={() => enter(category)}>
                 {category === "drawings" ? (
-                  <Image src={drawingSrc(DRAWINGS[0].id)} alt="" width={72} height={72} className="gallery-portrait" />
+                  <Image src={drawings[0].image} alt="" width={72} height={72} className="gallery-portrait" />
                 ) : (
                   <Image src={CATEGORY_OBJECT[category]} alt="" width={72} height={72} />
                 )}
@@ -125,13 +128,13 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
             ))}
           </div>
         </div>
-        <ul className="gallery-wall act" hidden={room !== "drawings"} aria-label={drawings.title} style={{ "--i": 4 } as CSSProperties} data-lenis-prevent-horizontal onTouchStart={(event) => { from.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - from.current)}>
-          {DRAWINGS.map(({ id, title, from: series }, index) => {
+        <ul className="gallery-wall act" hidden={room !== "drawings"} aria-label={drawingsTexts.title} style={{ "--i": 4 } as CSSProperties} data-lenis-prevent-horizontal onTouchStart={(event) => { from.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - from.current)}>
+          {drawings.map(({ id, title, date, image, permalink }, index) => {
             const isOpen = index === open;
             return (
               <li key={id} className="canvas" data-open={isOpen} style={{ "--n": index } as CSSProperties} onPointerEnter={(event) => event.pointerType === "mouse" && look(index)}>
                 <span className="canvas-art">
-                  <Image src={drawingSrc(id)} alt="" fill sizes="(min-width: 768px) 460px, 75vw" quality={85} />
+                  <Image src={image} alt="" fill sizes="(min-width: 768px) 460px, 75vw" quality={85} />
                 </span>
                 {/* O primeiro toque abre o quadro; com ele aberto, mostra o desenho inteiro. */}
                 <button type="button" className="canvas-spine" aria-expanded={isOpen} aria-label={title} onClick={() => (isOpen ? setViewing(index) : look(index))}>
@@ -139,13 +142,21 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
                 </button>
                 <div className="canvas-label">
                   <h3 className="font-principal">{title}</h3>
-                  <p className="canvas-byline">{series}</p>
-                  <p className="canvas-note">{drawings.technique}</p>
-                  <button type="button" className="canvas-link" onClick={() => setViewing(index)}>{drawings.view} <ArrowsOutIcon aria-hidden="true" /></button>
+                  {date && <p className="canvas-byline">{date}</p>}
+                  <p className="canvas-note">{drawingsTexts.technique}</p>
+                  <button type="button" className="canvas-link" onClick={() => setViewing(index)}>{drawingsTexts.view} <ArrowsOutIcon aria-hidden="true" /></button>
+                  <a href={permalink} {...external} className="canvas-link">{drawingsTexts.seePost} <InstagramLogoIcon aria-hidden="true" /></a>
                 </div>
               </li>
             );
           })}
+          <li className="canvas canvas-all" style={{ "--n": drawings.length } as CSSProperties}>
+            <a href={DRAWINGS_PROFILE} {...external}>
+              <InstagramLogoIcon aria-hidden="true" />
+              <span>{drawingsTexts.seeAll}</span>
+              <ArrowUpRightIcon aria-hidden="true" weight="bold" />
+            </a>
+          </li>
         </ul>
         {walls.map(({ category, items }) => (
           <ul key={category} className="gallery-wall act" hidden={category !== room} aria-label={nameOf(category)} style={{ "--i": 4 } as CSSProperties} data-lenis-prevent-horizontal onTouchStart={(event) => { from.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - from.current)}>
@@ -215,7 +226,7 @@ export function BeyondCodeSection({ now, favorites, others = [], texts, pauseLab
           {auto ? <PauseIcon aria-hidden="true" weight="fill" /> : <PlayIcon aria-hidden="true" weight="fill" />}
         </button>
       </div>
-      <DrawingDialog index={viewing} onChange={setViewing} onClose={() => setViewing(null)} texts={drawings} />
+      <DrawingDialog drawings={drawings} index={viewing} onChange={setViewing} onClose={() => setViewing(null)} texts={drawingsTexts} />
     </>
   );
 }

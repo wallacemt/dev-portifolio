@@ -14,6 +14,7 @@ export const projectFormSchema = z.object({
   logoUrl: optionalUrl("Link do logo inválido"),
   screenshots: z.array(z.string().url("Link de captura inválido")),
   deployment: optionalUrl("Link inválido"),
+  landing: optionalUrl("Link inválido"),
   frontend: optionalUrl("Link inválido"),
   backend: optionalUrl("Link inválido"),
   videos: z.array(z.string().refine(isYoutubeUrl, "Use links do YouTube")).max(MAX_VIDEOS, `No máximo ${MAX_VIDEOS} vídeos`),
@@ -29,6 +30,7 @@ export const projectToForm = (project?: AdminProject): ProjectFormData => ({
   logoUrl: project?.logoUrl ?? "",
   screenshots: project?.screenshots ?? [],
   deployment: project?.deployment ?? "",
+  landing: project?.landing ?? "",
   frontend: project?.frontend ?? "",
   backend: project?.backend ?? "",
   videos: project?.videos ?? [],
@@ -48,6 +50,7 @@ export const projectFromJson = (json: Record<string, unknown>): Partial<ProjectF
   logoUrl: text(json.logoUrl),
   screenshots: list(json.screenshots),
   deployment: text(json.deployment),
+  landing: text(json.landing),
   frontend: text(json.frontend),
   backend: text(json.backend),
 });

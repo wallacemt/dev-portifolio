@@ -86,3 +86,11 @@
   84% { d: path("M0 6Q50 8.4 100 6"); }
   100% { d: path("M0 6Q50 6 100 6"); }
 }
+
+/* Bandeiras dos idiomas, no cabeçalho e no menu do celular. O `!` vence o tamanho que o Select dá a qualquer ícone. */
+.flag {
+  width: 1.55rem !important;
+  height: auto !important;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #00000040;
+}

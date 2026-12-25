@@ -19,7 +19,8 @@ test("data abre e volta no mesmo dia, sem depender do fuso", () => {
 
 test("projeto sem links nem logo pode ser editado", () => {
   const saved = { title: "Critix", description: "Plataforma de filmes.", techs: ["react"], previewImage: image, logoUrl: null, screenshots: [], deployment: null, frontend: null, backend: null, videos: [] };
-  expect(projectFormSchema.parse(projectToForm(saved))).toMatchObject({ deployment: "", logoUrl: "" });
+  expect(projectFormSchema.parse(projectToForm(saved))).toMatchObject({ deployment: "", landing: "", logoUrl: "" });
+  expect(projectToForm({ ...saved, landing: "https://critix.com/sobre" }).landing).toBe("https://critix.com/sobre");
 });
 
 test("tipo antigo da habilidade é reconhecido e valor desconhecido fica em branco", () => {

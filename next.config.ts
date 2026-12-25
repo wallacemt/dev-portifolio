@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 import { version } from "./package.json";
 
+/** A API entrega as fotos dos desenhos do Instagram. */
+const api = new URL(process.env.NEXT_PUBLIC_API_URL || "https://api.wallacedev.com.br");
+
 const nextConfig: NextConfig = {
   // O canto de baixo é do tocador (Visitor/Radio).
   devIndicators: { position: "top-left" },
@@ -35,6 +38,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.ytimg.com",
         pathname: "/**",
+      },
+      {
+        protocol: api.protocol === "http:" ? "http" : "https",
+        hostname: api.hostname,
+        port: api.port,
+        pathname: "/utilis/drawings/**",
       },
     ],
     dangerouslyAllowSVG: true,

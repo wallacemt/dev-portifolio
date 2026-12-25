@@ -4,6 +4,7 @@ import { getAllBadges } from "@/services/badgeApi";
 import { getAllCertifications } from "@/services/certificationApi";
 import { getFormations } from "@/services/formationApi";
 import { attachGithubRecency } from "@/services/landingExtra";
+import { DRAWINGS_FALLBACK, getDrawings, labelDrawings } from "@/services/drawings";
 import { getPublicInterests } from "@/services/interestsPublic";
 import { getAllProjects } from "@/services/projects";
 import { getPublicReviews } from "@/services/reviewsPublic";
@@ -200,15 +201,19 @@ export const LANDING_PANELS: LandingPanel[] = [
         id: "beyond-code",
         // Conteúdo complementar: se falhar, some sem aviso.
         Component: async ({ language }) => {
-          const [interests, texts] = await Promise.all([
+          const [interests, texts, drawings] = await Promise.all([
             getPublicInterests(language).catch((error) => {
               console.error("Landing section failed (interests):", error?.message);
               return null;
             }),
             landingTexts(language).catch(() => LANDING_FALLBACK),
+            getDrawings(),
           ]);
-          // Sem nenhum interesse cadastrado, ainda há a sala dos desenhos.
-          return interests ? <BeyondCodeSection {...interests} pauseLabel={texts.photosPause} playLabel={texts.photosPlay} /> : null;
+          if (!interests) return null;
+          const { now, favorites, others = [] } = interests;
+          if (!drawings.length && ![...now, ...favorites, ...others].length) return null;
+          const labels = { ...DRAWINGS_FALLBACK, ...interests.texts.drawings };
+          return <BeyondCodeSection {...interests} drawings={labelDrawings(drawings, labels, language)} drawingsTexts={labels} pauseLabel={texts.photosPause} playLabel={texts.photosPlay} />;
         },
       },
     ],

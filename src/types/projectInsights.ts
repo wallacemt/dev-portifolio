@@ -9,6 +9,8 @@ export interface AdminProject {
   logoUrl: string | null;
   videos: string[];
   deployment: string | null;
+  landing?: string | null;
+  landingImage?: string | null;
   frontend: string | null;
   backend: string | null;
   activate: boolean;
@@ -22,7 +24,7 @@ export type UmamiAction = { action: "link"; websiteId: string } | { action: "cre
 
 export interface CaptureInput {
   paths: string[];
-  target: "preview" | "screenshots";
+  target: "preview" | "screenshots" | "landing";
   mode: "append" | "replace";
   viewport: "desktop" | "mobile";
   fullPage: boolean;

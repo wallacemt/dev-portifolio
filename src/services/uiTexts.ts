@@ -52,7 +52,16 @@ export interface LandingTexts {
   ctaHireHint: string;
 }
 
+export interface TributeTexts {
+  open: string;
+  title: string;
+  text: string[];
+  signature: string;
+  close: string;
+  portrait: string;
+}
 export interface FooterTexts {
+  tribute: TributeTexts;
   windows: string;
   /** Contém o marcador {{count}}, da biblioteca do calendário. */
   contributions: string;
@@ -110,6 +119,19 @@ export const LANDING_FALLBACK = {
   roomLight: "Luz do quarto: acender ou apagar",
 };
 export const FOOTER_FALLBACK: FooterTexts = {
+  tribute: {
+    open: "Abrir a carta do Olavo",
+    title: "Para o Olavo",
+    text: [
+      "Esta é uma singela homenagem ao gato que eu tive e que, infelizmente, não está mais aqui.",
+      "Foi por ele que este site ganhou um gato: na janela do quarto, na caminha aqui do rodapé e até no logo. Quem passa ainda pode fazer um carinho nele.",
+      "Agora ele está sempre presente nesta página, para o mundo inteiro ver.",
+      "Obrigado por me fazer companhia em todos os momentos. Você foi um amigo de verdade.",
+    ],
+    signature: "Com saudade, Wallace",
+    close: "Guardar a carta",
+    portrait: "Retrato do Olavo, gato branco e tigrado, sentado no parapeito da janela com o pôr do sol de Salvador ao fundo",
+  },
   windows: "Cada janela acesa é um dia com código no GitHub.",
   contributions: "{{count}} contribuições no último ano",
   calendarError: "Não foi possível carregar as contribuições do GitHub.",

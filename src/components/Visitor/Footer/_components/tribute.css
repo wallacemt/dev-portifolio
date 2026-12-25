@@ -1,0 +1,208 @@
+/* Homenagem ao Olavo: a foto sai de um envelope e o texto aparece no papel. */
+.tribute {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden auto;
+  background: none;
+  color: #37203f;
+}
+.tribute::backdrop {
+  background: radial-gradient(circle at 50% 45%, #3a1a4ff2, #0b0320fa 75%);
+}
+.tribute article {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  justify-items: center;
+  min-height: 100%;
+  padding: 4.5rem 1.25rem 2rem;
+}
+.tribute-photo {
+  position: relative;
+  z-index: 5;
+  width: min(52vw, 27svh, 230px);
+  padding: 8px 8px 22px;
+  border-radius: 2px;
+  background: #fffaf0;
+  box-shadow: 0 26px 40px -18px #05010f;
+  rotate: -2deg;
+}
+.tribute-photo img {
+  width: 100%;
+  height: auto;
+}
+.tribute-paper {
+  width: min(100%, 31rem);
+  margin-top: -1.6rem;
+  padding: 3rem 1.5rem 1.6rem;
+  border-radius: 3px;
+  background:
+    linear-gradient(100deg, #ffffff40, transparent 30% 70%, #b9854a26),
+    #f8ebd2;
+  box-shadow: 0 30px 60px -24px #05010f;
+}
+.tribute-paper h2 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1.1;
+}
+.tribute-paper p {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.tribute-paper p + p {
+  margin-top: 0.75rem;
+}
+.tribute-paper .tribute-signature {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  color: #8a3b2a;
+  font-size: 1.4rem;
+}
+.tribute-signature svg {
+  rotate: 14deg;
+}
+.tribute .tribute-close {
+  position: fixed;
+  z-index: 6;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  color: #fbf3e8;
+}
+@media (min-width: 768px) {
+  .tribute article {
+    grid-template-columns: auto minmax(0, 31rem);
+    align-items: center;
+    padding: 3rem;
+  }
+  .tribute-photo {
+    width: min(32vw, 46svh, 340px);
+    margin-right: -2.2rem;
+  }
+  .tribute-paper {
+    margin-top: 0;
+    padding: 2.2rem 2.4rem 2rem 4.6rem;
+  }
+}
+
+/* O envelope só existe durante a chegada. */
+.tribute-envelope {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(80vw, 380px);
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tribute-back {
+  z-index: 1;
+  border-radius: 6px;
+  background: #b98a55;
+  box-shadow: 0 40px 60px -26px #05010f;
+  perspective: 900px;
+}
+.tribute-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  background: linear-gradient(#ecd3a4, #d9b57c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+}
+.tribute-front {
+  z-index: 3;
+}
+.tribute-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #e6c892, #d3ad72);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.tribute-seal {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d9574a, #96271f);
+  color: #ffd9c4;
+  font-size: 28px;
+  translate: -50% -50%;
+  box-shadow: 0 6px 12px -4px #05010f99;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tribute[open]::backdrop {
+    animation: tribute-fade 0.6s ease-out;
+  }
+  .tribute[open] .tribute-envelope {
+    animation: tribute-arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both, tribute-leave 0.75s ease-in 1.75s forwards;
+  }
+  .tribute[open] .tribute-flap {
+    animation: tribute-unfold 0.5s ease-in-out 0.55s both;
+  }
+  .tribute[open] .tribute-seal {
+    animation: tribute-break 0.35s ease-in 0.45s forwards;
+  }
+  .tribute[open] .tribute-photo {
+    animation: tribute-photo 3s both;
+  }
+  .tribute[open] .tribute-paper {
+    animation: tribute-paper 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 2.2s backwards;
+  }
+  .tribute[open] .tribute-paper p {
+    animation: tribute-fade 0.9s ease-out calc(2.6s + var(--n) * 0.45s) backwards;
+  }
+  .tribute[open] .tribute-close {
+    animation: tribute-fade 0.4s ease-out;
+  }
+}
+@keyframes tribute-fade {
+  from { opacity: 0; }
+}
+@keyframes tribute-arrive {
+  from { visibility: visible; opacity: 0; transform: translateY(90px) rotate(-5deg); }
+  to { visibility: visible; }
+}
+@keyframes tribute-leave {
+  from { visibility: visible; }
+  to { visibility: hidden; opacity: 0; transform: translateY(48vh) rotate(5deg); }
+}
+@keyframes tribute-unfold {
+  to { transform: rotateX(180deg); }
+}
+@keyframes tribute-break {
+  to { opacity: 0; scale: 1.3; }
+}
+/* Dentro do envelope, sobe por trás da frente dele e vem para perto. */
+@keyframes tribute-photo {
+  0%, 31% { z-index: 2; opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--small)); }
+  32% { z-index: 2; opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--small)); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  58% { z-index: 2; transform: translate(var(--dx), calc(var(--dy) + var(--rise))) scale(var(--small)) rotate(3deg); }
+  59% { z-index: 5; transform: translate(var(--dx), calc(var(--dy) + var(--rise))) scale(var(--small)) rotate(3deg); animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1); }
+  100% { z-index: 5; transform: none; }
+}
+@keyframes tribute-paper {
+  from { opacity: 0; transform: translateY(26px) rotate(1deg); }
+}

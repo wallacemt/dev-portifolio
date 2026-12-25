@@ -7,7 +7,6 @@ import {
   LinkedinLogoIcon,
   RobotIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import Link from "next/link";
 import { ownerGithubUsername } from "@/lib/axios";
 import { htmlLang } from "@/lib/html-lang";
@@ -19,6 +18,7 @@ import { Away } from "./_components/away";
 import { LocalClock } from "./_components/local-clock";
 import { LitWindows } from "./_components/lit-windows";
 import { SleepyCat } from "./_components/sleepy-cat";
+import { Tribute } from "./_components/tribute";
 import "./footer.css";
 
 interface FooterProps {
@@ -105,11 +105,7 @@ export default async function Footer({ language }: FooterProps) {
           </div>
 
           <div className="night">
-            {/* Homenagem ao Olavo. */}
-            <figure className="keepsake">
-              <Image src="/life/olavo.webp" alt="" width={560} height={840} sizes="(max-width: 639px) 96px, 150px" />
-              <figcaption className="font-principal">Olavo</figcaption>
-            </figure>
+            <Tribute texts={texts.tribute} />
             <SleepyCat label={landing?.petCat ?? LANDING_FALLBACK.petCat} />
             <div>
               <p className="night-words font-principal">{texts.goodnight}</p>
