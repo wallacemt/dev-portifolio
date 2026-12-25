@@ -69,8 +69,14 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   const service = services.find(({ sId }) => sId === draft.service);
   const project = draft.kind === "project";
   const { box, check, token: verified, renew } = useTurnstile(last && typeof state === "string", htmlLang(language));
+  /** A API descarta em silêncio o que chega rápido demais; com o rascunho pronto, uma pessoa consegue isso. */
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), HUMAN_MS);
+    return () => clearTimeout(timer);
+  }, []);
   /** Na última etapa, só envia depois da verificação. */
-  const held = last && canSend && check !== "ready";
+  const held = last && canSend && (check !== "ready" || !settled);
 
   useEffect(() => {
     opened.current = Date.now();
@@ -158,19 +164,17 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
     setState("sending");
     setFailure("");
     try {
-      // A API descarta em silêncio o que chega rápido demais; com o rascunho pronto, uma pessoa consegue isso.
-      const early = HUMAN_MS - (Date.now() - opened.current);
-      if (early > 0) await new Promise((resolve) => setTimeout(resolve, early));
       const { enrichToken: token, confirmation } = await sendLead(leadBody(draft, {
         language, source, website, turnstileToken, elapsedMs: Date.now() - opened.current, prefilled: Boolean(prefilled) && prefilled === draft.service,
         referrer: document.referrer, query: new URLSearchParams(location.search),
       }));
+      const at = new Date();
       const details = leadDetails(draft, service?.category);
       // O pedido já chegou: se o complemento falhar, não há por que alarmar quem enviou.
       if (token && details) await enrichLead({ token, ...details }).catch(() => {});
       moved.current = true;
       playCue("sail");
-      setState({ name: draft.name, email: confirmation ? draft.email.trim() : "", at: new Date() });
+      setState({ name: draft.name, email: confirmation ? draft.email.trim() : "", at });
     } catch (error) {
       renew();
       setState("idle");
@@ -305,7 +309,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
           {last ? <PaperPlaneTiltIcon aria-hidden="true" weight="bold" className="btn-icon" /> : <ArrowRightIcon aria-hidden="true" weight="bold" className="btn-icon" />}
         </button>
         {held && check === "failed" && <button type="button" className="btn btn-quiet" onClick={renew}><ArrowClockwiseIcon aria-hidden="true" /> {texts.checkRetry}</button>}
-        {(failure || (held && check !== "wait")) && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
+        {(failure || (held && (check === "click" || check === "failed"))) && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
       </div>
     </form>
   );
