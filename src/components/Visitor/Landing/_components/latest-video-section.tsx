@@ -8,7 +8,7 @@ import { dateLocale } from "@/lib/date-locale";
 import type { LandingTexts } from "@/services/uiTexts";
 import type { YoutubeVideo } from "@/types/youtube";
 import { Tube } from "../../Videos/_components/tube";
-import { TelevisionProps, useTelevision } from "../../Videos/_components/television";
+import { TelevisionProps, TelevisionRemote, useTelevision } from "../../Videos/_components/television";
 import { TELEVISION } from "../painted-scenes";
 import { PaintedStage } from "./painted-stage";
 
@@ -30,7 +30,7 @@ export function LatestVideoSection({ videos, texts }: LatestVideoSectionProps) {
       scene={TELEVISION}
       light={on ? video.thumbnailUrl : undefined}
       textSide="right"
-      screen={<Tube video={video} on={on} tuning={tv.tuning} playing={tv.playing} onPlay={() => tv.play()} onPower={power} watch={texts.watch} turnOn={texts.tvOn} />}
+      screen={<Tube tv={tv} texts={texts} watch={texts.watch} onPlay={() => tv.play()} />}
       props={<TelevisionProps tv={tv} texts={texts} channels={videos.length} />}
     >
       <h2 className="panel-title font-principal text-foreground">
@@ -42,7 +42,8 @@ export function LatestVideoSection({ videos, texts }: LatestVideoSectionProps) {
       </div>
       <p className="act text-pretty text-foreground/85" style={{ "--i": 4 } as CSSProperties}>{texts.latestVideoDescription}</p>
       <div className="act flex flex-wrap items-center gap-x-6 gap-y-2" style={{ "--i": 5 } as CSSProperties}>
-        <button type="button" onClick={power} aria-pressed={on} className="btn btn-outline">
+        <TelevisionRemote tv={tv} texts={texts} />
+        <button type="button" onClick={power} aria-pressed={on} className={tv.playing ? "btn btn-quiet" : "btn btn-outline"}>
           <PowerIcon aria-hidden="true" weight="bold" /> {label}
         </button>
         <Link href={`/watch/${language}/videos`} className="btn btn-quiet">{texts.viewAll.replace(/\s*→\s*$/, "")}</Link>

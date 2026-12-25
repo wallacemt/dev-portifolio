@@ -10,7 +10,7 @@ import { PaintedStage } from "../../Landing/_components/painted-stage";
 import { TELEVISION } from "../../Landing/painted-scenes";
 import { Panel } from "../../Landing/stage";
 import { TapeCase } from "./tape-case";
-import { TelevisionProps, useTelevision } from "./television";
+import { TelevisionProps, TelevisionRemote, useTelevision } from "./television";
 import { Tube } from "./tube";
 import "../../Page/pages.css";
 
@@ -43,7 +43,7 @@ export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: Video
             scene={TELEVISION}
             light={on ? current.thumbnailUrl : undefined}
             textSide="right"
-            screen={<Tube video={current} on={on} tuning={tv.tuning} playing={playing} onPlay={() => play()} onPower={tv.power} watch={watch} turnOn={room.tvOn} />}
+            screen={<Tube tv={tv} texts={room} watch={watch} onPlay={() => play()} />}
             props={<TelevisionProps tv={tv} texts={room} channels={videos.length} />}
           >
             <h1 className="panel-title font-principal text-foreground">
@@ -56,6 +56,7 @@ export function VideoShelf({ videos, texts, room, watch, watchOnYoutube }: Video
             </div>
             <div className="act flex flex-wrap items-center gap-x-6 gap-y-2" style={{ "--i": 5 } as CSSProperties}>
               {!playing && <button type="button" onClick={() => play()} className="btn btn-outline"><PlayIcon aria-hidden="true" weight="fill" /> {watch}</button>}
+              <TelevisionRemote tv={tv} texts={room} />
               <button type="button" onClick={tv.power} aria-pressed={on} className="btn btn-quiet"><PowerIcon aria-hidden="true" weight="bold" /> {on ? room.tvOff : room.tvOn}</button>
               <a href={current.url} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">{watchOnYoutube} <ArrowUpRightIcon aria-hidden="true" /></a>
             </div>

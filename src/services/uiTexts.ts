@@ -35,6 +35,10 @@ export interface LandingTexts {
   photosPause: string;
   photosPlay: string;
   tvOn: string;
+  tvPause: string;
+  tvResume: string;
+  tvFullscreen: string;
+  tvExitFullscreen: string;
   tvOff: string;
   tvChannel: string;
   petCat: string;
@@ -81,6 +85,10 @@ export const LANDING_FALLBACK = {
   basedIn: "Salvador, Bahia, Brasil",
   replyLabel: "Contato",
   tvOn: "Ligar a TV",
+  tvPause: "Pausar",
+  tvResume: "Continuar",
+  tvFullscreen: "Tela cheia",
+  tvExitFullscreen: "Sair da tela cheia",
   tvOff: "Desligar a TV",
   tvChannel: "Trocar de canal",
   petCat: "Fazer carinho no gato Olavo",

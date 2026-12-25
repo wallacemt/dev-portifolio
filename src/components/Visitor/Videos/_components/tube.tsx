@@ -1,27 +1,40 @@
 "use client";
-import { PlayIcon } from "@phosphor-icons/react";
+import { PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import type { YoutubeVideo } from "@/types/youtube";
+import type { LandingTexts } from "@/services/uiTexts";
 import { youtubeEmbedUrl } from "@/utilis/youtube";
-import { useVideoYield } from "../../Radio/use-video-yield";
+import type { useTelevision } from "./television";
 import { VideoCover } from "./video-cover";
 
 interface TubeProps {
-  video: YoutubeVideo;
-  playing: boolean;
-  onPlay: () => void;
+  tv: ReturnType<typeof useTelevision>;
+  texts: LandingTexts;
   watch: string;
-  /** Sem `onPower`, a TV está sempre ligada. */
-  on?: boolean;
-  onPower?: () => void;
-  turnOn?: string;
-  /** Chiado entre um canal e outro. */
-  tuning?: boolean;
+  onPlay: () => void;
 }
 
 /** Tela da TV pintada: a capa do vídeo e, depois do clique, o player do YouTube. */
-export function Tube({ video, playing, onPlay, watch, on = true, onPower, turnOn, tuning }: TubeProps) {
-  const player = useVideoYield();
+export function Tube({ tv, texts, watch, onPlay }: TubeProps) {
+  const { video, on, playing, moving, wide, tuning, player, power, toggle, shrink } = tv;
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  // Popover leva a tela para cima de tudo sem mudar o iframe de lugar, o que reiniciaria o vídeo.
+  useEffect(() => {
+    const el = box.current;
+    if (!wide || !el) return;
+    const back = document.activeElement;
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && shrink();
+    el.popover = "manual";
+    el.showPopover();
+    close.current?.focus();
+    addEventListener("keydown", escape);
+    return () => {
+      removeEventListener("keydown", escape);
+      el.hidePopover();
+      el.popover = null;
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true });
+    };
+  }, [wide, shrink]);
   // A animação de desligar não toca na primeira pintura.
   const [used, setUsed] = useState(false);
   const first = useRef(true);
@@ -30,7 +43,7 @@ export function Tube({ video, playing, onPlay, watch, on = true, onPower, turnOn
     else setUsed(true);
   }, [on]);
   return (
-    <div className="tube" data-power={on ? "on" : "off"} data-used={used || undefined}>
+    <div ref={box} className="tube" data-power={on ? "on" : "off"} data-used={used || undefined}>
       {playing && on ? (
         <iframe
           key={video.id}
@@ -42,10 +55,16 @@ export function Tube({ video, playing, onPlay, watch, on = true, onPower, turnOn
           className="size-full"
         />
       ) : (
-        <button type="button" className="tube-picture" data-tip={on ? watch : turnOn} onClick={on ? onPlay : onPower} aria-label={on ? `${watch}: ${video.title}` : turnOn}>
+        <button type="button" className="tube-picture" data-tip={on ? watch : texts.tvOn} onClick={on ? onPlay : power} aria-label={on ? `${watch}: ${video.title}` : texts.tvOn}>
           <VideoCover key={video.id} src={video.thumbnailUrl} sizes="(min-aspect-ratio: 5/4) 50vw, 84vw" className="object-cover" />
           <span className="tube-play" aria-hidden="true"><PlayIcon weight="fill" /></span>
         </button>
+      )}
+      {wide && (
+        <div className="tube-bar">
+          <button type="button" onClick={toggle} className="btn btn-quiet">{moving ? <PauseIcon aria-hidden="true" weight="fill" /> : <PlayIcon aria-hidden="true" weight="fill" />} {moving ? texts.tvPause : texts.tvResume}</button>
+          <button ref={close} type="button" onClick={shrink} className="btn btn-quiet"><XIcon aria-hidden="true" weight="bold" /> {texts.tvExitFullscreen}</button>
+        </div>
       )}
       {tuning && <span className="tube-static" aria-hidden="true" />}
       {!on && <span className="tube-off" aria-hidden="true" />}

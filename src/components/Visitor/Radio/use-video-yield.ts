@@ -8,11 +8,16 @@ const YOUTUBE = "https://www.youtube.com";
 /**
  * A rádio dá a vez ao vídeo: silencia enquanto ele toca e volta quando pausa ou termina.
  * Use com `enablejsapi=1` no endereço do player e passe o retorno ao `ref` do iframe.
+ * `onPlaying` avisa quando o vídeo começa a tocar ou para.
  */
-export function useVideoYield() {
+export function useVideoYield(onPlaying?: (playing: boolean) => void) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   /** O vídeo começa no volume do site; depois, quem manda é o controle dele. */
   const levelled = useRef(false);
+  const report = useRef(onPlaying);
+  useEffect(() => {
+    report.current = onPlaying;
+  });
   useEffect(() => {
     const listen = ({ source, origin, data }: MessageEvent) => {
       if (origin !== YOUTUBE || source !== frame.current?.contentWindow || typeof data !== "string") return;
@@ -22,8 +27,9 @@ export function useVideoYield() {
       }
       try {
         const state = JSON.parse(data).info?.playerState;
-        if (state === PLAYING) yieldTo(true);
-        else if (STOPPED.includes(state)) yieldTo(false);
+        if (state !== PLAYING && !STOPPED.includes(state)) return;
+        yieldTo(state === PLAYING);
+        report.current?.(state === PLAYING);
       } catch {
         // Mensagem de outro formato: não é sobre o estado do vídeo.
       }

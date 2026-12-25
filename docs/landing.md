@@ -257,5 +257,5 @@ A página é a TV do quarto e uma estante de fitas (`Videos/_components/tape-cas
 
 - **Datas:** cada ano é um vão da estante, com as fitas da mais nova para a mais antiga (`tape-years.ts`, no horário de Salvador). Ano novo aparece sozinho.
 - **Tamanho:** são duas fileiras; em tela deitada e baixa, uma. Quando a estante não cabe, ela corre para o lado e surgem as abas de ano.
-- **Controles do vídeo:** a caixa de texto (`.scene-text`) passa por cima da pintura e por isso não recebe toque, só os filhos dela. Não ponha nada clicável por cima de `.tube`: trava a pausa e a tela cheia.
+- **Controles do vídeo:** a caixa de texto (`.scene-text`) passa por cima da pintura e por isso não recebe toque, só os filhos dela. Não ponha nada clicável por cima de `.tube`: trava a pausa e a tela cheia. Pausar e tela cheia existem também fora do vídeo (`TelevisionRemote`); se o navegador recusa a tela cheia (iPhone, páginas embutidas), o vídeo ocupa a janela com um popover, sem recarregar.
 - **Botões da TV** (`.tv-knob`, em `scenes.css`): têm medidas próprias para a arte em pé e a deitada. Trocou a arte, meça de novo.
