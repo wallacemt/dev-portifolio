@@ -12,6 +12,7 @@ import {
   type LeadDraft, type LeadErrors, type LeadField,
 } from "./lead-rules";
 import { LEAD_EVENT, type LeadRequest } from "./request-link";
+import { SendOff, type Receipt } from "./SendOff";
 import { canSend, useTurnstile } from "./turnstile";
 import "./contact.css";
 
@@ -34,8 +35,10 @@ interface LeadFormProps {
 const DRAFT_KEY = "contact:draft";
 const ERROR_TEXT = { required: "errorRequired", choose: "errorChoose", short: "errorShort", email: "errorEmail", phone: "errorPhone", link: "errorLink" } as const;
 const HELD_TEXT = { wait: "checkWait", click: "checkClick", failed: "checkFailed", ready: "checkWait" } as const;
+/** Folga sobre os 3 s de `MIN_ELAPSED_MS`, em `leadService.ts` no backend. */
+const HUMAN_MS = 3500;
 const LISTS = ["platforms", "materials", "integrations"];
-type State = "idle" | "sending" | "sent";
+type State = "idle" | "sending" | Receipt;
 
 const label = (texts: ContactTexts, key: string) => texts[key as keyof ContactTexts];
 const pick = (texts: ContactTexts, prefix: string, values: readonly string[]) => values.map((value) => ({ value, label: label(texts, `${prefix}_${value}`) }));
@@ -65,7 +68,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   const last = step === steps.length - 1;
   const service = services.find(({ sId }) => sId === draft.service);
   const project = draft.kind === "project";
-  const { box, check, token: verified, renew } = useTurnstile(last && state !== "sent", htmlLang(language));
+  const { box, check, token: verified, renew } = useTurnstile(last && typeof state === "string", htmlLang(language));
   /** Na última etapa, só envia depois da verificação. */
   const held = last && canSend && check !== "ready";
 
@@ -108,7 +111,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   useEffect(() => {
     if (draft === EMPTY_LEAD) return;
     try {
-      if (state === "sent") sessionStorage.removeItem(DRAFT_KEY);
+      if (typeof state !== "string") sessionStorage.removeItem(DRAFT_KEY);
       else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch {
       // Armazenamento bloqueado: só não há rascunho.
@@ -155,7 +158,10 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
     setState("sending");
     setFailure("");
     try {
-      const token = await sendLead(leadBody(draft, {
+      // A API descarta em silêncio o que chega rápido demais; com o rascunho pronto, uma pessoa consegue isso.
+      const early = HUMAN_MS - (Date.now() - opened.current);
+      if (early > 0) await new Promise((resolve) => setTimeout(resolve, early));
+      const { enrichToken: token, confirmation } = await sendLead(leadBody(draft, {
         language, source, website, turnstileToken, elapsedMs: Date.now() - opened.current, prefilled: Boolean(prefilled) && prefilled === draft.service,
         referrer: document.referrer, query: new URLSearchParams(location.search),
       }));
@@ -163,8 +169,8 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
       // O pedido já chegou: se o complemento falhar, não há por que alarmar quem enviou.
       if (token && details) await enrichLead({ token, ...details }).catch(() => {});
       moved.current = true;
-      playCue("clothesline");
-      setState("sent");
+      playCue("sail");
+      setState({ name: draft.name, email: confirmation ? draft.email.trim() : "", at: new Date() });
     } catch (error) {
       renew();
       setState("idle");
@@ -182,15 +188,13 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   };
 
   const title = project ? service?.title ?? (draft.service === "other" ? texts.serviceOther : texts.project) : texts.recruiter;
-  if (state === "sent") {
-    return (
-      <div className="lead lead-sent" role="status">
-        <span className="lead-stamp" aria-hidden="true"><PaperPlaneTiltIcon weight="light" /></span>
-        <h2 ref={heading} tabIndex={-1} className="font-principal">{texts.sentTitle}</h2>
-        <p>{texts.sentText.replace("{name}", draft.name.trim().split(/\s+/)[0])}</p>
-        <button type="button" className="btn btn-quiet" onClick={() => { setDraft({ ...EMPTY_LEAD, name: draft.name, email: draft.email, company: draft.company }); go(0); setState("idle"); }}>{texts.again}</button>
-      </div>
-    );
+  if (typeof state !== "string") {
+    const again = () => {
+      setDraft({ ...EMPTY_LEAD, kind: draft.kind, name: draft.name, email: draft.email, company: draft.company });
+      go(0);
+      setState("idle");
+    };
+    return <SendOff texts={texts} receipt={state} locale={htmlLang(language)} onAgain={again} />;
   }
 
   const text = (field: "name" | "email" | "company" | "phone" | "jobUrl" | "serviceOther", name: string, props: object, optional = false) => (
