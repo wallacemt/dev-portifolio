@@ -301,7 +301,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
           {last ? <PaperPlaneTiltIcon aria-hidden="true" weight="bold" className="btn-icon" /> : <ArrowRightIcon aria-hidden="true" weight="bold" className="btn-icon" />}
         </button>
         {held && check === "failed" && <button type="button" className="btn btn-quiet" onClick={renew}><ArrowClockwiseIcon aria-hidden="true" /> {texts.checkRetry}</button>}
-        {(failure || (held && check === "failed")) && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
+        {(failure || (held && check !== "wait")) && <a href={leadMail(email, draft, title)} className="btn btn-quiet"><EnvelopeSimpleIcon aria-hidden="true" /> {texts.byEmail}</a>}
       </div>
     </form>
   );

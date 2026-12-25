@@ -49,13 +49,21 @@ export function useTurnstile(active: boolean, language: string) {
     if (!active || !canSend) return;
     let gone = false;
     let widget: string | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const move = (next: Check, value = "") => {
       if (gone) return;
+      clearTimeout(timer);
       token.current = value;
       setCheck(next);
+      // Vale também quando o token expira e a Cloudflare não manda outro.
+      if (next === "wait") timer = setTimeout(giveUp, WAIT_MS);
+    };
+    const giveUp = () => {
+      // Script preso, sem carregar nem falhar: a próxima tentativa pede outro.
+      if (!window.turnstile) loading = null;
+      move("failed");
     };
     move("wait");
-    const timer = setTimeout(() => setCheck((current) => (current === "wait" ? "failed" : current)), WAIT_MS);
     load().then((api) => {
       if (gone || !box.current) return;
       widget = api.render(box.current, {
