@@ -1,13 +1,13 @@
 "use client";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const WAIT_MS = 8000;
+/** Sem resposta nesse tempo, quem escreve recebe outra saída; se ela chegar depois, o envio libera. */
+const WAIT_MS = 15000;
 
 interface TurnstileApi {
   render: (el: HTMLElement, options: Record<string, unknown>) => string | undefined;
-  reset: (id: string) => void;
   remove: (id: string) => void;
 }
 declare global {
@@ -35,46 +35,47 @@ function load(): Promise<TurnstileApi> {
 /** Sem a chave pública não há como enviar pelo site: o formulário oferece o e-mail. */
 export const canSend = Boolean(SITE_KEY);
 
-/** Proteção contra robôs. Só aparece na tela se a Cloudflare precisar de um clique. */
+/** wait: a Cloudflare decide sozinha; click: ela pediu um clique; ready: pode enviar; failed: não respondeu ou recusou. */
+export type Check = "wait" | "click" | "ready" | "failed";
+
+/** Proteção contra robôs. Só aparece na tela se a Cloudflare precisar de um clique. Sem `ready`, não há token e o envio é recusado. */
 export function useTurnstile(active: boolean, language: string) {
   const box = useRef<HTMLDivElement>(null);
-  const widget = useRef<string | undefined>(undefined);
   const token = useRef("");
-  const waiting = useRef<((token: string) => void) | null>(null);
+  const [check, setCheck] = useState<Check>("wait");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!active || !canSend) return;
     let gone = false;
+    let widget: string | undefined;
+    const move = (next: Check, value = "") => {
+      if (gone) return;
+      token.current = value;
+      setCheck(next);
+    };
+    move("wait");
+    const timer = setTimeout(() => setCheck((current) => (current === "wait" ? "failed" : current)), WAIT_MS);
     load().then((api) => {
       if (gone || !box.current) return;
-      widget.current = api.render(box.current, {
-        sitekey: SITE_KEY, theme: "dark", size: "flexible", language, appearance: "interaction-only",
-        callback: (value: string) => { token.current = value; waiting.current?.(value); },
-        "expired-callback": () => { token.current = ""; },
-        "error-callback": () => { token.current = ""; return true; },
+      widget = api.render(box.current, {
+        sitekey: SITE_KEY, theme: "dark", size: "flexible", language: language.toLowerCase(), appearance: "interaction-only",
+        callback: (value: string) => move("ready", value),
+        "before-interactive-callback": () => move("click"),
+        "expired-callback": () => move("wait"),
+        "error-callback": () => { move("failed"); return true; },
+        "unsupported-callback": () => move("failed"),
       });
-    }).catch(() => {});
+    }).catch(() => move("failed"));
     return () => {
       gone = true;
+      clearTimeout(timer);
       token.current = "";
-      if (widget.current) window.turnstile?.remove(widget.current);
-      widget.current = undefined;
+      if (widget) window.turnstile?.remove(widget);
     };
-  }, [active, language]);
+  }, [active, language, attempt]);
 
-  /** O token atual ou o próximo que chegar; vazio se a Cloudflare não responder. */
-  const getToken = useCallback(() => {
-    if (token.current) return Promise.resolve(token.current);
-    return new Promise<string>((resolve) => {
-      const timer = setTimeout(() => done(""), WAIT_MS);
-      const done = (value: string) => { clearTimeout(timer); waiting.current = null; resolve(value); };
-      waiting.current = done;
-    });
-  }, []);
-  /** Cada token vale um envio. */
-  const renew = useCallback(() => {
-    token.current = "";
-    if (widget.current) window.turnstile?.reset(widget.current);
-  }, []);
-  return { box, getToken, renew };
+  /** Cada token vale um envio: monta a verificação de novo. */
+  const renew = useCallback(() => setAttempt((current) => current + 1), []);
+  return { box, check, token, renew };
 }
