@@ -10,14 +10,6 @@ export const getAllCertifications = async (language: string = "pt"): Promise<Cer
   }
 };
 
-export const getCertificationById = async (id: string, language: string = "pt"): Promise<Certification> => {
-  try {
-    return await publicGet<Certification>(`/certifications/${id}`, { language });
-  } catch (error) {
-    throw error;
-  }
-};
-
 export const createCertification = async (
   data: CertificationInput,
 ): Promise<{ message: string; certification: Certification }> => {

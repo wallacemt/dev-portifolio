@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
-import { attachGithubRecency } from "@/services/landingExtra";
-import { getProjects, getTechsProject } from "@/services/projects";
+import { getRecentProjects } from "@/services/landingExtra";
+import { getTechsProject } from "@/services/projects";
 import { getPageTexts } from "@/services/uiTexts";
 import type { ProjectFilters as Filters } from "@/types/projects";
 import { PaintedStage } from "../Landing/_components/painted-stage";
 import { SectionRetry } from "../Landing/_components/section-retry";
 import { CINEMA } from "../Landing/painted-scenes";
 import { Panel } from "../Landing/stage";
-import { formatProjectDate, formatRelativeUpdate } from "@/utilis/project-date";
+import { updateLabel } from "@/utilis/project-date";
 import { LatestFilm } from "./_components/latest-film";
 import { ProjectFilters } from "./_components/project-filters";
 import { ProjectList } from "./_components/project-list";
@@ -15,16 +15,20 @@ import "../Page/pages.css";
 
 /** A sala de cinema: em cartaz, o projeto que mudou por último (o mesmo da landing); depois, um filme por tela. */
 export default async function Projects({ language, filters = {} }: { language: string; filters?: Filters }) {
-  const [texts, techs, response, recent] = await Promise.all([
+  const filtered = Object.values(filters).some(Boolean);
+  const [texts, techs, recent, shown] = await Promise.all([
     getPageTexts(language),
     getTechsProject(),
-    getProjects(language, { ...filters, page: "1" }).catch(() => null),
-    attachGithubRecency(language).catch(() => []),
+    getRecentProjects(language).catch(() => null),
+    filtered ? getRecentProjects(language, filters).catch(() => null) : null,
   ]);
-  if (!response) return <div className="grid min-h-[80svh] place-content-center"><SectionRetry message={texts.projectsError} retryLabel={texts.retry} /></div>;
+  const list = filtered ? shown : recent;
+  if (!list) return <div className="grid min-h-[80svh] place-content-center"><SectionRetry message={texts.projectsError} retryLabel={texts.retry} /></div>;
 
-  const [latest] = recent;
-  const updated = latest && (latest.githubLastPush ? formatRelativeUpdate(latest.githubLastPush, language, texts.updated) : formatProjectDate(latest.project, language, texts));
+  const { response, films } = list;
+  const onScreen = recent?.films ?? films;
+  const [latest] = onScreen;
+  const updated = latest && updateLabel(latest, language, texts);
 
   return (
     <>
@@ -35,7 +39,7 @@ export default async function Projects({ language, filters = {} }: { language: s
           textSide="left"
           screen={
             latest
-              ? <LatestFilm project={latest.project} projects={recent.map(({ project }) => project)} updated={updated ?? null} texts={texts} />
+              ? <LatestFilm project={latest.project} projects={onScreen.map(({ project }) => project)} updated={updated ?? null} texts={texts} />
               : <div className="film title-card"><span className="film-leader" aria-hidden="true" /></div>
           }
         >
@@ -48,7 +52,7 @@ export default async function Projects({ language, filters = {} }: { language: s
           </div>
         </PaintedStage>
       </Panel>
-      <ProjectList key={JSON.stringify(filters)} first={response} filters={filters} language={language} texts={texts} />
+      <ProjectList key={JSON.stringify(filters)} films={films} language={language} texts={texts} />
     </>
   );
 }

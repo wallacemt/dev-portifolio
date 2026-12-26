@@ -10,14 +10,6 @@ export const getAllBadges = async (language: string = "pt"): Promise<BadgeRespon
   }
 };
 
-export const getBadgeById = async (id: string, language: string = "pt"): Promise<Badge> => {
-  try {
-    return await publicGet<Badge>(`/badges/${id}`, { language });
-  } catch (error) {
-    throw error;
-  }
-};
-
 export const createBadge = async (data: BadgeInput): Promise<{ message: string; badge: Badge }> => {
   try {
     setupAuth();

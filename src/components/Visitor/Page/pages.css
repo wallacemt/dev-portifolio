@@ -409,7 +409,7 @@ main:has(> .page-top) {
   gap: 1.5rem;
   padding: 88px 0 2.5rem;
 }
-.reels-end:not(:has(button, p:not(:empty))) {
+.reels-end:not(:has(button)) {
   display: none;
 }
 /* Película com os furos em cima e embaixo. */
@@ -471,6 +471,19 @@ main:has(> .page-top) {
   gap: 0.65rem;
   align-content: start;
   padding-top: 1.35rem;
+}
+.reel-date {
+  color: #fbf3e8bf;
+  font-size: 0.9rem;
+}
+/* Mudou há pouco: a data acende, e o mais recente de todos ganha a luz do projetor. */
+.reel[data-fresh] .reel-date {
+  color: var(--ambar);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.reels > li:first-child .reel[data-fresh] .reel-strip {
+  box-shadow: 0 0 0 1px #ffb86573, 0 0 90px -18px #ff9d4a8c;
 }
 .reel-text h2 {
   font-size: clamp(1.9rem, 3vw, 2.5rem);
@@ -1241,10 +1254,12 @@ main:has(> .page-top) {
     grid-template-columns: 1.1fr 1fr;
   }
   .stacks section {
-    grid-template-columns: 15rem 1fr;
+    grid-template-columns: 17rem 1fr;
     gap: 3rem;
   }
   .stacks h2 {
+    /* A coluna é fixa: a maior palavra dos 8 idiomas precisa caber nela. */
+    font-size: clamp(1.9rem, 2.6vw, 2.35rem);
     position: sticky;
     top: 104px;
     align-self: start;

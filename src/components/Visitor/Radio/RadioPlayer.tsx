@@ -1,21 +1,42 @@
 "use client";
-import { ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon, SlidersHorizontalIcon, SpeakerHighIcon, SpeakerXIcon, VinylRecordIcon, XIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowsOutIcon, ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon, SlidersHorizontalIcon, SpeakerHighIcon, SpeakerXIcon, VinylRecordIcon, XIcon } from "@phosphor-icons/react";
+import dynamic from "next/dynamic";
+import Image from "@/components/Visitor/Photo";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SceneTexts } from "../Hero/scene-texts";
 import { SoundButton } from "../Hero/SoundButton";
 import { fullTrackUrl } from "./credit";
-import { changeVolume, restoreVolume, resume, toggle, useRadio } from "./radio";
+import { changeVolume, comeNear, restoreVolume, resume, toggle, useRadio } from "./radio";
+import { FREQUENCY, STATION } from "./station";
 import { useDock } from "./use-dock";
 import "./radio.css";
 
 /** Quanto tempo o cartão fica aberto quando a faixa muda. */
 const SHOW_MS = 6500;
+/** Só baixa quando alguém chega perto do rádio. */
+const RadioView = dynamic(() => import("./RadioView").then((module) => module.RadioView), { ssr: false });
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull">;
+type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+
+/** A rádio em todas as páginas: o tocador que acompanha a pessoa e, quando ela chega perto, o rádio em tela cheia. */
+export function RadioPlayer({ texts }: { texts: Texts }) {
+  const { near } = useRadio();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (near) setOpen(true);
+  }, [near]);
+  const closed = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <Dock texts={texts} />
+      {open && <RadioView texts={texts} leaving={!near} onClosed={closed} />}
+    </>
+  );
+}
 
 /** O disco que acompanha a pessoa em todas as páginas: arrasta para qualquer lado e se esconde em uma aba. O cartão com o que está no ar aparece por alguns segundos e volta com o mouse, o toque ou o teclado. */
-export function RadioPlayer({ texts }: { texts: Texts }) {
+function Dock({ texts }: { texts: Texts }) {
   const { on, signal, track, played, volume } = useRadio();
   const root = useRef<HTMLElement>(null);
   const { dock, handlers, opensDown, hide, show } = useDock(root);
@@ -81,10 +102,17 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
           </>
         )}
         <button type="button" onClick={toggle} aria-label={label} data-tip={label}>{on ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}</button>
+        <button type="button" className="radio-near" onClick={() => comeNear(true)} aria-label={texts.radioView} data-tip={texts.radioView}><ArrowsOutIcon weight="bold" /></button>
         <button type="button" onClick={() => setList(!list)} aria-expanded={list} aria-controls="radio-panel" aria-label={texts.playerOptions} data-tip={texts.playerOptions}><SlidersHorizontalIcon weight="bold" /></button>
         <button type="button" onClick={() => { setList(false); hide(); }} aria-label={texts.closePlayer} data-tip={texts.closePlayer}><XIcon weight="bold" /></button>
         {list && (
           <div id="radio-panel" className="radio-played" data-lenis-prevent="">
+            <button type="button" className="radio-station" onClick={() => { setList(false); comeNear(true); }}>
+              <Image src={STATION.cover} alt="" width={56} height={56} />
+              <span><b>{STATION.name}</b><span>{FREQUENCY}</span></span>
+              <ArrowsOutIcon weight="bold" aria-hidden="true" />
+              <span className="sr-only">{texts.radioView}</span>
+            </button>
             <label className="radio-volume">
               <span>{texts.volume}</span>
               <span>

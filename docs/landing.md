@@ -76,7 +76,7 @@ Em pé, quando falta altura para o texto, a arte sobe e escurece atrás dele. Os
 
 ### Sobre
 
-A foto, a frase e o texto ficam em `Abbout/` (`Portrait.tsx`, `about.css`). As fotos são `public/landing/retrato-*.jpg`; a frase é o texto `landing` do backend e o resumo vem do painel (**Conta**). Os botões e o currículo ficam só no hero.
+A foto, a frase e o texto ficam em `Abbout/` (`Portrait.tsx`, `about.css`). As fotos vêm do painel (**Fotos**): ordem, descrição e recorte 4:5, sempre com ao menos uma. As de `public/landing/retrato-*.jpg` são as iniciais e a reserva se a API falhar. As cordas que tocam só aparecem sobre `retrato-violino.jpg`, onde foram medidas; a frase é o texto `landing` do backend e o resumo vem do painel (**Conta**). Os botões e o currículo ficam só no hero.
 
 As fotos passam sozinhas a cada 6,5 s, com uma fusão lenta. Param com o mouse, o foco, o botão de pausa ou fora da tela, e não andam para quem pede menos movimento. Para incluir uma foto, ponha o arquivo em `public/landing/` e um item na lista de `Abbout/index.tsx`.
 
@@ -122,8 +122,8 @@ Quase tudo está em `Hero/scene.config.ts`.
 
 1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra. Entregue em 2400×1600 ou mais: abaixo disso o quarto fica borrado em telas grandes.
 2. Se a arte antiga já foi publicada, use um **nome de arquivo novo** e atualize o `scene.config.ts`: as imagens ficam em cache por um ano.
-3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `RECORD`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
-4. O desenho no cavalete (`EASEL_SHEET`) e o navegador no computador (`SCREEN_SHEET`) são inclinados por CSS: `clip` são os cantos do objeto na pintura e `matrix`, a inclinação. Se a arte mudar, meça de novo esses cantos. O computador mostra o último projeto: `landingImage` ou, sem ela, a capa, e abre `landing` ou o app (`Hero/latest-project.ts`). A dica do disco tem posição própria em `hero.module.css` (`.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
+3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `KNOB`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
+4. O desenho no cavalete (`EASEL_SHEET`), o navegador no computador (`SCREEN_SHEET`), o visor do rádio (`DISPLAY`) e a folha de música (`SCORE_SHEET`) são inclinados por CSS: `clip` são os cantos do objeto na pintura e `matrix`, a inclinação. Se a arte mudar, meça de novo esses cantos. O computador mostra o projeto atualizado mais recentemente, com o endereço na barra: `landingImage` ou, sem ela, a capa, e abre `landing` ou o app (`Hero/latest-project.ts`). A dica do rádio tem posição própria em `hero.module.css` (`.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
 
 ### Adicionar um objeto
 
@@ -132,7 +132,15 @@ Quase tudo está em `Hero/scene.config.ts`.
 3. Dê a ele um destino (`href: "#ebooks"`) ou uma reação em `actions`, no `HeroScene.tsx`.
 4. Adicione o rótulo em `hero.scene.<id>` nos 8 idiomas do backend e em `SCENE_FALLBACK`. Ele é o nome lido por leitores de tela.
 
+### Folha de música
+
+A folha ao lado da mesa guarda as notas que a pessoa toca, nas cordas do violino ou na própria folha: mais alto no papel, nota mais aguda. Cheia, ela toca a melodia e vira a página. Contas em `Hero/score.ts` (testado em `tests/score.test.js`), estado em `use-score.ts` e desenho em `MusicSheet.tsx`.
+
 ### Rádio
+
+A estação é a **Rádio Olavo, 71.1 FM** (frequência fictícia). Nome, frequência e capa mudam só em `Radio/station.ts`; a capa é `public/radio/capa.jpg`. O visor (`RadioDisplay.tsx`) é o mesmo no hero e no rádio de perto: ao ligar, o ponteiro corre o mostrador até achar a estação e depois mostra a música e o sinal de ao vivo.
+
+**Rádio de perto** (`RadioView.tsx`): tela cheia com o rádio no beiral e a paisagem desfocada. Abre pelo rádio do hero ou pelo botão do tocador, em qualquer página. O botão da esquerda é o volume, o da direita sintoniza de novo e as teclas ligam e pausam. Parado, os controles somem e a tela do aparelho não apaga.
 
 `Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. É uma transmissão ao vivo: a API toca (`GET /radio/stream`) e todo mundo ouve a mesma música no mesmo instante. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe o som. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
 
@@ -188,10 +196,11 @@ A rua do contato fica em `Landing/_components/landing-cta-section.tsx`, com `rua
 
 ### Abertura
 
-`SceneIntro.tsx` mantém a cortina fechada até os músicos estarem prontos. As quatro cordas mostram o que falta: página, arte do quarto, gato e música (`use-overture.ts`). Com tudo carregado, as cordas vibram, a cortina se recolhe, o disco voa até a vitrola e o nome pousa no título.
+`SceneIntro.tsx` mantém a cortina fechada até os músicos estarem prontos. As quatro cordas mostram o que falta: página, arte do quarto, paisagem e gato (`use-overture.ts`). Com tudo carregado, as cordas vibram, a cortina se recolhe, o disco voa até o rádio e o nome pousa no título.
 
-Os tempos ficam no topo do arquivo: `FIRST` (primeira vez: no mínimo 3,6 s fechada e 1,5 s em "Tudo pronto"), `AGAIN` (página recarregada na mesma visita) e `MAX_MS` (12 s, para conexão muito lenta). Regras a manter:
+Os tempos ficam no topo do arquivo: `FIRST` (primeira vez: no mínimo 3,6 s fechada e 1,5 s em "Tudo pronto"), `AGAIN` (página recarregada na mesma visita) e `MAX_MS` (6 s, para conexão muito lenta: o que faltar aparece borrado e ganha nitidez ao chegar). Regras a manter:
 
+- ela só espera o que aparece quando abre. Enfeite novo carrega depois, com `useSettled` (`hooks/use-settled.ts`), como as outras poses do gato e a gente na praia;
 - é uma cortina sobre o conteúdo, nunca no lugar dele: buscadores precisam do texto no HTML;
 - termina com um clique ou Esc, e não se repete ao voltar de outra página do site;
 - a música só baixa depois da cena pronta (são quase 2 MB). No celular, só quando a pessoa liga o som; falha ou economia de dados não seguram a cortina;
@@ -223,6 +232,9 @@ Cada página é um lugar. O visual delas fica em `Visitor/Page/pages.css`, e a r
 - A ficha do projeto (`project-modal-view.tsx`) é a mesma na landing e na página de projetos.
 
 ## Desempenho
+
+- **Imagem da área pública:** use `Visitor/Photo.tsx`, nunca `next/image` direto. As pinturas de `public/` aparecem borradas enquanto carregam; o que vem de fora ganha um brilho no lugar. Trocou ou criou uma arte? Rode `node scripts/blur-previews.mjs`.
+- **Fontes:** as da área pública ficam em `visitor-fonts.ts` e as do painel em `owner-fonts.ts`. O Next pré-carrega todas as do arquivo importado, então não as junte.
 
 - **Shaders:** compile por `lib/shader-program.ts`. Consultar o resultado logo depois de compilar congela a página até a placa de vídeo terminar (passou de 2 s na cortina).
 - **Fora da vista:** `Panel` e o rodapé nascem com `data-away`, que pausa as animações e segura as figuras do CSS; `hooks/use-away.ts` tira o atributo quando a tela se aproxima. Figura decorativa nova em `background-image` entra na regra `[data-away]` do `globals.css`.

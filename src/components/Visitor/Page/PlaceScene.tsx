@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { RoomCat } from "../Hero/Cat";
 import { lampClick, pluck } from "../Hero/scene-audio";

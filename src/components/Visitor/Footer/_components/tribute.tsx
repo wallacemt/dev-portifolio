@@ -1,6 +1,6 @@
 "use client";
 import { PawPrintIcon, XIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import type { TributeTexts } from "@/services/uiTexts";
 import { isSoundOn, pageTurn, purr } from "../../Hero/scene-audio";

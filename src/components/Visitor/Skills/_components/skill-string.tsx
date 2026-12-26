@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Skill } from "@/types/skills";

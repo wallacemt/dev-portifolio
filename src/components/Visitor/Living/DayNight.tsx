@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import type { ReactNode } from "react";
 import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";

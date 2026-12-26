@@ -1,0 +1,160 @@
+/* O visor do rádio, medido pela largura dele (cqw). */
+.dial {
+  --lit: #ffb865;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 4cqw 5cqw 4.5cqw;
+  color: var(--lit);
+  line-height: 1;
+  transition: background 0.8s, color 0.8s;
+}
+.dial[data-on="true"] {
+  background: radial-gradient(90% 130% at 30% 40%, #5b2410 0, #2c0f14 55%, #1c0d14);
+  text-shadow: 0 0 3cqw #ff8f3d99;
+}
+.dial[data-on="false"] {
+  color: #b98a6b8c;
+}
+.dial-top {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+}
+.dial-mhz {
+  font-size: 15.5cqw;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.dial-mhz small {
+  margin-left: 0.18em;
+  font-size: 0.42em;
+  letter-spacing: 0;
+}
+.dial-name {
+  overflow: hidden;
+  font-size: 4.6cqw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dial-live {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  margin-left: auto;
+  color: #ffe3bd;
+  font-size: 4.6cqw;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.dial-live i {
+  width: 0.62em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff5a3c;
+  box-shadow: 0 0 1.5cqw #ff5a3c;
+}
+.dial[data-signal="live"] .dial-live {
+  opacity: 1;
+}
+.dial-scale {
+  position: relative;
+  height: 8cqw;
+  border-bottom: max(1px, 0.35cqw) solid currentColor;
+}
+.dial-scale i {
+  position: absolute;
+  bottom: 0;
+  width: max(1px, 0.35cqw);
+  height: 32%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.dial-scale i[data-long] {
+  height: 62%;
+  opacity: 1;
+}
+.dial-scale b {
+  position: absolute;
+  bottom: -1.6cqw;
+  width: max(1.5px, 0.8cqw);
+  height: 125%;
+  translate: -50% 0;
+  background: #ff5a3c;
+  opacity: 0.45;
+}
+.dial[data-on="true"] .dial-scale b {
+  box-shadow: 0 0 2cqw #ff5a3c;
+  opacity: 1;
+}
+.dial-song {
+  overflow: hidden;
+  color: #ffe3bd;
+  font-size: 6.2cqw;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.dial[data-on="false"] .dial-song {
+  color: inherit;
+}
+.dial-song > span {
+  display: inline-flex;
+}
+.dial-song[data-rolls] {
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.dial-song[data-rolls] > span > span {
+  padding-right: 14cqw;
+}
+/* No quarto o visor tem uns 90 px: sobra o que se lê. */
+@container (max-width: 220px) {
+  .dial-name {
+    display: none;
+  }
+  .dial-mhz {
+    font-size: 17cqw;
+  }
+  .dial-song {
+    font-size: 11.5cqw;
+  }
+  .dial-live {
+    font-size: 8.4cqw;
+    gap: 2.4cqw;
+  }
+  .dial-scale {
+    height: 5cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial-song[data-rolls] > span {
+    animation: roll 14s linear infinite;
+  }
+  .dial-live i {
+    animation: on-air 2.4s ease-in-out infinite;
+  }
+  /* Sem sinal, a luz falha. */
+  .dial[data-signal="tuning"] {
+    animation: weak-signal 0.7s steps(1) infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-song[data-rolls] > span > span + span {
+    display: none;
+  }
+}
+@keyframes roll {
+  to { transform: translateX(-50%); }
+}
+@keyframes weak-signal {
+  0% { opacity: 1; }
+  34% { opacity: 0.78; }
+  41% { opacity: 1; }
+  72% { opacity: 0.88; }
+  80% { opacity: 1; }
+}

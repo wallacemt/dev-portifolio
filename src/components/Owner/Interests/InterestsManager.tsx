@@ -16,23 +16,10 @@ import { cn } from "@/lib/utils";
 import { deleteInterest, getInterests, reorderInterests, saveInterest } from "@/services/interestsApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Interest, InterestCategory } from "@/types/interest";
+import { sortableTexts } from "../dnd-texts";
 import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { InterestForm } from "./interest-form";
-
-/** Textos do leitor de tela; os padrões do dnd-kit são em inglês e leem os ids. */
-const accessibility = (titles: Map<string, string>) => {
-  const name = (id: string | number) => titles.get(String(id)) ?? "item";
-  return {
-    screenReaderInstructions: { draggable: "Espaço pega o item, as setas movem, espaço solta e Esc cancela." },
-    announcements: {
-      onDragStart: ({ active }: { active: { id: string | number } }) => `${name(active.id)} selecionado.`,
-      onDragOver: ({ active, over }: { active: { id: string | number }; over: { id: string | number } | null }) => (over ? `${name(active.id)} sobre ${name(over.id)}.` : undefined),
-      onDragEnd: ({ active }: { active: { id: string | number } }) => `${name(active.id)} solto.`,
-      onDragCancel: ({ active }: { active: { id: string | number } }) => `Movimento de ${name(active.id)} cancelado.`,
-    },
-  };
-};
 
 function InterestRow({ item, onEdit, onDelete, onToggle }: { item: Interest; onEdit: () => void; onDelete: () => void; onToggle: () => void }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
@@ -113,7 +100,7 @@ export function InterestsManager() {
             {itemsOf(category).length === 0 ? (
               <EmptyState icon={<Heart />} title={`Nada em ${CATEGORIES[category]}`}>Categorias vazias não aparecem no portfólio.</EmptyState>
             ) : (
-              <DndContext id="interests" accessibility={accessibility(new Map(data.map(({ id, title }) => [id, title])))} sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={onDragEnd}>
+              <DndContext id="interests" accessibility={sortableTexts(new Map(data.map(({ id, title }) => [id, title])))} sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={onDragEnd}>
                 <SortableContext items={itemsOf(category)} strategy={verticalListSortingStrategy}>
                   <ul className="space-y-2">
                     {itemsOf(category).map((item) => (

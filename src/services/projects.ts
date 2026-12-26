@@ -4,9 +4,9 @@ import { publicGet } from "@/lib/public-api";
 
 export const getProjects = async (language: string = "pt", filters?: ProjectFilters): Promise<ProjectResponse> => {
   try {
-    const { search, tech, orderBy, page } = filters ?? {};
+    const { search, tech, orderBy, page, limit = "6" } = filters ?? {};
     const picked = { search: search?.trim(), tech: tech === "all" ? undefined : tech, orderBy };
-    return await publicGet<ProjectResponse>(`/projects/owner/${ownerId}`, { ...picked, page, language, limit: 6, activate: true }, Object.values(picked).some(Boolean));
+    return await publicGet<ProjectResponse>(`/projects/owner/${ownerId}`, { ...picked, page, language, limit, activate: true }, Object.values(picked).some(Boolean));
   } catch (error) {
     console.error("Error fetching projects:", error);
     throw error;

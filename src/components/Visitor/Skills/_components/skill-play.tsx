@@ -1,6 +1,6 @@
 "use client";
 import { HandGrabbingIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { PagesTexts } from "@/services/uiTexts";

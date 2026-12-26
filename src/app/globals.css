@@ -46,7 +46,6 @@
   --textura-roxo-5-hex: #0f0526;
   --textura-roxo-5-5-hex: #100126;
   --glass-bg: rgba(47, 5, 89, 0.55);
-  --glass-bg-strong: rgba(47, 5, 89, 0.78);
   --glass-highlight: rgba(220, 141, 242, 0.14);
   --glass-border: rgba(220, 141, 242, 0.18);
   --glass-blur: 16px;
@@ -164,60 +163,17 @@
     transform: translateY(0px);
   }
 }
-@keyframes marquee {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-@keyframes floats {
-  0% {
-    transform: translate3d(0, 0, 0) rotate3d(1, 1, 1, 0deg) scale3d(1, 1, 1);
-  }
-  50% {
-    transform: translate3d(0, -1rem, 0.5rem) rotate3d(1, 1, 1, 30deg) scale3d(1.05, 1.05, 1.05);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) rotate3d(1, 1, 1, 0deg) scale3d(1, 1, 1);
-  }
-}
-
 @layer utilities {
   .animate-float {
     animation: float 4s ease-in-out infinite;
   }
-  .animate-marquee {
-    animation: marquee 10s linear infinite;
-    display: flex;
-    gap: 0.2rem;
-    align-items: center;
-  }
-  .animate-floating {
-    animation: floats 2s ease-in-out infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float,
-  .animate-marquee,
-  .animate-floating {
+  .animate-float {
     animation: none;
   }
 }
-.bm-item {
-  display: inline-block;
-  text-decoration: none;
-}
-
-.bm-cross-button {
-  height: 32px !important;
-  width: 32px !important;
-  top: 24px !important;
-  right: 24px !important;
-}
-
 #nprogress {
   pointer-events: none;
 }
@@ -245,16 +201,6 @@
       0 8px 32px -12px rgba(0, 0, 0, 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
-
-  /* Superfícies estruturais (topbar, colunas do board, sidebar) — mais
-     opacas que os cards soltos: precisam ficar legíveis mesmo sob a parte
-     mais clara de um bg de estação (spring/summer), não só "parecer vidro". */
-  .glass-strong {
-    background:
-      linear-gradient(135deg, var(--glass-highlight), transparent 55%),
-      var(--glass-bg-strong);
-    backdrop-filter: blur(24px) saturate(1.6);
-  }
 }
 
 /* ---------- Área pública ---------- */
@@ -270,8 +216,6 @@
   --textura-roxo-5-hex: #0f0624;
   /* Luz de abajur, brasa e bougainville: aparecem só onde há ação ou destaque. */
   --ambar: #ffb865;
-  --brasa: #f2703d;
-  --rosa: #f08bb4;
   --card: #1a0c36;
   --popover: #1a0c36;
   --border: #fbf3e81f;
@@ -289,12 +233,24 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.visitor :is(input, textarea, [contenteditable], a[href^="mailto:"], .selectable) {
+.visitor :is(input, textarea, [contenteditable], a[href^="mailto:"]) {
   -webkit-user-select: text;
   user-select: text;
 }
 .visitor :is(img, a) {
   -webkit-user-drag: none;
+}
+/* Imagem de fora que ainda não chegou: a luz do abajur passa pelo lugar dela. Ver `Visitor/Photo.tsx`. */
+.visitor img[data-loading] {
+  background: linear-gradient(100deg, transparent 30%, #ffb86529 50%, transparent 70%) 150% 0 / 220% 100% no-repeat, #2a1546;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visitor img[data-loading] {
+    animation: photo-loading 1.6s ease-in-out infinite;
+  }
+}
+@keyframes photo-loading {
+  to { background-position: -80% 0, 0 0; }
 }
 .visitor ::selection {
   background: var(--ambar);
@@ -421,20 +377,6 @@
   }
   .btn-quiet::before {
     display: none;
-  }
-
-  .nav-link {
-    display: block;
-    padding-block: 0.35rem;
-    background: linear-gradient(var(--ambar), var(--ambar)) 50% 100% / 0 1.5px no-repeat;
-    transition: background-size 0.6s var(--soft), color 0.4s;
-  }
-  .nav-link[aria-current="page"] {
-    background-size: 100% 1.5px;
-  }
-  .nav-link:hover {
-    color: var(--ambar);
-    background-size: 60% 1.5px;
   }
 
   /* Cartão que acende na borda, perto do ponteiro. */

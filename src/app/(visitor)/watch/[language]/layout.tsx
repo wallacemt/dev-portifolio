@@ -18,7 +18,8 @@ import { ScrollString } from "@/components/Visitor/Atmosphere/ScrollString";
 import { SCENE_FALLBACK, type HeroTexts } from "@/components/Visitor/Hero/scene-texts";
 import { RadioPlayer } from "@/components/Visitor/Radio/RadioPlayer";
 import { getUiTexts } from "@/services/uiTexts";
-import { visitorClasses, SharedProviders } from "@/components/shared-head";
+import { SharedProviders } from "@/components/shared-head";
+import { visitorClasses } from "@/components/visitor-fonts";
 import "../../../globals.css";
 
 export const viewport: Viewport = { themeColor: "#2F0559", width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, colorScheme: "dark light" };

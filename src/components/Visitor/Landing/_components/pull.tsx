@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useRef } from "react";
 import { useElastic } from "@/hooks/use-elastic";
 import { isSoundOn, pluckNote } from "../../Hero/scene-audio";

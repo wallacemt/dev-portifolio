@@ -107,13 +107,53 @@ export function setAmbience(on: boolean, raining: boolean, level = 1, close = fa
   tide = setInterval(move, 150);
 }
 
-export function needleDrop() {
+/** Entre uma estação e outra: o botão estala, o chiado respira e um apito escorrega junto com o ponteiro. Devolve quem encerra. */
+export function tuningStatic(): () => void {
   const ac = context();
-  for (let i = 0; i < 14; i++) {
-    const crackle = noise(ac, 0.008, (t) => Math.exp(-t * 900));
-    connect(ac, crackle, i ? 0.04 + 0.07 * Math.random() : 0.3);
-    crackle.start(ac.currentTime + (i ? 0.1 + Math.random() * 1.1 : 0));
+  const now = ac.currentTime;
+  const click = noise(ac, 0.03, (t) => Math.exp(-t * 260));
+  connect(ac, click, 0.22);
+  click.start();
+
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0, now);
+  master.gain.linearRampToValueAtTime(1, now + 0.15);
+  // Conexão lenta: depois de uns segundos, o chiado vira fundo.
+  master.gain.setTargetAtTime(0.25, now + 4, 1.5);
+  master.connect(output(ac).effects);
+
+  const hum = noise(ac, 2);
+  hum.loop = true;
+  const band = ac.createBiquadFilter();
+  band.type = "bandpass";
+  band.Q.value = 0.7;
+  const breath = ac.createGain();
+  breath.gain.value = 0.13;
+  hum.connect(band).connect(breath).connect(master);
+
+  const whistle = ac.createOscillator();
+  whistle.type = "sine";
+  const thin = ac.createGain();
+  thin.gain.value = 0.012;
+  whistle.connect(thin).connect(master);
+
+  for (let i = 0; i < 40; i++) {
+    const at = now + i * 0.23;
+    band.frequency.setTargetAtTime(900 + Math.random() * 2600, at, 0.08);
+    breath.gain.setTargetAtTime(0.06 + Math.random() * 0.12, at, 0.05);
+    whistle.frequency.setTargetAtTime(500 + Math.random() * 1900, at, 0.09);
+    thin.gain.setTargetAtTime(Math.random() > 0.45 ? 0.014 : 0, at, 0.05);
   }
+  hum.start();
+  whistle.start();
+  let over = false;
+  return () => {
+    if (over) return;
+    over = true;
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setTargetAtTime(0, ac.currentTime, 0.09);
+    for (const node of [hum, whistle]) node.stop(ac.currentTime + 0.6);
+  };
 }
 
 const STRINGS = [196, 293.66, 440, 659.25]; // sol, ré, lá, mi

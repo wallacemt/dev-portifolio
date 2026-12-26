@@ -1,6 +1,6 @@
 "use client";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";

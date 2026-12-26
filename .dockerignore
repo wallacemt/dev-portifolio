@@ -1,0 +1,13 @@
+.git
+.github
+.next
+.vscode
+.vercel
+.env*
+node_modules
+docs
+tests
+*.md
+*.tsbuildinfo
+Dockerfile
+docker-compose.yaml

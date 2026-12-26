@@ -13,7 +13,7 @@ export interface LatestProject {
 const isWeb = (url?: string | null): url is string => Boolean(url && URL.canParse(url) && /^https?:$/.test(new URL(url).protocol));
 
 /** A landing do projeto vale mais que o app; sem captura dela, entra a capa. */
-export function latestProject([project]: Project[]): LatestProject | null {
+export function latestProject(project?: Project): LatestProject | null {
   if (!project) return null;
   const url = [project.landing, project.links.content.deployment.url].find(isWeb) ?? null;
   const page = url ? new URL(url) : null;

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import type { CSSProperties, ReactNode } from "react";
 import { salvadorHour } from "../Hero/scene-time";
 import { ShoreScene } from "../Living/ShoreScene";

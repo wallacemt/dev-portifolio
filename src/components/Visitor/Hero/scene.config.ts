@@ -26,8 +26,8 @@ export const place = ({ x, y, w, h }: Rect) => ({
  * `off` é a mesma pintura com o abajur apagado.
  */
 export const ROOM = {
-  day: { on: "/hero/tarde.jpg", off: "/hero/tarde-apagada.jpg" },
-  night: { on: "/hero/madrugada.jpg", off: "/hero/madrugada-apagada.jpg" },
+  day: { on: "/hero/tarde-radio.jpg", off: "/hero/tarde-apagada-radio.jpg" },
+  night: { on: "/hero/madrugada-radio.jpg", off: "/hero/madrugada-apagada-radio.jpg" },
 };
 
 /** Paisagem atrás da moldura, no mesmo enquadramento em todas. `rain` só aparece quando chove de verdade em Salvador. */
@@ -43,9 +43,12 @@ const VIEW_MASK_STILL_SKY = "/hero/mascara-paisagem-noite.png";
 export const viewMask = (time: keyof typeof VIEW, sky: "clear" | "rain") => (time === "night" && sky === "clear" ? VIEW_MASK_STILL_SKY : VIEW_MASK);
 
 export const WINDOW: Rect = { x: 557, y: 37, w: 556, h: 454 };
-export const RECORD: Rect = { x: 598, y: 639, w: 114, h: 30 };
+/** Visor do rádio: o texto é de verdade, por cima da pintura. */
+export const DISPLAY: Rect = { x: 657.3, y: 593.8, w: 94.6, h: 40.5 };
+/** Botão de sintonia do rádio, onde o disco da abertura pousa. */
+export const KNOB: Rect = { x: 732, y: 642.3, w: 20.8, h: 20.8 };
 
-export type ObjectId = "turntable" | "violin" | "lamp" | "computer" | "controller" | "easel";
+export type ObjectId = "radio" | "violin" | "lamp" | "computer" | "controller" | "easel" | "stand";
 
 export interface SceneObject {
   /** Também é a chave do rótulo em `hero.scene` no i18n do backend. */
@@ -58,9 +61,10 @@ export interface SceneObject {
 }
 
 export const OBJECTS: SceneObject[] = [
-  { id: "turntable", rect: { x: 580, y: 574, w: 173, h: 118 } },
+  { id: "radio", rect: { x: 582, y: 571, w: 184, h: 120 } },
   { id: "lamp", rect: { x: 466, y: 534, w: 114, h: 158 } },
   { id: "controller", rect: { x: 773, y: 648, w: 73, h: 42 } },
+  { id: "stand", rect: { x: 903, y: 549, w: 126, h: 93 } },
   { id: "computer", rect: { x: 1160, y: 458, w: 198, h: 146 }, href: "#projetos" },
   { id: "violin", rect: { x: 1241, y: 62, w: 122, h: 336 } },
   { id: "easel", rect: { x: 1374, y: 420, w: 162, h: 250 } },
@@ -89,6 +93,13 @@ export const SCREEN_SHEET: Sheet = {
   clip: "polygon(3.6% 3.4%, 99.2% 0.9%, 97.4% 99.1%, 0.8% 97%)",
   box: { left: "2.4%", top: "0.6%", width: "98%", height: "99%" },
   matrix: "matrix(1, -0.0019, -0.0384, 1, 0, 0)",
+};
+/** Folha da estante ao lado da mesa, onde ficam as notas (`MusicSheet.tsx`). */
+export const SCORE_SHEET: Sheet = {
+  rect: { x: 903, y: 549, w: 126, h: 93 },
+  clip: "polygon(15.8% 0, 99% 0, 86.5% 100%, 0.6% 96%)",
+  box: { left: "15.8%", top: "1%", width: "83%", height: "96%" },
+  matrix: "matrix(1, 0.012, -0.195, 1, 0, 0)",
 };
 /** Estilos de quem corta e de quem inclina. */
 export const lay = ({ rect, clip, box, matrix }: Sheet) => ({ outer: { ...place(rect), clipPath: clip }, inner: { ...box, transform: matrix } });
