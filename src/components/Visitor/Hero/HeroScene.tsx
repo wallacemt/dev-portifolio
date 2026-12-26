@@ -6,8 +6,9 @@ import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { Weather } from "@/services/weather";
 import { WindowCat } from "./Cat";
-import { EASEL_SHEET, OBJECTS, RECORD, ROOM, VIEW, WINDOW, place, viewMask, type SceneObject } from "./scene.config";
-import { DRAWINGS, easelSrc } from "../drawings";
+import { EASEL_SHEET, OBJECTS, RECORD, ROOM, SCREEN_SHEET, VIEW, WINDOW, lay, place, viewMask, type SceneObject } from "./scene.config";
+import { DRAWINGS_PROFILE } from "@/services/drawings";
+import type { LatestProject } from "./latest-project";
 import { ShoreLife } from "../Living/Life";
 import { LivingImage } from "../Living/LivingImage";
 import { setSea, toggle, useRadio } from "../Radio/radio";
@@ -33,6 +34,9 @@ const AIR = { clear: { wind: 1 }, rain: { wind: 1.7 } };
 /** Estrelas que piscam sobre as pintadas, em % da paisagem. */
 const STARS = [[9, 9], [18, 22], [27, 6], [35, 17], [44, 9], [74, 7], [83, 20], [91, 10], [69, 30], [14, 33]];
 
+const easel = lay(EASEL_SHEET);
+const screen = lay(SCREEN_SHEET);
+
 /** A cortina abre uma vez por carregamento; voltar de outra página do site não a repete. */
 let opened = false;
 
@@ -42,10 +46,14 @@ interface HeroSceneProps {
   initialWeather: Weather;
   /** Assinatura da cortina de abertura. */
   name: string;
+  /** Fotos dos desenhos para o cavalete, da mais recente para a mais antiga. */
+  drawings: string[];
+  /** O que está aberto no computador. */
+  project: LatestProject | null;
   children: ReactNode;
 }
 
-export function HeroScene({ texts, initialHour, initialWeather, name, children }: HeroSceneProps) {
+export function HeroScene({ texts, initialHour, initialWeather, name, drawings, project, children }: HeroSceneProps) {
   const root = useRef<HTMLElement>(null);
   useAway(root);
   const record = useRef<HTMLSpanElement>(null);
@@ -167,6 +175,11 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
     },
   };
 
+  /** Objetos que abrem outro site: o projeto no computador e, sem desenhos para mostrar, a conta no cavalete. */
+  const links: Partial<Record<SceneObject["id"], { href: string; label: string }>> = {
+    ...(project?.url && { computer: { href: project.url, label: texts.computerOpen.replace("{project}", () => project.title) } }),
+    ...(!drawings.length && { easel: { href: DRAWINGS_PROFILE, label: texts.easelAll } }),
+  };
   const sky = raining ? "rain" : "clear";
   const clock = `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.round((hour % 1) * 60) % 60).padStart(2, "0")}`;
   const onRoom = () => setLoaded((value) => ({ ...value, room: true }));
@@ -238,17 +251,30 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
           <button ref={pane} type="button" className={`${styles.object} ${styles.pane}`} style={place(WINDOW)} aria-label={texts.window} data-tip={texts.window} onClick={look} />
           <TiedRibbons />
           {/* O próximo desenho já fica carregado, invisível, para a troca não piscar. */}
-          <span className={styles.sheet} style={place(EASEL_SHEET)} aria-hidden="true">
-            {entered && DRAWINGS.map(({ id }, i) => {
-              const turn = drawing % DRAWINGS.length;
-              const near = i === turn || i === (turn + 1) % DRAWINGS.length || i < drawing;
-              return near && <Image key={id} src={easelSrc(id)} alt="" fill sizes="(max-aspect-ratio: 3/2) 16svh, 10vw" quality={QUALITY} data-visible={i === turn} />;
-            })}
+          <span className={styles.sheet} style={easel.outer} aria-hidden="true">
+            <span style={easel.inner}>
+              {entered && drawings.map((src, i) => {
+                const turn = drawing % drawings.length;
+                const near = i === turn || i === (turn + 1) % drawings.length || i < drawing;
+                return near && <Image key={src} src={src} alt="" fill sizes="(max-aspect-ratio: 3/2) 20svh, 12vw" quality={QUALITY} data-visible={i === turn} />;
+              })}
+            </span>
           </span>
+          {project && entered && (
+            <span className={styles.screen} style={screen.outer} aria-hidden="true">
+              <span style={screen.inner}>
+                <span className={styles.browser}><i /><i /><i /><b>{project.address}</b></span>
+                <span className={styles.webpage}><Image src={project.image} alt="" fill sizes="(max-aspect-ratio: 3/2) 24svh, 15vw" quality={QUALITY} /></span>
+              </span>
+            </span>
+          )}
           <span ref={record} className={styles.record} style={place(RECORD)} aria-hidden="true"><i /></span>
 
           {OBJECTS.map((object) => {
-            const props = { className: styles.object, style: place(object.rect), "data-object": object.id, "aria-label": texts[object.id], "data-tip": texts[object.id] };
+            const link = links[object.id];
+            const label = link?.label ?? texts[object.id];
+            const href = link?.href ?? object.href;
+            const props = { className: styles.object, style: place(object.rect), "data-object": object.id, "aria-label": label, "data-tip": label };
             const content = (
               <>
                 {object.image && <Image src={object.image} alt="" fill sizes="20vw" />}
@@ -259,8 +285,8 @@ export function HeroScene({ texts, initialHour, initialWeather, name, children }
                 )}
               </>
             );
-            return object.href ? (
-              <a key={object.id} href={object.href} {...props}>{content}</a>
+            return href ? (
+              <a key={object.id} href={href} {...(link ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...props}>{content}</a>
             ) : (
               <button key={object.id} type="button" onClick={actions[object.id]} aria-pressed={object.id === "turntable" ? sound : object.id === "lamp" ? lampOn : undefined} {...props}>
                 {content}

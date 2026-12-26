@@ -1,6 +1,9 @@
 import type { ObjectId } from "./scene.config";
 
 export interface SceneTexts extends Record<ObjectId | "cat", string> {
+  /** Contém o marcador {project}. */
+  computerOpen: string;
+  easelAll: string;
   soundOn: string;
   soundOff: string;
   hint: string;
@@ -41,6 +44,8 @@ export interface HeroTexts {
 
 /** Só aparece se o frontend subir antes do backend que traz `hero.scene`. */
 export const SCENE_FALLBACK: SceneTexts = {
+  computerOpen: "Computador: abrir {project}",
+  easelAll: "Meus desenhos: Ver no Instagram",
   soundOn: "Ligar som",
   soundOff: "Desligar som",
   hint: "Toque no disco",

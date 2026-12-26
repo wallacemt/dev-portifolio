@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LenguagesResponse } from "@/types/utilis";
+import { Flag } from "./flag";
 import { useNav } from "./use-nav";
 import "./mobileNav.css";
 
@@ -76,7 +77,7 @@ export const MobileNav = ({ menuItens, languages }: MobileNavProps) => {
             {languages && (
               <div className="pocket-languages" role="group" aria-label="Language" style={{ "--n": menuItens.length } as CSSProperties}>
                 {Object.entries(languages.translation[0]).map(([code, { nativeName }]) => (
-                  <button key={code} type="button" lang={code} aria-label={nativeName} aria-pressed={code === language} onClick={() => { setOpen(false); setLenguage(code); }}>{code.toUpperCase()}</button>
+                  <button key={code} type="button" lang={code} aria-label={nativeName} data-tip={nativeName} aria-pressed={code === language} onClick={() => { setOpen(false); setLenguage(code); }}><Flag code={code} /></button>
                 ))}
               </div>
             )}

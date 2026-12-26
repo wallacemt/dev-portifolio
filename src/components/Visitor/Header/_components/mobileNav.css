@@ -153,11 +153,13 @@
   background: #0f062459;
 }
 .pocket-languages button {
+  display: grid;
+  place-items: center;
   min-height: 46px;
   border-radius: 14px;
-  color: #fbf3e8cc;
-  font-size: 0.9rem;
-  font-weight: 600;
+}
+.pocket-languages .flag {
+  width: 1.9rem;
 }
 .pocket-languages button[aria-pressed="true"] {
   background: #fbf3e8;

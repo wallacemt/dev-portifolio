@@ -341,6 +341,43 @@
   to { transform: none; }
 }
 
+/* Ver todos: o último da parede é a porta para a conta no Instagram. */
+.canvas-all {
+  flex-basis: min(44vw, 180px);
+  background: linear-gradient(160deg, #6a35a8, #a33a6b 60%, #e07a4a);
+}
+.canvas-all a {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.canvas-all svg:first-child {
+  width: 2.4rem;
+  height: 2.4rem;
+  transition: transform 0.6s var(--soft);
+}
+.canvas-all a:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .canvas-all a:hover svg:first-child {
+    transform: rotate(-8deg) scale(1.15);
+  }
+}
+.canvas-label .canvas-link:not(:last-child) {
+  margin-right: 1.25rem;
+}
+
 /* Meus desenhos: a porta mostra um deles e o desenho inteiro abre por cima da página. */
 .gallery-doors .gallery-portrait {
   border-radius: 50%;
@@ -369,7 +406,7 @@
   width: auto;
   height: auto;
   max-width: 92vw;
-  max-height: calc(100svh - 8.5rem);
+  max-height: calc(100svh - 9.5rem);
   border-radius: 4px;
   box-shadow: 0 30px 60px -20px #05010f;
 }
@@ -393,6 +430,14 @@
 }
 .drawing figcaption p {
   color: #d9b8ff;
+}
+.drawing figcaption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .drawing figcaption strong {
   display: block;

@@ -1,15 +1,8 @@
 import { ownerId } from "@/lib/axios";
 import { publicGet } from "@/lib/public-api";
+import type { DrawingsTexts } from "./drawings";
 import type { InterestCategory, PublicInterest } from "@/types/interest";
 
-export interface DrawingsTexts {
-  title: string;
-  technique: string;
-  view: string;
-  previous: string;
-  next: string;
-  close: string;
-}
 
 export interface InterestsTexts {
   title: string;
@@ -21,7 +14,7 @@ export interface InterestsTexts {
   /** Ausentes se o backend ainda for o anterior. */
   andMore?: string;
   andMoreNote?: string;
-  drawings?: DrawingsTexts;
+  drawings?: Partial<DrawingsTexts>;
   categories?: Record<InterestCategory, string>;
   status: Record<InterestCategory, { now: string }>;
 }

@@ -17,6 +17,7 @@ const INITIAL: CaptureInput = { paths: ["/"], target: "preview", mode: "append",
 
 function blocker(project: AdminProject, input: CaptureInput): string {
   if (!project.captureAvailable) return "A captura não está configurada no servidor (SCREENSHOT_API_URL).";
+  if (input.target === "landing") return project.landing ? "" : "Cadastre o link da landing no projeto.";
   if (!project.deployment) return "Cadastre o link do deploy para capturar as telas.";
   if (!input.paths.length) return "Informe ao menos uma página.";
   if (input.target === "preview" && input.paths.length > 1) return "A capa usa uma única página.";
@@ -35,7 +36,7 @@ export function ProjectCaptures({ project, onChange }: { project: AdminProject; 
     try {
       const result = await captureProject(project.id, input);
       onChange(result.project);
-      toast.success(input.target === "preview" ? "Capa atualizada" : `${result.captures.length} captura(s) na galeria`);
+      toast.success(input.target === "landing" ? "Tela do computador atualizada" : input.target === "preview" ? "Capa atualizada" : `${result.captures.length} captura(s) na galeria`);
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -55,20 +56,20 @@ export function ProjectCaptures({ project, onChange }: { project: AdminProject; 
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-2" hidden={input.target === "landing"}>
             <ChipsInput label="Páginas" placeholder="/login" hint={`Caminhos dentro do app, até ${MAX_PATHS}`} values={input.paths} onChange={(paths) => set({ paths })} />
           </div>
           <Field label="Usar como">
             <select className={selectClass} value={input.target} onChange={(event) => set({ target: event.target.value as CaptureInput["target"] })}>
-              <option value="preview">Capa do projeto</option><option value="screenshots">Galeria</option>
+              <option value="preview">Capa do projeto</option><option value="screenshots">Galeria</option><option value="landing">Computador do site (landing)</option>
             </select>
           </Field>
-          <Field label="Tela">
+          {input.target !== "landing" && <Field label="Tela">
             <select className={selectClass} value={input.viewport} onChange={(event) => set({ viewport: event.target.value as CaptureInput["viewport"] })}>
               <option value="desktop">Computador</option><option value="mobile">Celular</option>
             </select>
-          </Field>
-          <SwitchField label="Página inteira" checked={input.fullPage} onChange={(fullPage) => set({ fullPage })} />
+          </Field>}
+          {input.target !== "landing" && <SwitchField label="Página inteira" checked={input.fullPage} onChange={(fullPage) => set({ fullPage })} />}
           {input.target === "screenshots" && (
             <SwitchField label="Substituir a galeria" hint="Remove as capturas atuais" checked={input.mode === "replace"} onChange={(replace) => set({ mode: replace ? "replace" : "append" })} />
           )}

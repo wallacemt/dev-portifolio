@@ -54,7 +54,8 @@ function Form({ project, onClose, onSaved }: Props & { project?: AdminProject })
         <UploadField className="sm:col-span-2" multiple label="Capturas de tela" folder="projects/screenshots" value={values.screenshots} onChange={(urls) => set("screenshots", urls)} error={error("screenshots")} />
       </FormSection>
       <FormSection title="Links" hint="Deixe em branco o que não existir.">
-        <Field className="sm:col-span-2" label="App publicado" hint="Necessário para métricas e capturas" error={error("deployment")}><Input type="url" placeholder="https://" {...register("deployment")} /></Field>
+        <Field label="App publicado" hint="Necessário para métricas e capturas" error={error("deployment")}><Input type="url" placeholder="https://" {...register("deployment")} /></Field>
+        <Field label="Landing page" hint="Se for outra página. A do último projeto aparece no computador do site" error={error("landing")}><Input type="url" placeholder="https://" {...register("landing")} /></Field>
         <Field label="Repositório do frontend" error={error("frontend")}><Input type="url" placeholder="https://github.com/…" {...register("frontend")} /></Field>
         <Field label="Repositório do backend" error={error("backend")}><Input type="url" placeholder="https://github.com/…" {...register("backend")} /></Field>
         <div className="sm:col-span-2">
