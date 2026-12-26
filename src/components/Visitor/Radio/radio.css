@@ -250,6 +250,32 @@
   visibility: hidden;
 }
 
+.radio-card .radio-station {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.7rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+  color: #fbf3e8;
+  text-align: left;
+}
+.radio-station img {
+  border-radius: 6px;
+}
+.radio-station > span:not(.sr-only) {
+  display: grid;
+  flex: 1;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .radio-card .radio-near {
+    display: none;
+  }
+}
 .radio-volume {
   display: block;
   padding: 0 0.7rem 0.9rem;

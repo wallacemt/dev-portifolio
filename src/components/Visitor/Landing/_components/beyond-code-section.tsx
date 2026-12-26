@@ -1,6 +1,6 @@
 "use client";
 import { ArrowsOutIcon, ArrowUpRightIcon, InstagramLogoIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { spotifyEmbed } from "@/lib/spotify";
 import { DRAWINGS_PROFILE, type DrawingsTexts, type LabeledDrawing } from "@/services/drawings";

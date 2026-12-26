@@ -27,7 +27,7 @@ export function UmamiScript() {
         data-domains="wallacedev.com.br"
         data-do-not-track="true"
         data-before-send="umamiBeforeSend"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
     </>
   );

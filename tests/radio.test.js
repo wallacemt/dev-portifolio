@@ -2,6 +2,7 @@ import { describe, test, expect } from "bun:test";
 import { defaultDock, dropAt, nudge } from "../src/components/Visitor/Radio/dock";
 import { fullTrackUrl } from "../src/components/Visitor/Radio/credit";
 import { isLate, nextCheckMs, retryMs } from "../src/components/Visitor/Radio/tuner";
+import { BAND, dialAt, STATION, settle, sweep } from "../src/components/Visitor/Radio/station";
 import { clockOf, creditOf, newTrackSchema, secondsOf, trackSchema } from "../src/lib/validations/radio";
 
 test("o crédito procura título e artista no YouTube Music", () => {
@@ -57,5 +58,24 @@ describe("música nova no admin", () => {
     const file = new File(["x"], "a.mp3");
     expect(newTrackSchema.safeParse({ ...form, file }).success).toBe(true);
     expect(newTrackSchema.safeParse({ ...form, file, start: "abc" }).success).toBe(false);
+  });
+});
+
+describe("sintonia", () => {
+  test("a busca parte da estação, corre o mostrador e não sai dele", () => {
+    expect(sweep(0)).toBe(STATION.mhz);
+    for (let s = 0; s < 20; s += 0.05) {
+      expect(sweep(s)).toBeGreaterThanOrEqual(BAND.from);
+      expect(sweep(s)).toBeLessThanOrEqual(BAND.to);
+    }
+  });
+  test("ao achar, para na estação sem dar salto", () => {
+    expect(settle(98, 0)).toBeCloseTo(98);
+    expect(settle(98, 5)).toBe(STATION.mhz);
+    expect(Math.abs(settle(104, 1.19) - STATION.mhz)).toBeLessThan(0.2);
+  });
+  test("o mostrador vai de ponta a ponta", () => {
+    expect(dialAt(BAND.from)).toBe(0);
+    expect(dialAt(BAND.to)).toBe(100);
   });
 });

@@ -6,7 +6,8 @@ import { OwnerProvider } from "@/contexts/OwnerContext";
 import { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { getSiteURL } from "@/lib/axios";
-import { fontClasses, SharedProviders } from "@/components/shared-head";
+import { SharedProviders } from "@/components/shared-head";
+import { fontClasses } from "@/components/owner-fonts";
 import "../../globals.css";
 
 export const viewport: Viewport = { themeColor: "#2F0559", width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, colorScheme: "dark light" };

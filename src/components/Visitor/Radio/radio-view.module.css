@@ -1,0 +1,293 @@
+/* O rádio de perto. A paisagem ocupa a tela, o parapeito é a base e o rádio fica em foco. */
+.view {
+  --wide: min(66vw, 96dvh);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #14052b;
+  color: #fbf3e8;
+  user-select: none;
+  outline: none;
+}
+.view::backdrop {
+  background: transparent;
+}
+.view[data-idle="true"] {
+  cursor: none;
+}
+/* Fora de foco, mas ainda dá para ver a orla e as ondas. A sobra esconde a borda do desfoque. */
+.view > span:not(.shade) {
+  inset: -2%;
+  filter: blur(3px);
+}
+.view > span :is(img, canvas) {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.view > canvas {
+  pointer-events: none;
+}
+.sill {
+  position: absolute;
+  inset: auto 0 0;
+  height: 31dvh;
+  background: url("/radio/beiral.webp") 50% 0 / cover;
+  filter: brightness(calc(1 - var(--night) * 0.42)) saturate(calc(1 - var(--night) * 0.2));
+}
+/* Pés no meio do tampo. */
+.still {
+  position: absolute;
+  left: 50%;
+  bottom: 80%;
+  display: flex;
+  align-items: flex-end;
+  translate: -50% 0;
+}
+.radio {
+  position: relative;
+  width: var(--wide);
+  aspect-ratio: 1484 / 967;
+}
+.radio::before,
+.sleeve::before {
+  content: "";
+  position: absolute;
+  inset: auto 1% -2.5%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #12031fe6 40%, transparent);
+}
+.body {
+  object-fit: contain;
+}
+.display {
+  position: absolute;
+  left: 40.9%;
+  top: 18.9%;
+  width: 51.42%;
+  height: 33.85%;
+  overflow: hidden;
+  border-radius: 1.2% / 2.8%;
+  container-type: inline-size;
+}
+.knob {
+  position: absolute;
+  top: 68.05%;
+  width: 11.32%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.knob:active {
+  cursor: grabbing;
+}
+/* Área de toque maior que o botão pintado. */
+.knob::after,
+.keys::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+}
+.keys::after {
+  inset: -65% 0;
+}
+.volume {
+  left: 46.09%;
+}
+.tune {
+  left: 87.2%;
+  cursor: pointer;
+}
+.knob i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: url("/radio/botao.webp") 50% / 100% 100%;
+}
+.knob i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 6%;
+  height: 13%;
+  translate: -50% 0;
+  border-radius: 9px;
+  background: #ffe3bd;
+}
+.keys {
+  position: absolute;
+  left: 53.9%;
+  top: 64.9%;
+  width: 25.6%;
+  height: 7.65%;
+}
+/* Ligado, a primeira tecla fica afundada. */
+.keys::before {
+  content: "";
+  position: absolute;
+  left: 1.2%;
+  top: 6%;
+  width: 23.4%;
+  height: 84%;
+  border-radius: 7% / 12%;
+  background: #7a3a1859;
+  box-shadow: inset 0 0.35vmin 0.7vmin #2a0c10cc;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.keys[aria-pressed="true"]::before {
+  opacity: 1;
+}
+.view :is(.knob, .keys, .tool, a):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+/* A capa, encostada ao lado do rádio. */
+.sleeve {
+  position: relative;
+  width: calc(var(--wide) * 0.27);
+  aspect-ratio: 1;
+  margin-left: calc(var(--wide) * 0.035);
+  rotate: 2.5deg;
+}
+.sleeve img {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #fbf3e824, 0 1.4vmin 3vmin -1vmin #0a031a;
+}
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8rem;
+  background: linear-gradient(transparent, #0a031ad9);
+  pointer-events: none;
+}
+.bar {
+  position: absolute;
+  inset: auto clamp(12px, 1.6vw, 28px) max(clamp(12px, 2svh, 22px), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.6vw, 0.9rem);
+}
+.bar p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.bar b {
+  font-weight: 600;
+}
+.bar p > :is(a, span) {
+  justify-self: start;
+  overflow: hidden;
+  max-width: 100%;
+  color: #fbf3e8cc;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cover {
+  position: relative;
+  display: none;
+  flex-shrink: 0;
+  width: 48px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.tool {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #f8ead62e;
+  border-radius: 50%;
+  background: #160a2ee6;
+  font-size: 1.25rem;
+  transition: border-color 0.4s, color 0.4s;
+}
+@media (hover: hover) {
+  .tool:hover {
+    border-color: #ffb865b3;
+    color: #ffb865;
+  }
+  .bar a:hover {
+    color: #ffb865;
+  }
+}
+/* Em pé não cabe a capa ao lado: ela vai para a barra. */
+@media (max-aspect-ratio: 1/1) {
+  .view {
+    --wide: min(94vw, 80dvh);
+  }
+  .sill {
+    height: 38dvh;
+  }
+  .sleeve {
+    display: none;
+  }
+  .cover {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    animation: near 0.6s ease-out;
+  }
+  .view[data-leaving="true"] {
+    opacity: 0;
+    transition: opacity 0.45s ease-in;
+  }
+  /* A câmera termina de chegar: o rádio cresce, o fundo sai de foco. */
+  .still {
+    transform-origin: 50% 100%;
+    animation: approach 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .view > span:not(.shade) {
+    animation: defocus 1.1s ease-out;
+  }
+  .bar,
+  .shade {
+    transition: opacity 0.8s, translate 0.8s;
+  }
+  .view[data-idle="true"] :is(.bar, .shade):not(:focus-within) {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  .view[data-idle="true"] .bar:focus-within:not(:has(:focus-visible)) {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  .knob i {
+    transition: rotate 0.12s linear;
+  }
+  .view[data-signal="tuning"] .tune i {
+    animation: seek 1.84s ease-in-out infinite;
+  }
+}
+@keyframes near {
+  from { opacity: 0; }
+}
+@keyframes approach {
+  from { scale: 0.86; }
+}
+@keyframes defocus {
+  from { filter: blur(0); scale: 0.97; }
+}
+@keyframes seek {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 118deg; }
+  50% { rotate: 46deg; }
+  75% { rotate: 160deg; }
+}

@@ -34,7 +34,8 @@ export async function getRepoLastPush(owner: string, repo: string): Promise<Date
 
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
       headers,
-      next: { revalidate: 600 },
+      // Uns 20 projetos: de hora em hora cabe no limite do GitHub para quem não tem token (60 por hora).
+      next: { revalidate: 3600 },
     });
     if (!res.ok) return null;
 

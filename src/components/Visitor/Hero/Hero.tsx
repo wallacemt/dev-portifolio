@@ -1,7 +1,7 @@
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { getDrawings } from "@/services/drawings";
-import { getProjects } from "@/services/projects";
+import { getRecentProjects } from "@/services/landingExtra";
 import { getWeather } from "@/services/weather";
 import { getUiTexts } from "@/services/uiTexts";
 import type { OwnerResponse } from "@/types/owner";
@@ -17,14 +17,14 @@ export async function Hero({ owner, language }: { owner: OwnerResponse; language
     getUiTexts<HeroTexts>("hero", language).catch(() => null),
     getWeather(),
     getDrawings(),
-    getProjects(language).then(({ projects }) => projects, () => []),
+    getRecentProjects(language).then(({ films }) => films, () => []),
   ]);
   const cvLink = language === "pt" ? owner.cvLinkPT : owner.cvLinkEN;
   const { availability } = owner;
   const openTo = availability?.openTo?.map((kind) => texts?.openTo[kind]).filter(Boolean).join(", ");
 
   return (
-    <HeroScene texts={{ ...SCENE_FALLBACK, ...texts?.scene }} initialHour={salvadorHour()} initialWeather={weather} name={owner.name} drawings={drawings.map(({ image }) => image)} project={latestProject(projects)}>
+    <HeroScene texts={{ ...SCENE_FALLBACK, ...texts?.scene }} initialHour={salvadorHour()} initialWeather={weather} name={owner.name} drawings={drawings.map(({ image }) => image)} project={latestProject(projects[0]?.project)}>
       <div className={styles.copy}>
         <h1 className="font-principal">
           {/* Cada palavra recebe a sua, vinda da cortina de abertura. */}

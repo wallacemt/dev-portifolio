@@ -1,6 +1,6 @@
 "use client";
 import { CaretLeftIcon, CaretRightIcon, InstagramLogoIcon, XIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef } from "react";
 import type { DrawingsTexts, LabeledDrawing } from "@/services/drawings";
 

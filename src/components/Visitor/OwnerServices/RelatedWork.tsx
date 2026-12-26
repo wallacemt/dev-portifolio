@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useState } from "react";
 import type { LandingTexts, PagesTexts } from "@/services/uiTexts";
 import type { Project } from "@/types/projects";

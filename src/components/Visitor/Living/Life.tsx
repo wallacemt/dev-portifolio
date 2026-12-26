@@ -1,4 +1,6 @@
+"use client";
 import type { CSSProperties } from "react";
+import { useSettled } from "@/hooks/use-settled";
 import "./life.css";
 
 type Sheet = "praia" | "rua" | "barcos";
@@ -20,6 +22,8 @@ interface Figure {
 }
 
 function Extras({ figures, className }: { figures: Figure[]; className: string }) {
+  const settled = useSettled();
+  if (!settled) return null;
   return (
     <span className={`life ${className}`} aria-hidden="true">
       {figures.map(({ sheet, cell, x, y, size, move, span = 0, seconds = 40, flip }, index) => (

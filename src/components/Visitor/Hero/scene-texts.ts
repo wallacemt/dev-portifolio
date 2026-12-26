@@ -26,6 +26,10 @@ export interface SceneTexts extends Record<ObjectId | "cat", string> {
   pauseMusic: string;
   playedTracks: string;
   openFull: string;
+  /** Abre o rádio em tela cheia. */
+  radioView: string;
+  radioClose: string;
+  retune: string;
   window: string;
   windowHint: string;
   closeWindow: string;
@@ -48,9 +52,10 @@ export const SCENE_FALLBACK: SceneTexts = {
   easelAll: "Meus desenhos: Ver no Instagram",
   soundOn: "Ligar som",
   soundOff: "Desligar som",
-  hint: "Toque no disco",
-  alt: "Quarto em Salvador com janela para o mar, violino, vitrola, computador e cavalete",
-  turntable: "Vitrola: ligar ou desligar a música",
+  hint: "Toque no rádio",
+  alt: "Quarto em Salvador com janela para o mar, violino, rádio, computador e cavalete",
+  radio: "Rádio: chegar perto e ouvir",
+  stand: "Partitura: escrever uma nota",
   violin: "Violino: tocar uma corda",
   lamp: "Abajur: acender ou apagar",
   computer: "Computador: ver projetos",
@@ -75,6 +80,9 @@ export const SCENE_FALLBACK: SceneTexts = {
   pauseMusic: "Pausar",
   playedTracks: "Já tocaram",
   openFull: "Ouvir inteira no YouTube Music",
+  radioView: "Ver o rádio de perto",
+  radioClose: "Afastar do rádio",
+  retune: "Sintonizar de novo",
   window: "Janela: chegar perto e olhar para fora",
   windowHint: "Arraste para olhar em volta",
   closeWindow: "Voltar para o quarto",

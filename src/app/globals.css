@@ -296,6 +296,18 @@
 .visitor :is(img, a) {
   -webkit-user-drag: none;
 }
+/* Imagem de fora que ainda não chegou: a luz do abajur passa pelo lugar dela. Ver `Visitor/Photo.tsx`. */
+.visitor img[data-loading] {
+  background: linear-gradient(100deg, transparent 30%, #ffb86529 50%, transparent 70%) 150% 0 / 220% 100% no-repeat, #2a1546;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visitor img[data-loading] {
+    animation: photo-loading 1.6s ease-in-out infinite;
+  }
+}
+@keyframes photo-loading {
+  to { background-position: -80% 0, 0 0; }
+}
 .visitor ::selection {
   background: var(--ambar);
   color: #1d0b3e;

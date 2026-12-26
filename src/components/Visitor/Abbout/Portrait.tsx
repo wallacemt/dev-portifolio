@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { bowNote, isSoundOn, pluckNote } from "../Hero/scene-audio";
@@ -9,6 +9,8 @@ export interface PortraitPhoto {
   alt: string;
 }
 
+/** A foto com as cordas que tocam: as medidas só valem nela. */
+const VIOLIN = "/landing/retrato-violino.jpg";
 /** As duas cordas que aparecem na foto do violino, medidas sobre ela (0 a 100): topo, base e a nota de cada uma. */
 const STRINGS = [
   { from: 3.4, to: 3.1, note: 293.66 },
@@ -51,7 +53,7 @@ export function Portrait({ photos, stringsTip, photoLabel, pauseLabel, playLabel
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (!running) return;
+    if (!running || photos.length < 2) return;
     const timer = setTimeout(() => {
       setBefore(shown);
       setShown((shown + 1) % photos.length);
@@ -104,7 +106,7 @@ export function Portrait({ photos, stringsTip, photoLabel, pauseLabel, playLabel
           return <Image key={src} src={src} alt={index === shown ? alt : ""} fill sizes="(min-aspect-ratio: 1/1) 80vh, 100vw" quality={88} data-state={state} data-way={index % 3} />;
         })}
         <span className="sitter-light" aria-hidden="true" />
-        {shown === 0 && (
+        {photos[shown].src === VIOLIN && (
           <>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {STRINGS.map(({ from, to }, index) => (
@@ -127,7 +129,7 @@ export function Portrait({ photos, stringsTip, photoLabel, pauseLabel, playLabel
         )}
       </div>
       </div>
-      <div className="contact-sheet act" data-running={running} style={{ "--hold": `${HOLD_MS}ms` } as CSSProperties}>
+      {photos.length > 1 && <div className="contact-sheet act" data-running={running} style={{ "--hold": `${HOLD_MS}ms` } as CSSProperties}>
         {photos.map(({ src, alt }, index) => (
           <button
             key={src}
@@ -145,7 +147,7 @@ export function Portrait({ photos, stringsTip, photoLabel, pauseLabel, playLabel
         <button type="button" className="contact-pause" aria-label={auto ? pauseLabel : playLabel} data-tip={auto ? pauseLabel : playLabel} onClick={() => setAuto(!auto)}>
           {auto ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

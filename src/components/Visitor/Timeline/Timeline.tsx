@@ -1,6 +1,6 @@
 "use client";
 import { ArrowUpRightIcon, CaretDownIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { monthLabel } from "@/lib/months";
 import { byYear, durationLabel, lengthOf, type TimelineStep } from "./steps";

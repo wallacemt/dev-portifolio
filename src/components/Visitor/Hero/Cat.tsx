@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useSettled } from "@/hooks/use-settled";
 import { useRadio } from "../Radio/radio";
 import { CAT_MOODS, CAT_SHEETS, catMoodOf, catReaction, type CatMood, type CatSheet } from "./cat-moods";
 import { CAT, place } from "./scene.config";
@@ -56,6 +57,7 @@ export function Cat({ routine, label, sound, spot, sheets = ROOM_SHEETS, classNa
   const [reaction, setReaction] = useState<CatMood | null>(null);
   const [step, setStep] = useState(0);
   const [pets, setPets] = useState(0);
+  const settled = useSettled();
   const mood = reaction ?? rest;
   const { sheet, steps, next } = CAT_MOODS[mood];
   const current = steps[Math.min(step, steps.length - 1)];
@@ -87,7 +89,7 @@ export function Cat({ routine, label, sound, spot, sheets = ROOM_SHEETS, classNa
     return () => clearTimeout(timer);
   }, [awake]);
 
-  // Ao ligar a vitrola, ele presta atenção.
+  // Ao ligar o rádio, ele presta atenção.
   const heard = useRef(sound);
   useEffect(() => {
     if (sound && !heard.current) react(CAT_MOODS[rest].sheet === "deitado" ? "espia" : "curioso");
@@ -124,6 +126,8 @@ export function Cat({ routine, label, sound, spot, sheets = ROOM_SHEETS, classNa
       {sheets.map((name) => {
         const { src, frames } = CAT_SHEETS[name];
         const shown = name === sheet;
+        // As poses fora de cena esperam a página carregar.
+        if (!shown && !settled) return null;
         // Fora de cena, a folha espera no quadro em que a próxima ação começa.
         const frame = shown ? Math.min(current[0], frames - 1) : 0;
         return (

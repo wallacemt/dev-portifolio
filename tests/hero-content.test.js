@@ -6,14 +6,14 @@ const project = (extra = {}) => ({ title: "Critix", previewImage: "capa", links:
 
 describe("tela do computador", () => {
   it("prefere a landing e a captura dela", () => {
-    expect(latestProject([project({ landing: "https://www.critix.com/sobre/", landingImage: "captura" })])).toEqual({ title: "Critix", image: "captura", url: "https://www.critix.com/sobre/", address: "critix.com/sobre" });
+    expect(latestProject(project({ landing: "https://www.critix.com/sobre/", landingImage: "captura" }))).toEqual({ title: "Critix", image: "captura", url: "https://www.critix.com/sobre/", address: "critix.com/sobre" });
   });
   it("sem landing, abre o app com a capa", () => {
-    expect(latestProject([project({ landing: null, landingImage: "antiga" })])).toMatchObject({ image: "capa", url: "https://app.critix.com/", address: "app.critix.com" });
+    expect(latestProject(project({ landing: null, landingImage: "antiga" }))).toMatchObject({ image: "capa", url: "https://app.critix.com/", address: "app.critix.com" });
   });
   it("sem link válido, não inventa um", () => {
-    expect(latestProject([project({ landing: "javascript:alert(1)", links: { content: { deployment: { url: "" } } } })])).toMatchObject({ url: null, address: "Critix" });
-    expect(latestProject([])).toBeNull();
+    expect(latestProject(project({ landing: "javascript:alert(1)", links: { content: { deployment: { url: "" } } } }))).toMatchObject({ url: null, address: "Critix" });
+    expect(latestProject()).toBeNull();
   });
 });
 

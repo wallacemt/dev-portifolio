@@ -1,25 +1,21 @@
 "use client";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LandingTexts, PagesTexts } from "@/services/uiTexts";
+import type { DatedProject } from "@/services/landingExtra";
 import type { Project } from "@/types/projects";
-import { formatProjectDate, formatRelativeUpdate } from "@/utilis/project-date";
+import { isFresh, updateLabel } from "@/utilis/project-date";
 import { slideClick } from "../../Hero/scene-audio";
 import { ProjectModal } from "../../Projects/_components/project-modal-view";
 import { CINEMA } from "../painted-scenes";
 import { PaintedStage } from "./painted-stage";
 
-export interface FeaturedProject {
-  project: Project;
-  githubLastPush: Date | null;
-}
-
 interface FeaturedProjectsSectionProps {
   texts: LandingTexts & PagesTexts;
-  projects: FeaturedProject[];
+  projects: DatedProject[];
 }
 
 /** Imagens do filme de cada projeto, sem repetir a capa. */
@@ -99,10 +95,9 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
         </h2>
 
         <ul ref={bill} className="playbill" onScroll={swipe} data-lenis-prevent-horizontal="">
-          {projects.map(({ project: item, githubLastPush }, index) => {
-            const updated = githubLastPush
-              ? formatRelativeUpdate(githubLastPush, language, texts.updated)
-              : formatProjectDate(item, language, texts);
+          {projects.map((film, index) => {
+            const { project: item } = film;
+            const updated = updateLabel(film, language, texts);
             const current = index === active;
             return (
               <li key={item.id} className="act" data-current={current} style={{ "--i": 3 + index } as CSSProperties}>
@@ -115,7 +110,7 @@ export function FeaturedProjectsSection({ projects, texts }: FeaturedProjectsSec
                   <div>
                     <p className="line-clamp-2 text-[0.95rem] leading-relaxed text-foreground/85 [@media(min-height:720px)]:line-clamp-3">{item.description.content}</p>
                     {/* "Há 5 minutos" pode virar 6 entre o servidor e o navegador. */}
-                    {updated && <p suppressHydrationWarning className="mt-2 text-sm text-foreground/70">{updated}</p>}
+                    {updated && <p suppressHydrationWarning className="mt-2 text-sm text-foreground/70 data-fresh:font-semibold data-fresh:text-[var(--ambar)]" data-fresh={isFresh(film) || undefined}>{updated}</p>}
                   </div>
                 </div>
               </li>

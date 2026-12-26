@@ -3,7 +3,7 @@ import { Abbout } from "@/components/Visitor/Abbout";
 import { getAllBadges } from "@/services/badgeApi";
 import { getAllCertifications } from "@/services/certificationApi";
 import { getFormations } from "@/services/formationApi";
-import { attachGithubRecency } from "@/services/landingExtra";
+import { getRecentProjects } from "@/services/landingExtra";
 import { DRAWINGS_FALLBACK, getDrawings, labelDrawings } from "@/services/drawings";
 import { getPublicInterests } from "@/services/interestsPublic";
 import { getAllProjects } from "@/services/projects";
@@ -76,6 +76,9 @@ export interface LandingPanel {
   sections: LandingSection[];
 }
 
+/** Projetos em cartaz na landing. */
+const ON_BILL = 6;
+
 /**
  * Ordem das telas da landing. Para adicionar, tirar ou reordenar, mexa só nesta lista.
  * Passo a passo: docs/landing.md
@@ -91,8 +94,8 @@ export const LANDING_PANELS: LandingPanel[] = [
         id: "projects",
         Skeleton: FeaturedProjectsSkeleton,
         Component: ({ language }) =>
-          withRetry(language, "projectsError", () => attachGithubRecency(language), (projects, texts) =>
-            projects.length ? <FeaturedProjectsSection projects={projects} texts={texts} /> : null,
+          withRetry(language, "projectsError", () => getRecentProjects(language), ({ films }, texts) =>
+            films.length ? <FeaturedProjectsSection projects={films.slice(0, ON_BILL)} texts={texts} /> : null,
           ),
       },
     ],

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { getBaseURL } from "@/lib/axios";
-import { musicGain, needleDrop, setAmbience, setVolume } from "../Hero/scene-audio";
+import { musicGain, setAmbience, setVolume, tuningStatic } from "../Hero/scene-audio";
+import { FREQUENCY, STATION, SWEEP_MS } from "./station";
 import { isLate, nextCheckMs, retryMs } from "./tuner";
 
 export interface Track {
@@ -26,6 +27,8 @@ export interface RadioState {
   sea: boolean;
   /** De 0 a 1; vale para música, ambiente e efeitos. */
   volume: number;
+  /** O rádio está aberto em tela cheia. */
+  near: boolean;
 }
 
 /** Volume de quem nunca mexeu no controle: música de fundo. */
@@ -33,7 +36,7 @@ const VOLUME = 0.6;
 const VOLUME_KEY = "radio:volume";
 const SAVED_KEY = "radio";
 const STUCK_MS = 8000;
-const OFF: RadioState = { on: false, signal: "tuning", track: null, played: [], sea: true, volume: VOLUME };
+const OFF: RadioState = { on: false, signal: "tuning", track: null, played: [], sea: true, volume: VOLUME, near: false };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
@@ -54,6 +57,10 @@ let retry: ReturnType<typeof setTimeout> | undefined;
 let failures = 0;
 /** Som parado: se não voltar sozinho, sintoniza de novo. */
 let stuck: ReturnType<typeof setTimeout> | undefined;
+/** A procura pela estação: quando a pessoa girou o botão, quem cala o chiado e quando a música entra. */
+let searchedAt = 0;
+let quietStatic: (() => void) | undefined;
+let lock: ReturnType<typeof setTimeout> | undefined;
 /** Instante em que o som desta sintonia começou. */
 let heardAt = 0;
 const listeners = new Set<() => void>();
@@ -112,10 +119,13 @@ async function ask(): Promise<OnAir | null> {
     if (wasOff && again?.onAir && listening()) tune();
   }, nextCheckMs(now));
   if (!now) return now;
-  if (!now.onAir) set({ signal: "off", track: null });
+  if (!now.onAir) {
+    endSearch();
+    set({ signal: "off", track: null });
+  }
   else {
     set({ track: now.track, played: now.played, ...(state.signal === "off" && { signal: "tuning" }) });
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: now.track.title, artist: now.track.artist });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: now.track.title, artist: now.track.artist, album: `${STATION.name}, ${FREQUENCY}`, artwork: [{ src: STATION.cover, sizes: "800x800", type: "image/jpeg" }] });
   }
   return now;
 }
@@ -151,8 +161,14 @@ function player(): HTMLAudioElement {
     // Sempre ao vivo: quem ficou para trás volta para o presente.
     if (isLate(Date.now() - heardAt, audio.currentTime)) return tune();
     failures = 0;
-    set({ signal: "live" });
-    fadeTo(loud());
+    clearTimeout(lock);
+    // O som já chega, mas a estação só "pega" quando o ponteiro teve tempo de procurar.
+    lock = setTimeout(() => {
+      if (!listening()) return;
+      endSearch();
+      set({ signal: "live" });
+      fadeTo(loud());
+    }, Math.max(0, searchedAt + SWEEP_MS - Date.now()));
   });
   document.addEventListener("visibilitychange", ambience);
   if ("mediaSession" in navigator) {
@@ -162,9 +178,22 @@ function player(): HTMLAudioElement {
   return audio;
 }
 
+/** Gira o botão: chiado e ponteiro correndo até a estação aparecer. */
+function search() {
+  quietStatic?.();
+  quietStatic = tuningStatic();
+  searchedAt = Date.now();
+}
+function endSearch() {
+  clearTimeout(lock);
+  quietStatic?.();
+  quietStatic = undefined;
+}
+
 /** Sintoniza do ponto atual. Endereço novo a cada vez: transmissão não se retoma de onde parou. */
 function tune() {
   clearTimeout(retry);
+  clearTimeout(lock);
   // Uma saída suave ainda em curso desligaria a sintonia nova.
   clearInterval(fader);
   const el = player();
@@ -191,7 +220,7 @@ function detune() {
 
 export async function start() {
   if (state.on) return;
-  needleDrop();
+  search();
   set({ on: true, signal: "tuning" });
   save();
   ambience();
@@ -199,8 +228,21 @@ export async function start() {
   await ask();
 }
 
+/** Mexer no botão de sintonia: perde a estação e a encontra de novo, ao vivo. */
+export function retune() {
+  if (!state.on) return void start();
+  if (waiting || state.signal === "tuning") return;
+  search();
+  tune();
+  void ask();
+}
+
+/** Chega perto do rádio ou volta para a página. */
+export const comeNear = (near: boolean) => set({ near });
+
 export function stop() {
   clearTimeout(check);
+  endSearch();
   set({ on: false, track: null });
   ambience();
   fadeTo(0, detune);
@@ -227,6 +269,7 @@ export function yieldTo(video: boolean) {
   if (!state.on) return;
   ambience();
   if (video) {
+    endSearch();
     set({ signal: "held" });
     return fadeTo(0, detune);
   }

@@ -1,6 +1,6 @@
 "use client";
 import { ArrowUpRightIcon, BriefcaseIcon, GraduationCapIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useState, type CSSProperties } from "react";
 import { htmlLang } from "@/lib/html-lang";
 import { monthLabel } from "@/lib/months";

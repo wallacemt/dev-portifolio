@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CAT_SHEETS } from "./cat-moods";
+import { CAT_MOODS, CAT_SHEETS, catMoodOf } from "./cat-moods";
 
 /** O que a cortina espera, de 0 a 1. Cada item estica uma corda do violino. */
 export interface Overture {
-  /** Página inteira recebida e fontes prontas. */
+  /** HTML recebido e fontes prontas. */
   page: number;
   room: number;
   view: number;
@@ -17,24 +17,28 @@ const image = (src: string) => {
   return img.decode().catch(() => {});
 };
 
-/** Carrega o que a abertura promete. A rádio fica de fora: ela só sintoniza quando alguém liga o som. */
-export function useOverture(active: boolean) {
+/**
+ * Carrega só o que aparece quando a cortina abre: numa conexão lenta, cada extra é tempo de cortina fechada.
+ * As outras poses do gato, a gente na praia e as telas de baixo chegam depois; a rádio, quando alguém liga o som.
+ */
+export function useOverture(active: boolean, hour: number) {
+  const [firstHour] = useState(hour);
   const [parts, setParts] = useState({ page: 0, cat: 0 });
 
   useEffect(() => {
     if (!active) return;
     let alive = true;
     const finish = (part: "page" | "cat") => () => alive && setParts((value) => ({ ...value, [part]: 1 }));
-    const loaded = new Promise<void>((resolve) => {
-      if (document.readyState === "complete") resolve();
-      else addEventListener("load", () => resolve(), { once: true });
+    const read = new Promise<void>((resolve) => {
+      if (document.readyState !== "loading") resolve();
+      else addEventListener("DOMContentLoaded", () => resolve(), { once: true });
     });
-    void Promise.all([loaded, document.fonts.ready]).then(finish("page"));
-    void Promise.all(Object.values(CAT_SHEETS).map(({ src }) => image(src))).then(finish("cat"));
+    void Promise.all([read, document.fonts.ready]).then(finish("page"));
+    void image(CAT_SHEETS[CAT_MOODS[catMoodOf(firstHour)].sheet].src).then(finish("cat"));
     return () => {
       alive = false;
     };
-  }, [active]);
+  }, [active, firstHour]);
 
   return { parts };
 }

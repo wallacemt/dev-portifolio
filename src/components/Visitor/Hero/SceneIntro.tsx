@@ -10,8 +10,8 @@ const SEEN_KEY = "hero:intro";
 /** Tempo mínimo de cortina fechada e pausa em "Tudo pronto". Mais curtos em quem já viu nesta visita. */
 const FIRST = { min: 3600, hold: 1500 };
 const AGAIN = { min: 1500, hold: 700 };
-/** Conexão muito lenta: abre mesmo sem tudo. */
-const MAX_MS = 12_000;
+/** Conexão muito lenta: abre mesmo sem tudo. O que faltar aparece borrado e ganha nitidez ao chegar. */
+const MAX_MS = 6000;
 const FLIGHT_MS = 1450;
 const PANELS = [0, 1, 2, 3, 4];
 
@@ -19,7 +19,7 @@ interface SceneIntroProps {
   overture: Overture;
   name: string;
   texts: SceneTexts;
-  /** Disco da vitrola, onde o disco da abertura pousa. */
+  /** Botão do rádio, onde o disco da abertura pousa. */
   target: RefObject<HTMLElement | null>;
   sound: boolean;
   onSound: () => void;
@@ -51,7 +51,7 @@ function fly(from: Element, to: Element, delay: number, lift: number) {
 /**
  * Abertura: as quatro cordas se esticam com o que está carregando, vibram juntas
  * quando os músicos estão prontos, a cortina se recolhe dobra por dobra, o disco
- * voa até a vitrola e o nome pousa no título do hero.
+ * voa até o rádio e o nome pousa no título do hero.
  * É só uma cortina: o conteúdo já está no HTML por baixo. Um clique ou Esc encerra.
  */
 export function SceneIntro({ overture, name, texts, target, sound, onSound, onEnter, onDone }: SceneIntroProps) {
@@ -76,8 +76,10 @@ export function SceneIntro({ overture, name, texts, target, sound, onSound, onEn
     }
     const chosen = seen ? AGAIN : FIRST;
     setTiming(chosen);
-    const minimum = setTimeout(() => setWaited(true), chosen.min);
-    const maximum = setTimeout(() => setTimedOut(true), MAX_MS);
+    // Conta desde o pedido da página: a cortina já aparece no HTML, antes de este código chegar.
+    const left = (ms: number, least: number) => Math.max(least, ms - performance.now());
+    const minimum = setTimeout(() => setWaited(true), left(chosen.min, 500));
+    const maximum = setTimeout(() => setTimedOut(true), left(MAX_MS, 1500));
     const skip = (event: KeyboardEvent) => event.key === "Escape" && onDone();
     addEventListener("keydown", skip);
     return () => {

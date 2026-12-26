@@ -1,27 +1,31 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useAway } from "@/hooks/use-away";
 import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { Weather } from "@/services/weather";
 import { WindowCat } from "./Cat";
-import { EASEL_SHEET, OBJECTS, RECORD, ROOM, SCREEN_SHEET, VIEW, WINDOW, lay, place, viewMask, type SceneObject } from "./scene.config";
+import { DISPLAY, EASEL_SHEET, KNOB, OBJECTS, ROOM, SCORE_SHEET, SCREEN_SHEET, VIEW, WINDOW, lay, place, viewMask, type SceneObject } from "./scene.config";
 import { DRAWINGS_PROFILE } from "@/services/drawings";
 import type { LatestProject } from "./latest-project";
 import { ShoreLife } from "../Living/Life";
 import { LivingImage } from "../Living/LivingImage";
-import { setSea, toggle, useRadio } from "../Radio/radio";
+import { RadioDisplay } from "../Radio/RadioDisplay";
+import { comeNear, setSea, start, toggle, useRadio } from "../Radio/radio";
 import { DeskClock } from "./DeskClock";
-import { lampClick, pluck, powerUp } from "./scene-audio";
+import { lampClick, powerUp } from "./scene-audio";
 import type { SceneTexts } from "./scene-texts";
 import { nightAmount } from "./scene-time";
 import { Rain } from "./Rain";
 import { SceneIntro } from "./SceneIntro";
+import { MusicSheet } from "./MusicSheet";
+import { nextNote, noteAt, STRING_NOTES } from "./score";
 import { TiedRibbons } from "./Ribbon";
 import { WindowView } from "./WindowView";
 import { useOverture } from "./use-overture";
 import { useRoomPan } from "./use-room-pan";
+import { useScore } from "./use-score";
 import styles from "./hero.module.css";
 
 /** Acima do padrão (75): são as maiores pinturas do site, e a compressão aparece nos degradês. */
@@ -36,6 +40,7 @@ const STARS = [[9, 9], [18, 22], [27, 6], [35, 17], [44, 9], [74, 7], [83, 20], 
 
 const easel = lay(EASEL_SHEET);
 const screen = lay(SCREEN_SHEET);
+const paper = lay(SCORE_SHEET);
 
 /** A cortina abre uma vez por carregamento; voltar de outra página do site não a repete. */
 let opened = false;
@@ -56,13 +61,14 @@ interface HeroSceneProps {
 export function HeroScene({ texts, initialHour, initialWeather, name, drawings, project, children }: HeroSceneProps) {
   const root = useRef<HTMLElement>(null);
   useAway(root);
-  const record = useRef<HTMLSpanElement>(null);
+  const knob = useRef<HTMLSpanElement>(null);
   const hour = useHour(initialHour);
   const [loaded, setLoaded] = useState({ room: false, view: false });
   const [returning] = useState(() => opened);
   const [entered, setEntered] = useState(false);
   const [curtain, setCurtain] = useState(!returning);
-  const { on: sound } = useRadio();
+  const { on: sound, near } = useRadio();
+  const { write, ...score } = useScore();
   const [lamp, setLamp] = useState<boolean | null>(null);
   const [drawing, setDrawing] = useState(0);
   const [string, setString] = useState<number | null>(null);
@@ -81,7 +87,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     setEntered(true);
     setCurtain(false);
   }, []);
-  const { parts } = useOverture(curtain);
+  const { parts } = useOverture(curtain, hour);
   const overture = useMemo(() => ({ ...parts, room: Number(loaded.room), view: Number(loaded.view) }), [parts, loaded]);
 
   useEffect(() => {
@@ -137,16 +143,18 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     };
   }, [raining]);
 
-  /** A câmera anda até a janela ocupar a tela; na saída, volta pelo mesmo caminho. */
+  /** A câmera anda até um objeto; na saída, volta pelo mesmo caminho. */
+  const walkTo = (box: DOMRect, close: number) => {
+    if (!stage.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const x = innerWidth / 2 - (box.left + box.width / 2);
+    const y = innerHeight / 2 - (box.top + box.height / 2);
+    approach.current = stage.current.animate({ translate: ["0 0", `${x}px ${y}px`], scale: [getComputedStyle(stage.current).scale, String(close)] }, { duration: 1100, easing: "cubic-bezier(0.55, 0, 0.2, 1)", fill: "forwards" });
+  };
+  /** A janela aberta ocupa a tela. */
   const look = () => {
     const box = pane.current?.getBoundingClientRect();
-    if (!box || !stage.current) return;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const close = Math.max(innerWidth / box.width, innerHeight / box.height);
-      const x = innerWidth / 2 - (box.left + box.width / 2);
-      const y = innerHeight / 2 - (box.top + box.height / 2);
-      approach.current = stage.current.animate({ translate: ["0 0", `${x}px ${y}px`], scale: [getComputedStyle(stage.current).scale, String(close)] }, { duration: 1100, easing: "cubic-bezier(0.55, 0, 0.2, 1)", fill: "forwards" });
-    }
+    if (!box) return;
+    walkTo(box, Math.max(innerWidth / box.width, innerHeight / box.height));
     setLooking(true);
   };
   const stepBack = useCallback(() => approach.current?.reverse(), []);
@@ -157,8 +165,29 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     pane.current?.focus({ preventScroll: true });
   }, []);
 
+  /** Chegar perto do rádio já o liga. A tela dele abre no meio do caminho. */
+  const listen = (event: React.MouseEvent) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    if (!sound) void start();
+    walkTo(box, Math.min(innerWidth / box.width, innerHeight / box.height) * 0.66);
+    setTimeout(() => comeNear(true), approach.current ? 420 : 0);
+  };
+  const wasNear = useRef(false);
+  useEffect(() => {
+    if (wasNear.current && !near && approach.current) {
+      stepBack();
+      void approach.current.finished.then((move) => move.cancel(), () => {});
+      approach.current = null;
+    }
+    wasNear.current = near;
+  }, [near, stepBack]);
+
   const actions: Partial<Record<SceneObject["id"], (event: React.MouseEvent) => void>> = {
-    turntable: toggle,
+    radio: listen,
+    stand: (event) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      write(event.detail ? noteAt((event.clientY - box.top) / box.height) : nextNote(score.notes));
+    },
     lamp: () => {
       lampClick(!lampOn);
       setLamp(!lampOn);
@@ -170,7 +199,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
       const box = event.currentTarget.getBoundingClientRect();
       const at = event.detail ? Math.floor(((event.clientX - box.left) / box.width) * 4) : 2;
       const next = Math.min(3, Math.max(0, at));
-      pluck(next);
+      write(STRING_NOTES[next]);
       setString(next);
     },
   };
@@ -268,7 +297,9 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
               </span>
             </span>
           )}
-          <span ref={record} className={styles.record} style={place(RECORD)} aria-hidden="true"><i /></span>
+          <span className={styles.paper} style={paper.outer} aria-hidden="true"><span style={paper.inner}><MusicSheet {...score} /></span></span>
+          <span className={styles.display} style={place(DISPLAY)}><RadioDisplay texts={texts} /></span>
+          <span ref={knob} style={{ position: "absolute", ...place(KNOB) }} aria-hidden="true" />
 
           {OBJECTS.map((object) => {
             const link = links[object.id];
@@ -288,7 +319,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
             return href ? (
               <a key={object.id} href={href} {...(link ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...props}>{content}</a>
             ) : (
-              <button key={object.id} type="button" onClick={actions[object.id]} aria-pressed={object.id === "turntable" ? sound : object.id === "lamp" ? lampOn : undefined} {...props}>
+              <button key={object.id} type="button" onClick={actions[object.id]} aria-pressed={object.id === "lamp" ? lampOn : undefined} {...props}>
                 {content}
               </button>
             );
@@ -315,7 +346,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
           <div className={styles.outside} style={{ "--night": night } as CSSProperties}>{landscape(wide)}</div>
         </WindowView>
       )}
-      {curtain && <SceneIntro overture={overture} name={name} texts={texts} target={record} sound={sound} onSound={toggle} onEnter={enter} onDone={finish} />}
+      {curtain && <SceneIntro overture={overture} name={name} texts={texts} target={knob} sound={sound} onSound={toggle} onEnter={enter} onDone={finish} />}
     </section>
   );
 }

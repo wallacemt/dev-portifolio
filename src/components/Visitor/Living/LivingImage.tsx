@@ -1,5 +1,6 @@
 "use client";
-import Image, { type ImageProps } from "next/image";
+import type { ImageProps } from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef, useState } from "react";
 import { animatePainting, type LivingMotion } from "./living-gl";
 

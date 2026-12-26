@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { LandingTexts, PagesTexts } from "@/services/uiTexts";

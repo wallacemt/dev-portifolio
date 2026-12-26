@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import type { ReactNode } from "react";
 import { LivingImage } from "../../Living/LivingImage";
 import { screenPlace, type PaintedScene } from "../painted-scenes";

@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";

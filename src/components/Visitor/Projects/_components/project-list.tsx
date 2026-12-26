@@ -1,11 +1,11 @@
 "use client";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import Image from "next/image";
+import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { LandingTexts, PagesTexts } from "@/services/uiTexts";
-import { getProjects } from "@/services/projects";
-import type { Project, ProjectFilters, ProjectResponse } from "@/types/projects";
-import { formatProjectDate } from "@/utilis/project-date";
+import type { DatedProject } from "@/services/landingExtra";
+import type { Project } from "@/types/projects";
+import { isFresh, updateLabel } from "@/utilis/project-date";
 import { Panel } from "../../Landing/stage";
 import { moveFilm } from "../film-transition";
 import { ProjectModal } from "./project-modal-view";
@@ -60,18 +60,19 @@ function Trailer({ project, onOpen }: { project: Project; onOpen: () => void }) 
 
 const CARD_SIZES = "(min-width: 1024px) 62vw, 100vw";
 
-function Film({ project, language, texts, onOpen }: { project: Project; language: string; texts: LandingTexts; onOpen: () => void }) {
-  const { title, description, techs, isMostRecent, links, cta } = project;
+function Film({ film, language, texts, onOpen }: { film: DatedProject; language: string; texts: LandingTexts; onOpen: () => void }) {
+  const { project } = film;
+  const { title, description, techs, links, cta } = project;
   const site = links.content.deployment;
   return (
-    <article className="reel">
+    <article className="reel" data-fresh={isFresh(film) || undefined}>
       <div className="act"><Trailer project={project} onOpen={onOpen} /></div>
       <div className="reel-text act" style={{ "--i": 3 } as CSSProperties}>
-        {isMostRecent.isRecent && <p className="font-semibold text-[var(--ambar)]">{isMostRecent.text}</p>}
+        {/* "Há 5 minutos" pode virar 6 entre o servidor e o navegador. */}
+        <p className="reel-date" suppressHydrationWarning>{updateLabel(film, language, texts)}</p>
         <h2 className="font-principal text-foreground">{title}</h2>
         <p className="line-clamp-3 leading-relaxed text-foreground/85">{description.content}</p>
         <p className="text-roxo100">{techs.content.slice(0, MAX_TECHS).join(", ")}{techs.content.length > MAX_TECHS && ` +${techs.content.length - MAX_TECHS}`}</p>
-        <p className="text-sm text-foreground/75">{formatProjectDate(project, language, texts)}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="button" className="btn btn-outline" onClick={onOpen}>{cta}</button>
           {site?.url && <a href={site.url} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">{new URL(site.url).hostname.replace(/^www\./, "")} <ArrowUpRightIcon aria-hidden="true" /></a>}
@@ -81,48 +82,32 @@ function Film({ project, language, texts, onOpen }: { project: Project; language
   );
 }
 
-export function ProjectList({ first, filters, language, texts }: { first: ProjectResponse; filters: ProjectFilters; language: string; texts: LandingTexts & PagesTexts }) {
-  const [projects, setProjects] = useState(first.projects);
-  const [meta, setMeta] = useState(first.meta);
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+/** Quantos filmes entram por vez. */
+const REEL = 6;
+
+export function ProjectList({ films, language, texts }: { films: DatedProject[]; language: string; texts: LandingTexts & PagesTexts }) {
+  const [count, setCount] = useState(REEL);
   const [open, setOpen] = useState<Project | null>(null);
   const frameOf = (project: Project | null) => () => (project ? document.querySelector<HTMLElement>(`.reel-frame[data-film="${project.id}"]`) : null);
 
-  const more = async () => {
-    setState("loading");
-    try {
-      const next = await getProjects(language, { ...filters, page: String(meta.page + 1) });
-      setProjects((all) => [...all, ...next.projects.filter(({ id }) => !all.some((project) => project.id === id))]);
-      setMeta(next.meta);
-      setState("idle");
-    } catch {
-      setState("error");
-    }
-  };
-
   return (
     <>
-      {projects.length ? (
+      {films.length ? (
         <ol className="reels">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <Panel><Film project={project} language={language} texts={texts} onOpen={() => moveFilm(frameOf(project), () => setOpen(project))} /></Panel>
+          {films.slice(0, count).map((film) => (
+            <li key={film.project.id}>
+              <Panel><Film film={film} language={language} texts={texts} onOpen={() => moveFilm(frameOf(film.project), () => setOpen(film.project))} /></Panel>
             </li>
           ))}
         </ol>
       ) : (
         <p className="py-16 text-center text-lg text-foreground/85">{texts.noProjects}</p>
       )}
-      {/* Parada curta: o que falta carregar, com o rodapé logo abaixo. */}
+      {/* Parada curta, com o rodapé logo abaixo. */}
       <div className="reels-end" data-panel="">
-      <p role="alert" className="text-center text-foreground/85 empty:hidden">{state === "error" ? texts.projectsError : ""}</p>
-      {meta.hasNextPage && (
-        <button type="button" className="btn btn-outline mx-auto" onClick={more} disabled={state === "loading"} aria-busy={state === "loading"}>
-          {state === "error" ? texts.retry : texts.loadMore}
-        </button>
-      )}
+        {count < films.length && <button type="button" className="btn btn-outline mx-auto" onClick={() => setCount(count + REEL)}>{texts.loadMore}</button>}
       </div>
-      {open && <ProjectModal project={open} projects={projects} onSelect={setOpen} onClose={() => moveFilm(frameOf(open), () => setOpen(null), true)} texts={texts} />}
+      {open && <ProjectModal project={open} projects={films.map(({ project }) => project)} onSelect={setOpen} onClose={() => moveFilm(frameOf(open), () => setOpen(null), true)} texts={texts} />}
     </>
   );
 }
