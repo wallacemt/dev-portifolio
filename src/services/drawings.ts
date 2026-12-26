@@ -2,7 +2,7 @@ import { publicGet } from "@/lib/public-api";
 import { htmlLang } from "@/lib/html-lang";
 
 /** A conta dos desenhos. As postagens chegam pela API, que só lê. */
-export const DRAWINGS_PROFILE = "https://www.instagram.com/w_stm_arts/";
+export const DRAWINGS_PROFILE = "https://www.instagram.com/wstm_arts/";
 const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL || "https://api.wallacedev.com.br";
 
 export interface Drawing {

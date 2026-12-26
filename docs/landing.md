@@ -110,7 +110,7 @@ Cada tecnologia é uma corda (`skills-highlights-section.tsx`): quanto mais proj
 
 O conteúdo vem do painel, em **Interesses**: uma sala por categoria (`beyond-code-section.tsx`) e um quadro por item, que passa sozinho a cada 6 s. Todo item ativo aparece: primeiro os "No momento", depois os favoritos e o resto. Categoria vazia não aparece.
 
-A primeira sala, **Meus desenhos**, não vem do painel: são as 5 postagens mais recentes de @w_stm_arts no Instagram, lidas pela API (`GET /utilis/drawings`, cache de 1 hora) e as mesmas do cavalete do hero. Desenho novo aparece sozinho depois de postado; o título é a primeira linha da legenda ou, sem texto, a data. Cada um leva à postagem, e o último quadro, à conta. Sem token ou com a lista vazia, a sala some e o cavalete vira um link para a conta.
+A primeira sala, **Meus desenhos**, não vem do painel: são as 5 postagens mais recentes de @wstm_arts no Instagram, lidas pela API (`GET /utilis/drawings`, cache de 1 hora) e as mesmas do cavalete do hero. Desenho novo aparece sozinho depois de postado; o título é a primeira linha da legenda ou, sem texto, a data. Cada um leva à postagem, e o último quadro, à conta. Sem token ou com a lista vazia, a sala some e o cavalete vira um link para a conta.
 
 O quadro é achado pelo título em `interest-art.ts` e fica em `public/interests/quadros/`. São pinturas que lembram a obra, sem capa nem personagem oficial. Título novo sem quadro usa o objeto da categoria (`CATEGORY_OBJECT`); renomear um item no painel exige ajustar o título nesse arquivo. O player do Spotify só carrega depois do clique.
 
