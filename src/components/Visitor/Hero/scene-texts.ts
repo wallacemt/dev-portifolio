@@ -17,6 +17,8 @@ export interface SceneTexts extends Record<ObjectId | "cat", string> {
   tuning: string;
   offAir: string;
   liveHint: string;
+  /** Contém o marcador {count}. */
+  listening: string;
   closePlayer: string;
   showPlayer: string;
   playerOptions: string;
@@ -71,6 +73,7 @@ export const SCENE_FALLBACK: SceneTexts = {
   tuning: "Sintonizando",
   offAir: "Rádio fora do ar",
   liveHint: "Ao vivo em Salvador: todo mundo ouve a mesma música",
+  listening: "Ouvindo agora: {count}",
   closePlayer: "Esconder o tocador",
   showPlayer: "Mostrar o tocador",
   playerOptions: "Volume e músicas",

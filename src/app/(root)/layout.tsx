@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getSiteURL } from "@/lib/axios";
 import { SharedProviders } from "@/components/shared-head";
-import { fontClasses } from "@/components/owner-fonts";
+import { visitorClasses } from "@/components/visitor-fonts";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -18,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR" data-lt-installed="true" className={fontClasses}><body className="antialiased" suppressHydrationWarning><SharedProviders>{children}</SharedProviders></body></html>;
+  return <html lang="pt-BR" data-lt-installed="true" className={visitorClasses}><body className="antialiased" suppressHydrationWarning><SharedProviders>{children}</SharedProviders></body></html>;
 }

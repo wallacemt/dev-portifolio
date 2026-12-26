@@ -265,7 +265,17 @@
 .radio-station img {
   border-radius: 6px;
 }
-.radio-station > span:not(.sr-only) {
+.radio-station > .radio-audience {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ambar);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.radio-station > span:not(.sr-only, .radio-audience) {
   display: grid;
   flex: 1;
   font-size: 0.9rem;

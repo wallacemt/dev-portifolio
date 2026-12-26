@@ -149,6 +149,8 @@ A estação é a **Rádio Olavo, 71.1 FM** (frequência fictícia). Nome, frequ�
 - **Lugar do tocador:** o disco se arrasta (`use-dock.ts`), cola no lado mais perto e se esconde em uma aba ao ser empurrado para fora ou pelo X. As setas do teclado também o movem. As contas ficam em `dock.ts`; a posição e o volume ficam guardados no navegador.
 - **O que está tocando** vem de `GET /radio/now`, já com o atraso da transmissão descontado; o site pergunta de novo só na troca de música. Desligar ou dar a vez a um vídeo solta a conexão, e voltar é sempre ao vivo. As contas de tempo ficam em `tuner.ts`, testadas em `tests/radio.test.js`.
 - **Fora do ar** (desligada no admin, sem armazém ou API caída), o tocador avisa e fica o som do ambiente. Enquanto o som estiver ligado, o site tenta de novo. Sinal perdido é outra coisa: 8 segundos parado e ele sintoniza de novo sozinho.
+- **Locutor:** entre uma música e outra o Byte fala (`talking`, em `/radio/now`). O visor mostra o nome dele e o link do YouTube Music some. As falas são da API: `docs/radio.md` de lá.
+- **Ouvintes:** o número (`listeners`) aparece no visor grande, na barra do rádio de perto e no painel do tocador (`Audience.tsx`), e se atualiza a cada 20 segundos com a página à vista.
 - O áudio usa `crossOrigin` e a API precisa liberar o domínio do site no CORS: sem isso, o navegador entrega silêncio, sem erro.
 - Um vídeo tocando pausa a rádio (`use-video-yield.ts`).
 - O cartão liga e desliga, lista o que a rádio já tocou e leva à música inteira no YouTube Music, por busca de título e artista (`credit.ts`).
@@ -167,6 +169,14 @@ As músicas são gravações comerciais: ponha a rádio no ar em produção só 
 ### Vista da janela
 
 Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá para olhar em volta com o mouse, o dedo ou as setas, e chegar perto ou recuar com a roda, a pinça, os botões ou `+` e `-`. Recuando tudo, a pintura aparece inteira de alto a baixo; nos lados, o reflexo dela continua o horizonte (`flank`), então arte nova não precisa de sobra. O mar ou a chuva tocam ao abrir, mesmo com a rádio desligada (`gaze` e `hush`, em `Radio/radio.ts`), e a música vira fundo; as contas ficam em `look-around.ts`, testadas em `tests/look-around.test.js`. Sem ninguém mexer, os controles somem e a vista passeia sozinha. Esc fecha.
+
+### Endereços diretos
+
+`/radio`, `/janela` e `/desenhos` abrem a tela cheia de cada um, no idioma da pessoa. Há atalhos também para as outras páginas (`/projetos`, `/contato`…): a lista é `lib/short-links.ts`, testada em `tests/short-links.test.js`. As páginas usam as mesmas telas do quarto, montadas em `Visitor/Direct/`; fechar leva à landing já com a cortina aberta. No endereço da rádio, ela tenta tocar sozinha; se o navegador não deixar, toca no primeiro toque.
+
+### Telas de erro
+
+Em `Visitor/Lost/`. No **404** o rádio está em 40.4 FM, só com chiado, e cada volta do botão sintoniza uma página do site (`frequencies.ts`). No **500** faltou luz no quarto, e acender o abajur tenta de novo. `global-error.tsx` cobre a falha do próprio layout, como a API fora do ar. Os textos, nos 8 idiomas, ficam em `lib/error-texts.ts`.
 
 ### Pessoas, barcos e aves
 

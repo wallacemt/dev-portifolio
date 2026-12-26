@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import { defaultDock, dropAt, nudge } from "../src/components/Visitor/Radio/dock";
 import { fullTrackUrl } from "../src/components/Visitor/Radio/credit";
-import { isLate, nextCheckMs, retryMs } from "../src/components/Visitor/Radio/tuner";
+import { isLate, nextCheckMs, retryMs, shortCount } from "../src/components/Visitor/Radio/tuner";
 import { BAND, dialAt, STATION, settle, sweep } from "../src/components/Visitor/Radio/station";
 import { clockOf, creditOf, newTrackSchema, secondsOf, trackSchema } from "../src/lib/validations/radio";
 
@@ -12,6 +12,8 @@ test("o crédito procura título e artista no YouTube Music", () => {
 test("pergunta de novo na troca de música, sem insistir", () => {
   expect(nextCheckMs({ onAir: true, endsIn: 30 })).toBe(30_300);
   expect(nextCheckMs({ onAir: true, endsIn: 0 })).toBe(2000);
+  expect(nextCheckMs({ onAir: true, endsIn: 90 }, true)).toBe(20_000);
+  expect(nextCheckMs({ onAir: true, endsIn: 5 }, true)).toBe(5300);
   expect(nextCheckMs({ onAir: false })).toBe(60_000);
   expect(nextCheckMs(null)).toBe(60_000);
 });
@@ -20,6 +22,14 @@ test("sinal perdido volta cada vez com mais calma, e atraso grande pede nova sin
   expect([0, 1, 2, 9].map(retryMs)).toEqual([1000, 2000, 4000, 30_000]);
   expect(isLate(60_000, 58)).toBe(false);
   expect(isLate(60_000, 30)).toBe(true);
+});
+
+test("muitos ouvintes cabem no visor", () => {
+  const plain = (count, language) => shortCount(count, language).replace(/\s/g, " ");
+  expect([1, 999, 9999, 12_345, 1_234_567].map((count) => plain(count, "pt-BR"))).toEqual(["1", "999", "9.999", "12,3 mil", "1,2 mi"]);
+  for (const language of ["pt-BR", "en", "es", "fr", "it", "ja", "ko", "zh"]) {
+    for (const count of [500, 9999, 99_999, 999_999, 99_999_999]) expect(plain(count, language).length).toBeLessThanOrEqual(9);
+  }
 });
 
 describe("lugar do tocador", () => {

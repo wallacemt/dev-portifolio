@@ -1,6 +1,7 @@
 /* A janela em tela cheia. */
 .outlook {
   position: fixed;
+  z-index: 60;
   inset: 0;
   width: 100vw;
   height: 100dvh;

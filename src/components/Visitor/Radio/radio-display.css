@@ -42,16 +42,26 @@
   white-space: nowrap;
 }
 .dial-live {
-  display: flex;
-  align-items: center;
-  gap: 1.6cqw;
-  margin-left: auto;
+  display: grid;
+  justify-items: end;
+  align-self: start;
+  gap: 2.4cqw;
+  margin: 2cqw 0 0 auto;
   color: #ffe3bd;
   font-size: 4.6cqw;
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.4s;
+}
+.dial-live > span {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+}
+.dial-audience {
+  color: var(--lit);
+  font-variant-numeric: tabular-nums;
 }
 .dial-live i {
   width: 0.62em;
@@ -124,8 +134,14 @@
     font-size: 11.5cqw;
   }
   .dial-live {
+    margin-top: 4cqw;
     font-size: 8.4cqw;
+  }
+  .dial-live > span {
     gap: 2.4cqw;
+  }
+  .dial-audience.dial-audience {
+    display: none;
   }
   .dial-scale {
     height: 5cqw;

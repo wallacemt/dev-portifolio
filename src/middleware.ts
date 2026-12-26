@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIP, getGeoLocation } from "@/lib/analytics-utils";
 import { DEFAULT_LANGUAGE, isSupportedLanguage, resolveLanguageFromCountryCode } from "@/lib/geo-language";
+import { shortLink } from "@/lib/short-links";
 
 const LANGUAGE_COOKIE = "preferredLanguage";
 const LANGUAGE_MANUAL_COOKIE = "languageManuallySet";
@@ -12,8 +13,10 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get("authToken")?.value;
   const pathname = request.nextUrl.pathname;
 
+  // A raiz e os endereços curtos (`/radio`, `/janela`) não dizem o idioma: ele é escolhido aqui.
+  const page = pathname === "/" ? "" : shortLink(pathname);
   let response: NextResponse;
-  if (pathname === "/") {
+  if (page !== null) {
     let lang: string;
     if (isManualLang && isSupportedLanguage(cookieLang)) {
       lang = cookieLang;
@@ -29,7 +32,7 @@ export async function middleware(request: NextRequest) {
     }
 
     const url = request.nextUrl.clone();
-    url.pathname = `/watch/${lang}`;
+    url.pathname = `/watch/${lang}${page}`;
     response = NextResponse.redirect(url);
 
     response.cookies.set(LANGUAGE_COOKIE, lang, {

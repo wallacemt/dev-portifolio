@@ -2,12 +2,15 @@
 import { ArrowsInIcon, ArrowsOutIcon, PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
 import Image from "@/components/Visitor/Photo";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useFullscreen } from "@/hooks/use-fullscreen";
+import { useModal } from "@/hooks/use-modal";
 import { DayNight } from "../Living/DayNight";
 import { Rain } from "../Hero/Rain";
 import type { SceneTexts } from "../Hero/scene-texts";
 import { salvadorHour } from "../Hero/scene-time";
+import { Audience } from "./Audience";
 import { fullTrackUrl } from "./credit";
-import { changeVolume, comeNear, retune, toggle, useRadio } from "./radio";
+import { changeVolume, retune, toggle, useRadio } from "./radio";
 import { RadioDisplay } from "./RadioDisplay";
 import { FREQUENCY, STATION } from "./station";
 import styles from "./radio-view.module.css";
@@ -68,20 +71,23 @@ function VolumeKnob({ label }: { label: string }) {
 }
 
 interface RadioViewProps {
-  texts: Pick<SceneTexts, "live" | "tuning" | "offAir" | "volume" | "playMusic" | "pauseMusic" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+  texts: Pick<SceneTexts, "live" | "tuning" | "offAir" | "listening" | "volume" | "playMusic" | "pauseMusic" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
   /** Saindo: some devagar e avisa quando terminou. */
   leaving: boolean;
+  onLeave: () => void;
   onClosed: () => void;
+  /** Página própria: já vem aberta do servidor, com a hora de lá, e convida a ligar o rádio. */
+  direct?: { hour: number; invite: string };
 }
 
 /** O rádio de perto, no parapeito, com a orla desfocada atrás: para deixar tocando enquanto se faz outra coisa. */
-export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
+export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioViewProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const { on, signal, track } = useRadio();
+  const { on, signal, track, talking, listeners } = useRadio();
   const [idle, setIdle] = useState(false);
-  const [full, setFull] = useState(false);
-  const [hour] = useState(() => salvadorHour());
+  const { able, full, flip } = useFullscreen(dialog);
+  const [hour] = useState(() => direct?.hour ?? salvadorHour());
 
   const awake = useCallback(() => {
     setIdle(false);
@@ -89,20 +95,16 @@ export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
     timer.current = setTimeout(() => setIdle(true), IDLE_MS);
   }, []);
 
+  useModal(dialog);
   useEffect(() => {
     const el = dialog.current;
-    el?.showModal();
     awake();
-    const change = () => setFull(Boolean(document.fullscreenElement));
     // A página não rola por trás.
     const hold = (event: Event) => event.preventDefault();
     el?.addEventListener("wheel", hold, { passive: false });
-    document.addEventListener("fullscreenchange", change);
     return () => {
       clearTimeout(timer.current);
       el?.removeEventListener("wheel", hold);
-      document.removeEventListener("fullscreenchange", change);
-      if (el?.open) el.close();
     };
   }, [awake]);
 
@@ -138,10 +140,11 @@ export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
 
   const playing = on && (signal === "live" || signal === "held") && track;
   const power = on ? texts.pauseMusic : texts.playMusic;
-  const song = playing ? null : on ? (signal === "off" ? texts.offAir : `${texts.tuning}…`) : FREQUENCY;
+  const song = playing ? `${playing.title}, ${playing.artist}` : on ? (signal === "off" ? texts.offAir : `${texts.tuning}…`) : (direct?.invite ?? FREQUENCY);
   return (
     <dialog
       ref={dialog}
+      open={Boolean(direct)}
       className={`visitor ${styles.view}`}
       aria-label={`${STATION.name}, ${FREQUENCY}`}
       data-lenis-prevent=""
@@ -151,7 +154,7 @@ export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
       data-signal={on ? signal : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        comeNear(false);
+        onLeave();
       }}
       onKeyDown={awake}
       onPointerMove={awake}
@@ -181,7 +184,7 @@ export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
         <span className={styles.cover}><Image src={STATION.cover} alt="" fill sizes="56px" /></span>
         <p aria-live="polite">
           <b>{STATION.name}</b>
-          {playing ? (
+          {playing && !talking ? (
             <a href={fullTrackUrl(track)} target="_blank" rel="noopener noreferrer" data-tip={texts.openFull}>
               {track.title}, {track.artist}
               <span className="sr-only">. {texts.openFull}</span>
@@ -190,20 +193,21 @@ export function RadioView({ texts, leaving, onClosed }: RadioViewProps) {
             <span>{song}</span>
           )}
         </p>
+        {playing && listeners && <Audience count={listeners} text={texts.listening} className={styles.audience} />}
         <button type="button" className={styles.tool} onClick={toggle} aria-label={power} data-tip={power}>{on ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}</button>
-        {"requestFullscreen" in HTMLElement.prototype && (
+        {able && (
           <button
             type="button"
             className={styles.tool}
             aria-label={texts.fullscreen}
             data-tip={texts.fullscreen}
             aria-pressed={full}
-            onClick={() => void (full ? document.exitFullscreen() : dialog.current?.requestFullscreen())?.catch(() => {})}
+            onClick={flip}
           >
             {full ? <ArrowsInIcon /> : <ArrowsOutIcon />}
           </button>
         )}
-        <button type="button" className={styles.tool} aria-label={texts.radioClose} data-tip={texts.radioClose} onClick={() => comeNear(false)} autoFocus><XIcon /></button>
+        <button type="button" className={styles.tool} aria-label={texts.radioClose} data-tip={texts.radioClose} onClick={onLeave} autoFocus><XIcon /></button>
       </div>
     </dialog>
   );

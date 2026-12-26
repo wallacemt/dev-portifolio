@@ -10,7 +10,7 @@ export interface Track {
   artist: string;
 }
 /** Resposta de `GET /radio/now`. */
-export type OnAir = { onAir: false } | { onAir: true; track: Track; elapsed: number; endsIn: number; played: Track[] };
+export type OnAir = { onAir: false } | { onAir: true; track: Track; talking?: boolean; listeners?: number; elapsed: number; endsIn: number; played: Track[] };
 
 /**
  * A rádio do site: a API transmite e todo mundo ouve a mesma música ao mesmo tempo. Vive fora do React:
@@ -21,6 +21,10 @@ export interface RadioState {
   /** `off` é a estação fora do ar (fica só o som do ambiente); `held`, a rádio dando a vez a um vídeo. */
   signal: "tuning" | "live" | "held" | "off";
   track: Track | null;
+  /** O locutor está falando: `track` traz o nome dele, e não uma música. */
+  talking: boolean;
+  /** Quantas pessoas estão ouvindo, contando com esta. */
+  listeners: number | null;
   /** O que a estação já tocou, da mais recente para a mais antiga. */
   played: Track[];
   /** O mar (ou a chuva) toca quando a pessoa olha pela janela; vale até ela silenciar lá. */
@@ -36,7 +40,7 @@ const VOLUME = 0.6;
 const VOLUME_KEY = "radio:volume";
 const SAVED_KEY = "radio";
 const STUCK_MS = 8000;
-const OFF: RadioState = { on: false, signal: "tuning", track: null, played: [], sea: true, volume: VOLUME, near: false };
+const OFF: RadioState = { on: false, signal: "tuning", track: null, talking: false, listeners: null, played: [], sea: true, volume: VOLUME, near: false };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
@@ -117,14 +121,14 @@ async function ask(): Promise<OnAir | null> {
     const wasOff = state.signal === "off";
     const again = await ask();
     if (wasOff && again?.onAir && listening()) tune();
-  }, nextCheckMs(now));
+  }, nextCheckMs(now, !document.hidden));
   if (!now) return now;
   if (!now.onAir) {
     endSearch();
-    set({ signal: "off", track: null });
+    set({ signal: "off", track: null, listeners: null });
   }
   else {
-    set({ track: now.track, played: now.played, ...(state.signal === "off" && { signal: "tuning" }) });
+    set({ track: now.track, talking: Boolean(now.talking), listeners: now.listeners === undefined ? null : Math.max(1, now.listeners), played: now.played, ...(state.signal === "off" && { signal: "tuning" }) });
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: now.track.title, artist: now.track.artist, album: `${STATION.name}, ${FREQUENCY}`, artwork: [{ src: STATION.cover, sizes: "800x800", type: "image/jpeg" }] });
   }
   return now;
@@ -167,6 +171,8 @@ function player(): HTMLAudioElement {
       if (!listening()) return;
       endSearch();
       set({ signal: "live" });
+      // Agora a contagem já inclui quem acabou de sintonizar.
+      void ask();
       fadeTo(loud());
     }, Math.max(0, searchedAt + SWEEP_MS - Date.now()));
   });
@@ -243,7 +249,7 @@ export const comeNear = (near: boolean) => set({ near });
 export function stop() {
   clearTimeout(check);
   endSearch();
-  set({ on: false, track: null });
+  set({ on: false, track: null, listeners: null });
   ambience();
   fadeTo(0, detune);
   save();
@@ -322,19 +328,12 @@ export function restoreVolume() {
 /** Volume atual, para os vídeos começarem na mesma altura. */
 export const volumeNow = () => state.volume;
 
-/** Página recarregada com a rádio ligada: volta ao vivo no primeiro toque, porque o navegador não deixa tocar antes. */
-export function resume(): (() => void) | undefined {
-  if (state.on) return;
-  try {
-    if (!sessionStorage.getItem(SAVED_KEY)) return;
-  } catch {
-    return;
-  }
-  const go = ({ target }: Event) => {
-    // No próprio disco, quem decide é o clique: aqui ligaria e o clique desligaria em seguida.
-    if (target instanceof Element && target.closest(".radio")) return;
+/** Espera o primeiro toque, porque o navegador não deixa tocar antes. Tocar em `except` cancela: ali quem decide é o clique. */
+export function onFirstTouch(run: () => void, except: string): () => void {
+  const go = (event: Event) => {
+    if (event instanceof KeyboardEvent && event.key === "Escape") return;
     leave();
-    void start();
+    if (!(event.target instanceof Element && event.target.closest(except))) run();
   };
   const leave = () => {
     removeEventListener("pointerup", go);
@@ -343,6 +342,23 @@ export function resume(): (() => void) | undefined {
   addEventListener("pointerup", go);
   addEventListener("keydown", go);
   return leave;
+}
+
+/** Página recarregada com a rádio ligada: volta ao vivo no primeiro toque. */
+export function resume(): (() => void) | undefined {
+  if (state.on) return;
+  try {
+    if (!sessionStorage.getItem(SAVED_KEY)) return;
+  } catch {
+    return;
+  }
+  return onFirstTouch(() => void start(), ".radio");
+}
+
+/** Quem abre o endereço da rádio quer ouvir: toca logo, se o navegador deixar, ou no primeiro toque. */
+export function arrive(): () => void {
+  void start();
+  return onFirstTouch(() => void start(), "button, a, [role='slider']");
 }
 
 const subscribe = (listener: () => void) => {

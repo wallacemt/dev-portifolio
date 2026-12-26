@@ -152,28 +152,6 @@
   outline-offset: 2px;
 }
 
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-0.4rem);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-@layer utilities {
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-float {
-    animation: none;
-  }
-}
 #nprogress {
   pointer-events: none;
 }
