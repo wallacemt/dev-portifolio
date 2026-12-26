@@ -1,6 +1,5 @@
 "use client";
 
-import type { Icon } from "@tabler/icons-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,7 +7,7 @@ import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, Side
 
 export interface NavGroup {
   label: string;
-  items: { title: string; url: string; icon: LucideIcon | Icon; badge?: React.ReactNode }[];
+  items: { title: string; url: string; icon: LucideIcon; badge?: React.ReactNode }[];
 }
 
 export function NavMain({ groups }: { groups: NavGroup[] }) {

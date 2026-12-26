@@ -1,6 +1,6 @@
 "use client";
 
-import {  IconDotsVertical, IconLogout, IconUserCircle } from "@tabler/icons-react";
+import { CircleUserRound, EllipsisVertical, LogOut } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -47,7 +47,7 @@ function NavUserError({ onRetry }: { onRetry: () => void }) {
             <span className="truncate font-medium text-red-600">Erro ao carregar</span>
             <span className="text-muted-foreground truncate text-xs">Clique para tentar novamente</span>
           </div>
-          <IconDotsVertical className="ml-auto size-4 text-red-600" />
+          <EllipsisVertical className="ml-auto size-4 text-red-600" />
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
@@ -137,7 +137,7 @@ function NavUserContent() {
                 <span className="truncate font-medium">{ownerData?.name || "Owner"}</span>
                 <span className="text-muted-foreground truncate text-xs">{ownerData?.email || ""}</span>
               </div>
-              <IconDotsVertical className="ml-auto size-4" />
+              <EllipsisVertical className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -164,14 +164,14 @@ function NavUserContent() {
             <DropdownMenuGroup>
               <Link href={"/owner/account"}>
                 <DropdownMenuItem>
-                  <IconUserCircle />
+                  <CircleUserRound />
                   Perfil
                 </DropdownMenuItem>
               </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
-              <IconLogout />
+              <LogOut />
               Sair
             </DropdownMenuItem>
           </DropdownMenuContent>

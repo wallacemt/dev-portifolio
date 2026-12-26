@@ -5,6 +5,8 @@ import { version } from "./package.json";
 const api = new URL(process.env.NEXT_PUBLIC_API_URL || "https://api.wallacedev.com.br");
 
 const nextConfig: NextConfig = {
+  // Só o que o servidor usa vai para a imagem Docker.
+  output: "standalone",
   // O canto de baixo é do tocador (Visitor/Radio).
   devIndicators: { position: "top-left" },
   async headers() {
