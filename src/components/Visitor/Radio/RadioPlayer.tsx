@@ -18,7 +18,7 @@ const SHOW_MS = 6500;
 const RadioView = dynamic(() => import("./RadioView").then((module) => module.RadioView), { ssr: false });
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "listening" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "listening" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune" | "lamp">;
 
 const stepAway = () => comeNear(false);
 

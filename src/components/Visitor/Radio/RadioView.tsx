@@ -1,13 +1,15 @@
 "use client";
-import { ArrowsInIcon, ArrowsOutIcon, PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowsInIcon, ArrowsOutIcon, LampIcon, PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
 import Image from "@/components/Visitor/Photo";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useFullscreen } from "@/hooks/use-fullscreen";
+import { useHour } from "@/hooks/use-hour";
 import { useModal } from "@/hooks/use-modal";
 import { DayNight } from "../Living/DayNight";
 import { Rain } from "../Hero/Rain";
+import { lampClick } from "../Hero/scene-audio";
 import type { SceneTexts } from "../Hero/scene-texts";
-import { salvadorHour } from "../Hero/scene-time";
+import { nightAmount, salvadorHour } from "../Hero/scene-time";
 import { Audience } from "./Audience";
 import { fullTrackUrl } from "./credit";
 import { changeVolume, retune, toggle, useRadio } from "./radio";
@@ -71,7 +73,7 @@ function VolumeKnob({ label }: { label: string }) {
 }
 
 interface RadioViewProps {
-  texts: Pick<SceneTexts, "live" | "tuning" | "offAir" | "listening" | "volume" | "playMusic" | "pauseMusic" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+  texts: Pick<SceneTexts, "live" | "tuning" | "offAir" | "listening" | "volume" | "playMusic" | "pauseMusic" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune" | "lamp">;
   /** Saindo: some devagar e avisa quando terminou. */
   leaving: boolean;
   onLeave: () => void;
@@ -88,6 +90,13 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioVi
   const [idle, setIdle] = useState(false);
   const { able, full, flip } = useFullscreen(dialog);
   const [hour] = useState(() => direct?.hour ?? salvadorHour());
+  const [lamp, setLamp] = useState(true);
+  /** Só à noite há luz de quarto para acender ou apagar. */
+  const evening = nightAmount(useHour(hour)) > 0.5;
+  const flick = () => {
+    lampClick(!lamp);
+    setLamp(!lamp);
+  };
 
   const awake = useCallback(() => {
     setIdle(false);
@@ -164,16 +173,22 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioVi
         {({ night, raining }) => (
           <>
             {raining && <Rain />}
+            {/* À noite, as bordas escurecem para o olhar cair no rádio. */}
+            <div className={styles.vignette} style={{ opacity: night }} aria-hidden="true" />
             <div className={styles.sill} style={{ "--night": night } as CSSProperties}>
-              <div className={styles.still}>
+              <div className={styles.still} data-lamp={evening ? (lamp ? "on" : "off") : undefined}>
+                {/* A poça da luz que vem do quarto, no parapeito. */}
+                <i className={styles.pool} aria-hidden="true" />
                 <div className={styles.radio}>
+                  {/* A capa em um porta-retrato, apoiado em cima do rádio. */}
+                  <span className={styles.portrait}><span><Image src={STATION.cover} alt="" fill sizes="20vh" /></span></span>
                   <Image src="/radio/radio.webp" alt="" fill priority sizes="(max-aspect-ratio: 1/1) 96vw, 100vh" className={styles.body} />
+                  <i className={styles.warm} aria-hidden="true" />
                   <span className={styles.display}><RadioDisplay texts={texts} /></span>
                   <VolumeKnob label={texts.volume} />
                   <button type="button" className={styles.keys} onClick={toggle} aria-pressed={on} aria-label={power} data-tip={power} />
                   <button type="button" className={`${styles.knob} ${styles.tune}`} onClick={retune} aria-label={texts.retune} data-tip={texts.retune}><i /></button>
                 </div>
-                <span className={styles.sleeve}><Image src={STATION.cover} alt="" fill sizes="30vh" /></span>
               </div>
             </div>
           </>
@@ -181,7 +196,6 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioVi
       </DayNight>
       <span className={styles.shade} aria-hidden="true" />
       <div className={styles.bar}>
-        <span className={styles.cover}><Image src={STATION.cover} alt="" fill sizes="56px" /></span>
         <p aria-live="polite">
           <b>{STATION.name}</b>
           {playing && !talking ? (
@@ -195,6 +209,11 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioVi
         </p>
         {playing && listeners && <Audience count={listeners} text={texts.listening} className={styles.audience} />}
         <button type="button" className={styles.tool} onClick={toggle} aria-label={power} data-tip={power}>{on ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}</button>
+        {evening && (
+          <button type="button" className={styles.tool} onClick={flick} aria-pressed={lamp} aria-label={texts.lamp} data-tip={texts.lamp}>
+            <LampIcon weight={lamp ? "fill" : "regular"} />
+          </button>
+        )}
         {able && (
           <button
             type="button"

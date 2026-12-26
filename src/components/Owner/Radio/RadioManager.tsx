@@ -15,6 +15,7 @@ import { useLoad } from "../use-load";
 import { BulkBar, checkboxClass, useSelection } from "./selection";
 import { SyncPanel } from "./sync-panel";
 import { TrackForm } from "./track-form";
+import { Usage } from "./usage";
 
 const REFRESH_MS = 20_000;
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -125,6 +126,8 @@ export function RadioManager() {
             {data.onAir && <p className="text-sm tabular-nums sm:ml-auto">{data.listeners} {data.listeners === 1 ? "ouvinte" : "ouvintes"}</p>}
           </section>
 
+          {data.usage && <Usage usage={data.usage} tracks={data.tracks.length} />}
+
           {data.tracks.length > 0 && (
             <div className="flex flex-wrap items-center gap-3">
               <Input type="search" aria-label="Buscar música ou artista" placeholder="Buscar música ou artista" value={search} onChange={(event) => setSearch(event.target.value)} className="max-w-sm" />
@@ -164,11 +167,11 @@ export function RadioManager() {
             </>
           )}
         </div>
-        ) }, { value: "pasta", label: "Pasta do computador", content: <SyncPanel /> }]} />
+        ) }, { value: "pasta", label: data.missing ? `Pasta do computador (${data.missing} para revisar)` : "Pasta do computador", content: <SyncPanel onChanged={reload} /> }]} />
       )}
       {form && <TrackForm track={form === "new" ? undefined : form} onClose={() => setForm(null)} onSaved={reload} />}
       <ConfirmDialog open={deletingMany} title="Remover músicas" confirmLabel="Remover" onClose={() => setDeletingMany(false)} onConfirm={removeSelected}>
-        {selection.selected.length === 1 ? "1 música sai" : `${selection.selected.length} músicas saem`} da rádio na hora e os arquivos são apagados. Para trazê-las de volta, envie de novo.
+        {selection.selected.length === 1 ? "1 música sai" : `${selection.selected.length} músicas saem`} da rádio na hora e os arquivos são apagados. A sincronização da pasta não as manda de novo.
       </ConfirmDialog>
       <ConfirmDialog
         open={!!deleting} title="Remover música" confirmLabel="Remover" onClose={() => setDeleting(null)}
@@ -180,7 +183,7 @@ export function RadioManager() {
           await reload();
         }}
       >
-        “{deleting?.title}” sai da rádio na hora, mesmo se estiver tocando, e o arquivo é apagado. Para trazê-la de volta, envie de novo.
+        “{deleting?.title}” sai da rádio na hora, mesmo se estiver tocando, e o arquivo é apagado. A sincronização da pasta não a manda de novo.
       </ConfirmDialog>
     </OwnerPage>
   );

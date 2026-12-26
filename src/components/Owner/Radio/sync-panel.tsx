@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/services/ownerRequest";
-import { type ArtistStatus, createAgentToken, getRadioSync, type RadioSync, revokeAgentToken, setRadioRules } from "@/services/radioApi";
+import { type ArtistStatus, createAgentToken, getRadioSync, type RadioSync, resolveMissing, restoreRemoved, revokeAgentToken, setRadioRules } from "@/services/radioApi";
 import { ConfirmDialog, EmptyState, LoadError, selectClass } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { BulkBar, checkboxClass, useSelection } from "./selection";
+import { Missing, Removed } from "./sync-review";
 
 const STATUS: Record<ArtistStatus, string> = { pending: "Sem escolha", allowed: "Liberados", blocked: "Bloqueados" };
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -30,7 +31,7 @@ function Token({ current, onChanged }: { current: RadioSync["token"]; onChanged:
       <h2 className="font-medium">Agente da pasta</h2>
       <p className="max-w-prose text-muted-foreground">
         Roda no seu computador, na pasta da API: <code className="break-all">bun run radio:agent &quot;D:/Música&quot;</code>. Sem <code>--enviar</code>, só
-        mostra o que faria.
+        mostra o que faria; com <code>--agendar</code>, sincroniza sozinho de hora em hora.
       </p>
       {current && <p className="text-muted-foreground">Token criado em {day(current.createdAt)}. {current.usedAt ? `Último uso: ${day(current.usedAt)}.` : "Ainda não usado."}</p>}
       {token && (
@@ -64,7 +65,7 @@ function Token({ current, onChanged }: { current: RadioSync["token"]; onChanged:
 }
 
 /** Quem pode subir da pasta: sem escolha, só entra artista que já toca na rádio. */
-export function SyncPanel() {
+export function SyncPanel({ onChanged }: { onChanged?: () => unknown }) {
   const { data, error, loading, reload } = useLoad(getRadioSync);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<ArtistStatus | "">("");
@@ -95,9 +96,10 @@ export function SyncPanel() {
 
   return (
     <div className="space-y-6">
+      <Missing songs={data.missing ?? []} onDecide={async (ids, action) => { await resolveMissing(ids, action); await reload(); onChanged?.(); }} />
       <Token current={data.token} onChanged={reload} />
       <p className="text-sm text-muted-foreground">
-        {data.scannedAt ? `Pasta lida pela última vez em ${day(data.scannedAt)}. Depois de escolher, rode o agente de novo.` : "Rode o agente uma vez para os artistas da sua pasta aparecerem aqui."}
+        {data.scannedAt ? `Pasta ${data.folder ?? ""} lida pela última vez em ${day(data.scannedAt)}. Depois de escolher, rode o agente de novo.` : "Rode o agente uma vez para os artistas da sua pasta aparecerem aqui."}
       </p>
       {data.artists.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
@@ -143,6 +145,7 @@ export function SyncPanel() {
         </ul>
         </>
       )}
+      <Removed songs={data.removed ?? []} onRestore={async (keys) => { await restoreRemoved(keys); await reload(); }} />
     </div>
   );
 }
