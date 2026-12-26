@@ -6,17 +6,17 @@ import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { Weather } from "@/services/weather";
 import { WindowCat } from "./Cat";
-import { DISPLAY, EASEL_SHEET, KNOB, OBJECTS, ROOM, SCORE_SHEET, SCREEN_SHEET, VIEW, WINDOW, lay, place, viewMask, type SceneObject } from "./scene.config";
+import { DISPLAY, EASEL_SHEET, KNOB, OBJECTS, ROOM, SCORE_SHEET, SCREEN_SHEET, WINDOW, lay, place, type SceneObject } from "./scene.config";
 import { DRAWINGS_PROFILE } from "@/services/drawings";
 import type { LatestProject } from "./latest-project";
-import { ShoreLife } from "../Living/Life";
-import { LivingImage } from "../Living/LivingImage";
 import { RadioDisplay } from "../Radio/RadioDisplay";
 import { comeNear, setSea, start, toggle, useRadio } from "../Radio/radio";
+import { curtainOpened, openCurtain } from "./curtain-state";
 import { DeskClock } from "./DeskClock";
+import { Flank, Landscape, Outside } from "./Landscape";
 import { lampClick, powerUp } from "./scene-audio";
 import type { SceneTexts } from "./scene-texts";
-import { nightAmount } from "./scene-time";
+import { clockOf, nightAmount } from "./scene-time";
 import { Rain } from "./Rain";
 import { SceneIntro } from "./SceneIntro";
 import { MusicSheet } from "./MusicSheet";
@@ -33,17 +33,9 @@ const QUALITY = 85;
 /** Em pé o quarto passa muito da tela: abaixo do tamanho real, senão o celular baixaria a maior versão. */
 const ROOM_SIZES = "(max-aspect-ratio: 6/5) 75vh, (max-width: 1199px) 118vw, (max-aspect-ratio: 3/2) 150vh, 100vw";
 const VIEW_SIZES = "(max-aspect-ratio: 6/5) 50vh, (max-aspect-ratio: 3/2) 78vh, 52vw";
-/** Chuva traz mais vento e mar mais agitado. */
-const AIR = { clear: { wind: 1 }, rain: { wind: 1.7 } };
-/** Estrelas que piscam sobre as pintadas, em % da paisagem. */
-const STARS = [[9, 9], [18, 22], [27, 6], [35, 17], [44, 9], [74, 7], [83, 20], [91, 10], [69, 30], [14, 33]];
-
 const easel = lay(EASEL_SHEET);
 const screen = lay(SCREEN_SHEET);
 const paper = lay(SCORE_SHEET);
-
-/** A cortina abre uma vez por carregamento; voltar de outra página do site não a repete. */
-let opened = false;
 
 interface HeroSceneProps {
   texts: SceneTexts;
@@ -64,7 +56,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
   const knob = useRef<HTMLSpanElement>(null);
   const hour = useHour(initialHour);
   const [loaded, setLoaded] = useState({ room: false, view: false });
-  const [returning] = useState(() => opened);
+  const [returning] = useState(curtainOpened);
   const [entered, setEntered] = useState(false);
   const [curtain, setCurtain] = useState(!returning);
   const { on: sound, near } = useRadio();
@@ -83,7 +75,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
   const lampOn = lamp ?? night > 0.5;
   const enter = useCallback(() => setEntered(true), []);
   const finish = useCallback(() => {
-    opened = true;
+    openCurtain();
     setEntered(true);
     setCurtain(false);
   }, []);
@@ -209,8 +201,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     ...(project?.url && { computer: { href: project.url, label: texts.computerOpen.replace("{project}", () => project.title) } }),
     ...(!drawings.length && { easel: { href: DRAWINGS_PROFILE, label: texts.easelAll } }),
   };
-  const sky = raining ? "rain" : "clear";
-  const clock = `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.round((hour % 1) * 60) % 60).padStart(2, "0")}`;
+  const clock = clockOf(hour);
   const onRoom = () => setLoaded((value) => ({ ...value, room: true }));
   const onView = () => setLoaded((value) => ({ ...value, view: true }));
 
@@ -226,34 +217,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     </div>
   );
 
-  /** Só a versão da hora: até ela carregar, vale a janela pintada no quarto. */
-  const landscape = (sizes: string, ready?: () => void) => (
-    <>
-      {/* A opacidade fica na camada: na imagem e na animação, a noite contaria duas vezes. */}
-      {night < 1 && <LivingImage src={VIEW.day[sky]} mask={viewMask("day", sky)} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} quality={QUALITY} onLoad={ready} />}
-      {night > 0 && (
-        <span className={`${styles.outside} ${styles.night}`}>
-          <LivingImage src={VIEW.night[sky]} mask={viewMask("night", sky)} motion={AIR[sky]} alt="" loading="eager" sizes={sizes} quality={QUALITY} onLoad={ready} />
-        </span>
-      )}
-      <span className={styles.shore}><ShoreLife quiet={raining || night > 0.5} /></span>
-      <span className={styles.lighthouse} />
-      {night > 0 && !raining && (
-        <span className={styles.stars}>
-          {STARS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, "--i": i } as CSSProperties} />)}
-          <b />
-        </span>
-      )}
-    </>
-  );
-
-  const wide = "(max-aspect-ratio: 3/2) 174vh, 116vw";
-  const flank = (
-    <>
-      {night < 1 && <Image src={VIEW.day[sky]} alt="" fill sizes={wide} quality={QUALITY} />}
-      {night > 0 && <Image src={VIEW.night[sky]} alt="" fill sizes={wide} quality={QUALITY} className={styles.night} />}
-    </>
-  );
+  const air = { night, raining };
 
   return (
     <section
@@ -272,7 +236,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
           {night > 0 && room("night", night > 0.5)}
 
           <div className={styles.window} style={place(WINDOW)} aria-hidden="true">
-            <div className={styles.view}>{landscape(VIEW_SIZES, onView)}</div>
+            <div className={styles.view}><Landscape {...air} sizes={VIEW_SIZES} onReady={onView} /></div>
             {raining && <Rain />}
             {!night && !raining && Array.from({ length: 9 }, (_, i) => <i key={i} className={styles.dust} style={{ "--i": i } as CSSProperties} />)}
           </div>
@@ -342,8 +306,8 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
       {children}
 
       {looking && (
-        <WindowView texts={texts} clock={clock} temperature={temperature} raining={raining} onLeave={stepBack} onClose={stayIn} flank={flank}>
-          <div className={styles.outside} style={{ "--night": night } as CSSProperties}>{landscape(wide)}</div>
+        <WindowView texts={texts} clock={clock} temperature={temperature} raining={raining} onLeave={stepBack} onClose={stayIn} flank={<Flank {...air} />}>
+          <Outside {...air} />
         </WindowView>
       )}
       {curtain && <SceneIntro overture={overture} name={name} texts={texts} target={knob} sound={sound} onSound={toggle} onEnter={enter} onDone={finish} />}

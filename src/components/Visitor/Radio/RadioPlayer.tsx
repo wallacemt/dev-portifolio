@@ -5,6 +5,7 @@ import Image from "@/components/Visitor/Photo";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SceneTexts } from "../Hero/scene-texts";
 import { SoundButton } from "../Hero/SoundButton";
+import { Audience } from "./Audience";
 import { fullTrackUrl } from "./credit";
 import { changeVolume, comeNear, restoreVolume, resume, toggle, useRadio } from "./radio";
 import { FREQUENCY, STATION } from "./station";
@@ -17,7 +18,9 @@ const SHOW_MS = 6500;
 const RadioView = dynamic(() => import("./RadioView").then((module) => module.RadioView), { ssr: false });
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "listening" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune">;
+
+const stepAway = () => comeNear(false);
 
 /** A rádio em todas as páginas: o tocador que acompanha a pessoa e, quando ela chega perto, o rádio em tela cheia. */
 export function RadioPlayer({ texts }: { texts: Texts }) {
@@ -30,14 +33,14 @@ export function RadioPlayer({ texts }: { texts: Texts }) {
   return (
     <>
       <Dock texts={texts} />
-      {open && <RadioView texts={texts} leaving={!near} onClosed={closed} />}
+      {open && <RadioView texts={texts} leaving={!near} onLeave={stepAway} onClosed={closed} />}
     </>
   );
 }
 
 /** O disco que acompanha a pessoa em todas as páginas: arrasta para qualquer lado e se esconde em uma aba. O cartão com o que está no ar aparece por alguns segundos e volta com o mouse, o toque ou o teclado. */
 function Dock({ texts }: { texts: Texts }) {
-  const { on, signal, track, played, volume } = useRadio();
+  const { on, signal, track, talking, listeners, played, volume } = useRadio();
   const root = useRef<HTMLElement>(null);
   const { dock, handlers, opensDown, hide, show } = useDock(root);
   const [shown, setShown] = useState(false);
@@ -90,7 +93,9 @@ function Dock({ texts }: { texts: Texts }) {
           <>
             {playing && signal === "live" && <span className="radio-live" data-tip={texts.liveHint}><i aria-hidden="true" />{texts.live}</span>}
             <p aria-live="polite">
-              {playing ? (
+              {playing && talking ? (
+                <><b>{track.title}</b><span>{track.artist}</span></>
+              ) : playing ? (
                 <a href={fullTrackUrl(track)} {...external} data-tip={texts.openFull}>
                   <b>{track.title}</b><span>{track.artist}</span>
                   <span className="sr-only">{texts.openFull}</span>
@@ -110,6 +115,7 @@ function Dock({ texts }: { texts: Texts }) {
             <button type="button" className="radio-station" onClick={() => { setList(false); comeNear(true); }}>
               <Image src={STATION.cover} alt="" width={56} height={56} />
               <span><b>{STATION.name}</b><span>{FREQUENCY}</span></span>
+              {playing && listeners && <Audience count={listeners} text={texts.listening} className="radio-audience" />}
               <ArrowsOutIcon weight="bold" aria-hidden="true" />
               <span className="sr-only">{texts.radioView}</span>
             </button>

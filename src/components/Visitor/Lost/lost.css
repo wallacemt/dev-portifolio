@@ -1,0 +1,169 @@
+/* 404: o rádio fora de sintonia, no parapeito. O desenho do rádio vem de radio-view.module.css. */
+.lost {
+  animation: none;
+}
+.lost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 95% at 0% 45%, #0f0624eb, #0f0624a6 45%, transparent 78%), linear-gradient(#0f062480, transparent 20%);
+  pointer-events: none;
+}
+.lost-still {
+  --wide: min(48vw, 74svh);
+  left: 71%;
+}
+.lost-cat {
+  --cat: 32%;
+  left: 24%;
+  bottom: 97.5%;
+}
+.lost-text {
+  position: absolute;
+  z-index: 1;
+  left: max(24px, 6vw);
+  top: 46%;
+  display: grid;
+  gap: clamp(0.75rem, 2svh, 1.25rem);
+  width: min(36vw, 34rem);
+  translate: 0 -50%;
+}
+.lost-text h1 {
+  font-size: clamp(2.2rem, min(4.6vw, 9svh), 4.6rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.lost-text > p,
+.blackout .page-hero-text > p {
+  max-width: 34rem;
+  color: #fbf3e8e6;
+  text-wrap: pretty;
+}
+.lost-text > .lost-code {
+  color: var(--ambar);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.lost-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+/* Um anel chama para o botão até alguém girá-lo. */
+.lost-knob::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  border: 2px solid var(--ambar);
+  border-radius: 50%;
+  opacity: 0;
+}
+.lost-knob i {
+  transition: rotate 0.6s var(--soft);
+}
+@media (max-aspect-ratio: 1/1) {
+  .lost-still {
+    --wide: min(88vw, 40svh);
+    left: 50%;
+  }
+  .lost::after {
+    background: linear-gradient(#0f0624f2, #0f0624b8 38%, transparent 62%);
+  }
+  /* Os botões descem para o parapeito, ao alcance do polegar; entre eles e o texto fica o rádio. */
+  .lost-text {
+    left: 24px;
+    top: 84px;
+    bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    width: min(100% - 48px, 34rem);
+    translate: none;
+    pointer-events: none;
+  }
+  .lost-ways {
+    margin-top: auto;
+    pointer-events: auto;
+  }
+}
+
+/* 500: faltou luz no quarto. */
+.blackout {
+  margin-inline: -24px;
+}
+.blackout .page-hero-text h1 {
+  max-width: 9ch;
+  font-size: clamp(2.6rem, min(6.4vw, 13svh), 6rem);
+}
+.blackout .blackout-code {
+  color: #fbf3e899;
+  font-size: 0.85rem;
+  user-select: text;
+}
+.blackout-lit {
+  opacity: 0;
+}
+.blackout-window {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blackout-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(200deg, #efe3ff, #a67be0);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+.blackout-lamp::after {
+  opacity: 0.7;
+}
+.blackout[data-power="back"] .blackout-lit {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost-knob[data-used="false"]::before {
+    animation: lost-call 2.6s ease-out 1.5s infinite;
+  }
+  .blackout[data-power="out"] .blackout-lit {
+    animation: power-fails 1.9s linear;
+  }
+  .blackout[data-power="back"] .blackout-lit {
+    animation: power-back 1s linear;
+  }
+  .blackout-window::after {
+    animation: far-lightning 11s linear 3s infinite;
+  }
+  .blackout-lamp::after {
+    animation: lamp-waits 2.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes lost-call {
+  0% { opacity: 0.9; scale: 0.9; }
+  70%, 100% { opacity: 0; scale: 1.5; }
+}
+/* Sem piscar rápido: poucas quedas, espaçadas, abaixo de três por segundo. */
+@keyframes power-fails {
+  0%, 30% { opacity: 1; }
+  36% { opacity: 0.35; }
+  50%, 64% { opacity: 0.9; }
+  74% { opacity: 0.2; }
+  82% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+@keyframes power-back {
+  0% { opacity: 0; }
+  25% { opacity: 0.5; }
+  45% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+@keyframes far-lightning {
+  0%, 2%, 100% { opacity: 0; }
+  0.8% { opacity: 0.8; }
+}
+@keyframes lamp-waits {
+  from { opacity: 0.25; }
+  to { opacity: 0.9; }
+}

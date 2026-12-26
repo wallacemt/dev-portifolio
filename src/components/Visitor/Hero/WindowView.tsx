@@ -1,6 +1,8 @@
 "use client";
 import { ArrowsInIcon, ArrowsOutIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useFullscreen } from "@/hooks/use-fullscreen";
+import { useModal } from "@/hooks/use-modal";
 import { gaze, hush, useRadio } from "../Radio/radio";
 import { farthest, offsetOf, REST, steer, viewSize, wander, type Aim } from "./look-around";
 import { Rain } from "./Rain";
@@ -33,6 +35,8 @@ interface WindowViewProps {
   /** Começou a sair: o quarto volta ao tamanho normal. */
   onLeave: () => void;
   onClose: () => void;
+  /** Página própria: já vem aberta do servidor. */
+  direct?: boolean;
   /** A mesma paisagem, parada: espelhada dos dois lados, continua o horizonte quando a vista recua. */
   flank: ReactNode;
   /** A paisagem da hora, na proporção 3:2. */
@@ -40,7 +44,7 @@ interface WindowViewProps {
 }
 
 /** A janela do quarto em tela cheia: arrastar ou setas para olhar em volta, roda, pinça ou botões para chegar perto e recuar; parada, vira descanso de tela. */
-export function WindowView({ texts, clock, temperature, raining, onLeave, onClose, flank, children }: WindowViewProps) {
+export function WindowView({ texts, clock, temperature, raining, onLeave, onClose, direct, flank, children }: WindowViewProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const aim = useRef<Aim>(REST);
@@ -52,7 +56,7 @@ export function WindowView({ texts, clock, temperature, raining, onLeave, onClos
   const distance = useRef(1);
   const [idle, setIdle] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [full, setFull] = useState(false);
+  const { able, full, flip } = useFullscreen(dialog);
   const { on, sea } = useRadio();
   const heard = on || sea;
 
@@ -84,22 +88,16 @@ export function WindowView({ texts, clock, temperature, raining, onLeave, onClos
     return () => gaze(false);
   }, []);
 
+  useModal(dialog);
   useEffect(() => {
     const el = dialog.current;
-    el?.showModal();
     // A página não rola por trás; a aproximação substitui a roda.
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
       zoom(-event.deltaY * 0.0012);
     };
-    const change = () => setFull(Boolean(document.fullscreenElement));
     el?.addEventListener("wheel", wheel, { passive: false });
-    document.addEventListener("fullscreenchange", change);
-    return () => {
-      el?.removeEventListener("wheel", wheel);
-      document.removeEventListener("fullscreenchange", change);
-      if (el?.open) el.close();
-    };
+    return () => el?.removeEventListener("wheel", wheel);
   }, [zoom]);
 
   // Câmera: segue o alvo com inércia, direto no estilo, sem renderizar de novo.
@@ -170,6 +168,7 @@ export function WindowView({ texts, clock, temperature, raining, onLeave, onClos
   return (
     <dialog
       ref={dialog}
+      open={direct}
       className={`visitor ${styles.outlook}`}
       aria-label={texts.window}
       data-lenis-prevent=""
@@ -209,13 +208,13 @@ export function WindowView({ texts, clock, temperature, raining, onLeave, onClos
         <p className={styles.hint}>{texts.windowHint}</p>
         <button type="button" className={styles.tool} aria-label={texts.zoomOut} data-tip={texts.zoomOut} onClick={() => zoom(-ZOOM_STEP)}><MinusIcon /></button>
         <button type="button" className={styles.tool} aria-label={texts.zoomIn} data-tip={texts.zoomIn} onClick={() => zoom(ZOOM_STEP)}><PlusIcon /></button>
-        {"requestFullscreen" in HTMLElement.prototype && (
+        {able && (
           <button
             type="button"
             className={styles.tool}
             aria-label={texts.fullscreen}
             aria-pressed={full}
-            onClick={() => void (full ? document.exitFullscreen() : dialog.current?.requestFullscreen())?.catch(() => {})}
+            onClick={flip}
           >
             {full ? <ArrowsInIcon /> : <ArrowsOutIcon />}
           </button>

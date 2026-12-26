@@ -3,6 +3,7 @@ import { CaretLeftIcon, CaretRightIcon, InstagramLogoIcon, XIcon } from "@phosph
 import Image from "@/components/Visitor/Photo";
 import { useEffect, useRef } from "react";
 import type { DrawingsTexts, LabeledDrawing } from "@/services/drawings";
+import "./gallery.css";
 
 /** Só reserva o espaço: a proporção certa vem da própria foto. */
 const SHAPE = { width: 1080, height: 1440 };

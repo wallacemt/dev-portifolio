@@ -16,6 +16,9 @@ function context() {
   return ctx;
 }
 
+/** Um toque da pessoa solta o som que o navegador segurou. */
+export const wake = () => void context();
+
 /** Saída única do site: os efeitos passam por um limitador, para nenhum som dar susto, e tudo obedece ao volume escolhido. */
 function output(ac: AudioContext) {
   if (exit) return exit;

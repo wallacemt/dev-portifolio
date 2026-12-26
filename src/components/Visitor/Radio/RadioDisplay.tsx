@@ -1,8 +1,10 @@
 "use client";
+import { HeadphonesIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { SceneTexts } from "../Hero/scene-texts";
 import { type RadioState, useRadio } from "./radio";
 import { BAND, dialAt, settle, STATION, sweep } from "./station";
+import { shortCount } from "./tuner";
 import "./radio-display.css";
 
 /** Onde o ponteiro está: corre pela faixa enquanto procura e trava na estação. */
@@ -30,27 +32,44 @@ function useNeedle(on: boolean, signal: RadioState["signal"]) {
 
 const MARKS = Array.from({ length: (BAND.to - BAND.from) / 2 + 1 }, (_, i) => BAND.from + i * 2);
 
-/** O visor do rádio: frequência, ponteiro, música e o sinal de ao vivo. Tudo em `cqw`, para servir ao rádio do quarto e ao de perto. */
-export function RadioDisplay({ texts }: { texts: Pick<SceneTexts, "live" | "tuning" | "offAir"> }) {
-  const { on, signal, track } = useRadio();
-  const mhz = useNeedle(on, signal);
-  const playing = on && (signal === "live" || signal === "held") && track;
-  const line = playing ? `${track.title} · ${track.artist}` : on ? (signal === "off" ? texts.offAir : `${texts.tuning}…`) : STATION.name;
+interface DialProps {
+  mhz: number;
+  name: string;
+  line: string;
+  on: boolean;
+  signal?: RadioState["signal"];
+  live?: string;
+  listeners?: string;
+  /** O letreiro corre. */
+  rolls?: boolean;
+}
+
+/** O visor desenhado: frequência, ponteiro e letreiro. Tudo em `cqw`, para servir a rádios de qualquer tamanho. */
+export function Dial({ mhz, name, line, on, signal, live, listeners, rolls }: DialProps) {
   return (
     <span className="dial" data-on={on} data-signal={on ? signal : undefined} aria-hidden="true">
       <span className="dial-top">
         <span className="dial-mhz">{mhz.toFixed(1)}<small>FM</small></span>
-        <span className="dial-name">{STATION.name}</span>
-        <span className="dial-live"><i />{texts.live}</span>
+        <span className="dial-name">{name}</span>
+        {live && <span className="dial-live"><span><i />{live}</span>{listeners && <span className="dial-audience"><HeadphonesIcon weight="fill" />{listeners}</span>}</span>}
       </span>
       <span className="dial-scale">
         {MARKS.map((mark) => <i key={mark} data-long={mark % 6 === 0 || undefined} style={{ left: `${dialAt(mark)}%` }} />)}
-        <b style={{ left: `${dialAt(mhz)}%` }} />
+        <b style={{ left: `${Math.max(0, dialAt(mhz))}%` }} />
       </span>
-      <span className="dial-song" data-rolls={playing ? true : undefined}>
+      <span className="dial-song" data-rolls={rolls || undefined}>
         {/* Duas cópias: quando a primeira sai, a segunda já está no lugar dela. */}
-        <span key={line}><span>{line}</span>{playing && <span>{line}</span>}</span>
+        <span key={line}><span>{line}</span>{rolls && <span>{line}</span>}</span>
       </span>
     </span>
   );
+}
+
+/** O visor com o que está no ar agora. */
+export function RadioDisplay({ texts }: { texts: Pick<SceneTexts, "live" | "tuning" | "offAir"> }) {
+  const { on, signal, track, listeners } = useRadio();
+  const mhz = useNeedle(on, signal);
+  const playing = on && (signal === "live" || signal === "held") && track;
+  const line = playing ? `${track.title} · ${track.artist}` : on ? (signal === "off" ? texts.offAir : `${texts.tuning}…`) : STATION.name;
+  return <Dial mhz={mhz} name={STATION.name} line={line} on={on} signal={signal} live={texts.live} listeners={listeners ? shortCount(listeners, document.documentElement.lang) : undefined} rolls={Boolean(playing)} />;
 }

@@ -1,0 +1,17 @@
+/* Telas que abrem pelo endereço (/radio, /janela, /desenhos): por baixo delas a página é só o espaço. */
+.direct {
+  min-height: 100svh;
+}
+.direct-room {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #14052b;
+  transition: opacity 0.5s;
+}
+.direct-room img {
+  object-fit: cover;
+  object-position: 55% 40%;
+  filter: blur(6px) brightness(0.55);
+  scale: 1.04;
+}
