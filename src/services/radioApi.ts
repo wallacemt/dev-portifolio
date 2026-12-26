@@ -10,7 +10,8 @@ export interface RadioTrack {
   start: number;
   addedAt: string;
 }
-export interface OwnerRadio { onAir: boolean; listeners: number; now: OnAir; tracks: RadioTrack[] }
+export interface RadioUsage { storedBytes: number; todayBytes: number; monthBytes: number; nowBytesPerSecond: number }
+export interface OwnerRadio { onAir: boolean; listeners: number; now: OnAir; tracks: RadioTrack[]; missing?: number; usage?: RadioUsage }
 export interface NewTrack { title: string; artist: string; start?: number; file: File }
 
 const UPLOAD_TIMEOUT_MS = 180_000;
@@ -31,11 +32,18 @@ export const getTrackAudio = async (id: string) =>
 export type ArtistStatus = "allowed" | "blocked" | "pending";
 export interface RadioSync {
   scannedAt: string | null;
+  folder?: string | null;
+  /** Vieram da pasta e sumiram dela: esperam a decisão do dono. */
+  missing?: { id: string; title: string; artist: string }[];
+  /** Removidas pelo dono: o agente não manda de novo. */
+  removed?: { key: string; title: string; artist: string }[];
   token: { createdAt: string; usedAt: string | null } | null;
   artists: { name: string; inFolder: number; onRadio: number; status: ArtistStatus }[];
 }
 export const getRadioSync = () => ownerRequest<RadioSync>("get", "/radio/private/sync");
 export const setRadioRules = (rules: { artists: { name: string; allowed: boolean }[] }) =>
   ownerRequest<{ message: string }>("put", "/radio/private/sync/rules", rules);
+export const resolveMissing = (ids: string[], action: "remove" | "keep") => ownerRequest<{ message: string }>("put", "/radio/private/sync/missing", { ids, action });
+export const restoreRemoved = (keys: string[]) => ownerRequest<{ message: string }>("put", "/radio/private/sync/removed", { keys });
 export const createAgentToken = () => ownerRequest<{ token: string }>("post", "/radio/private/sync/token");
 export const revokeAgentToken = () => ownerRequest<{ message: string }>("delete", "/radio/private/sync/token");

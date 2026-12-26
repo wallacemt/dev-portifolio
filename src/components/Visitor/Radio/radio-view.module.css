@@ -1,6 +1,6 @@
 /* O rádio de perto. A paisagem ocupa a tela, o parapeito é a base e o rádio fica em foco. */
 .view {
-  --wide: min(66vw, 96dvh);
+  --wide: min(60vw, 72dvh);
   position: fixed;
   z-index: 60;
   inset: 0;
@@ -39,8 +39,14 @@
   position: absolute;
   inset: auto 0 0;
   height: 31dvh;
+}
+/* Só a madeira escurece com a noite: a luz do que está em cima dela é decidida à parte. */
+.sill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: url("/radio/beiral.webp") 50% 0 / cover;
-  filter: brightness(calc(1 - var(--night) * 0.42)) saturate(calc(1 - var(--night) * 0.2));
+  filter: brightness(calc(1 - var(--night) * 0.5)) saturate(calc(1 - var(--night) * 0.2));
 }
 /* Pés no meio do tampo. */
 .still {
@@ -57,7 +63,7 @@
   aspect-ratio: 1484 / 967;
 }
 .radio::before,
-.sleeve::before {
+.portrait::before {
   content: "";
   position: absolute;
   inset: auto 1% -2.5%;
@@ -153,18 +159,92 @@
   outline: 2px solid #fff;
   outline-offset: 4px;
 }
-/* A capa, encostada ao lado do rádio. */
-.sleeve {
-  position: relative;
-  width: calc(var(--wide) * 0.27);
+/* Porta-retrato de madeira, um pouco inclinado, em cima do rádio. */
+.portrait {
+  position: absolute;
+  bottom: 98%;
+  left: 40%;
+  width: 31%;
   aspect-ratio: 1;
-  margin-left: calc(var(--wide) * 0.035);
-  rotate: 2.5deg;
+  padding: 1.6%;
+  rotate: -1.5deg;
+  border-radius: 6px;
+  background: url("/radio/beiral.webp") 30% 40% / 320% auto;
+  box-shadow: inset 0 1px 0 #ffd9a366, inset 0 -2px 4px #1c080399, 0 0 0 1px #2a0f06, 0 1.6vmin 3vmin -1.4vmin #0a031a;
 }
-.sleeve img {
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px #fbf3e824, 0 1.4vmin 3vmin -1vmin #0a031a;
+.portrait::before {
+  bottom: -4%;
+  height: 8%;
 }
+.portrait > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 0 0 0.45vmin #e9d3a8, 0 0 0 calc(0.45vmin + 1px) #6b3a18;
+  margin: 0;
+}
+.portrait img {
+  object-fit: cover;
+}
+
+/* À noite, uma luz quente vinda do quarto: de cima e da esquerda, só no que está em primeiro plano. */
+.still {
+  --lum: calc(1 - var(--night, 0) * 0.42);
+  --sat: 1;
+  --rim: 0;
+  --light: 0;
+}
+.still[data-lamp="on"] {
+  --lum: 0.84;
+  --sat: 0.9;
+  --rim: 0.55;
+  --light: 1;
+}
+.still[data-lamp="off"] {
+  --lum: 0.45;
+  --sat: 0.7;
+}
+.still :is(.body, .knob i, .portrait) {
+  filter: brightness(var(--lum)) saturate(var(--sat));
+}
+/* Um fio de luz na borda de cima e a sombra caindo para trás dão volume. */
+.still .body {
+  filter: brightness(var(--lum)) saturate(var(--sat)) drop-shadow(0 -0.22vmin 0 rgb(255 208 140 / var(--rim)))
+    drop-shadow(1.4vmin 0.6vmin 2.4vmin rgb(8 2 22 / 0.65));
+}
+.warm {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 95% at 24% -8%, #ffe3ae, #ffbf7a73 34%, transparent 68%),
+    linear-gradient(112deg, transparent 52%, #12052cd9);
+  mask: url("/radio/radio.webp") center / contain no-repeat;
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--light) * 0.55);
+  pointer-events: none;
+}
+.pool {
+  position: absolute;
+  inset: auto -30% -17% -42%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffc47ac4, #ff9a3a52 52%, transparent);
+  mix-blend-mode: screen;
+  opacity: var(--light);
+  pointer-events: none;
+}
+.still :is(.body, .knob i, .portrait, .warm, .pool) {
+  transition: filter 0.7s ease-out, opacity 0.7s ease-out;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 68% at 46% 58%, transparent 34%, #0a031acc);
+  pointer-events: none;
+}
+
 .shade {
   position: absolute;
   inset: auto 0 0;
@@ -208,15 +288,6 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.cover {
-  position: relative;
-  display: none;
-  flex-shrink: 0;
-  width: 48px;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 6px;
-}
 .tool {
   display: grid;
   flex-shrink: 0;
@@ -238,19 +309,13 @@
     color: #ffb865;
   }
 }
-/* Em pé não cabe a capa ao lado: ela vai para a barra. */
+/* Em pé, o rádio ocupa a largura; com o abajur, encolhe para os dois caberem. */
 @media (max-aspect-ratio: 1/1) {
   .view {
-    --wide: min(94vw, 80dvh);
+    --wide: min(92vw, 60dvh);
   }
   .sill {
     height: 38dvh;
-  }
-  .sleeve {
-    display: none;
-  }
-  .cover {
-    display: block;
   }
   .audience {
     position: absolute;
@@ -259,6 +324,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* A luz respira devagar, como a de um quarto de verdade. */
+  .still[data-lamp="on"] .pool {
+    animation: breathe 7s ease-in-out infinite alternate;
+  }
   .view {
     animation: near 0.6s ease-out;
   }
@@ -292,6 +361,9 @@
   .view[data-signal="tuning"] .tune i {
     animation: seek 1.84s ease-in-out infinite;
   }
+}
+@keyframes breathe {
+  to { scale: 1.05 1.08; }
 }
 @keyframes near {
   from { opacity: 0; }
