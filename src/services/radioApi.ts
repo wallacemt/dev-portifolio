@@ -27,3 +27,15 @@ export const deleteTrack = (id: string) => ownerRequest<{ message: string }>("de
 /** Trecho guardado, como endereço local: a rota exige o token, que um `<audio>` não envia. */
 export const getTrackAudio = async (id: string) =>
   URL.createObjectURL(await ownerRequest<Blob>("get", `/radio/private/tracks/${id}/audio`, undefined, { responseType: "blob" }));
+
+export type ArtistStatus = "allowed" | "blocked" | "pending";
+export interface RadioSync {
+  scannedAt: string | null;
+  token: { createdAt: string; usedAt: string | null } | null;
+  artists: { name: string; inFolder: number; onRadio: number; status: ArtistStatus }[];
+}
+export const getRadioSync = () => ownerRequest<RadioSync>("get", "/radio/private/sync");
+export const setRadioRules = (rules: { artists: { name: string; allowed: boolean }[] }) =>
+  ownerRequest<{ message: string }>("put", "/radio/private/sync/rules", rules);
+export const createAgentToken = () => ownerRequest<{ token: string }>("post", "/radio/private/sync/token");
+export const revokeAgentToken = () => ownerRequest<{ message: string }>("delete", "/radio/private/sync/token");

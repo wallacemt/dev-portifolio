@@ -10,8 +10,10 @@ import { fullTrackUrl } from "@/components/Visitor/Radio/credit";
 import { clockOf } from "@/lib/validations/radio";
 import { errorMessage } from "@/services/ownerRequest";
 import { deleteTrack, getRadio, getTrackAudio, type RadioTrack, setOnAir } from "@/services/radioApi";
-import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage, SwitchField } from "../owner-kit";
+import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage, OwnerTabs, SwitchField } from "../owner-kit";
 import { useLoad } from "../use-load";
+import { BulkBar, checkboxClass, useSelection } from "./selection";
+import { SyncPanel } from "./sync-panel";
 import { TrackForm } from "./track-form";
 
 const REFRESH_MS = 20_000;
@@ -60,6 +62,7 @@ export function RadioManager() {
   const [form, setForm] = useState<RadioTrack | "new" | null>(null);
   const [deleting, setDeleting] = useState<RadioTrack | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [deletingMany, setDeletingMany] = useState(false);
 
   // A música e os ouvintes mudam sozinhos enquanto a página está aberta.
   useEffect(() => {
@@ -82,6 +85,21 @@ export function RadioManager() {
 
   const tracks = data?.tracks.filter(({ title, artist }) => plain(`${title} ${artist}`).includes(plain(search.trim()))) ?? [];
   const now = data?.now.onAir ? data.now.track : null;
+  const selection = useSelection(tracks.map(({ id }) => id));
+
+  // Uma por vez: a API grava a lista a cada remoção. Falhando no meio, a lista é relida e o resto segue marcado.
+  const removeSelected = async () => {
+    try {
+      for (const id of selection.selected) {
+        if (preview?.id === id) stop();
+        await deleteTrack(id);
+      }
+      selection.clear();
+      toast.success("Músicas removidas");
+    } finally {
+      await reload();
+    }
+  };
 
   return (
     <OwnerPage
@@ -91,6 +109,7 @@ export function RadioManager() {
       {error && <LoadError message={error} onRetry={reload} />}
       {!data && loading && <Skeleton className="h-60 w-full" />}
       {data && (
+        <OwnerTabs tabs={[{ value: "musicas", label: "Músicas", content: (
         <div className="space-y-6">
           <section aria-label="Transmissão" className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border border-white/10 bg-roxo600 p-4">
             <SwitchField
@@ -115,11 +134,16 @@ export function RadioManager() {
           {tracks.length === 0 ? (
             <EmptyState icon={search ? <SearchX /> : <Radio />} title={search ? "Nenhuma música com esse nome" : "Nenhuma música ainda"}>{!search && "Use “Adicionar música” para começar."}</EmptyState>
           ) : (
+            <>
+            <BulkBar selection={selection}>
+              <Button size="sm" variant="outline" onClick={() => setDeletingMany(true)}><Trash2 className="text-red-400" />Remover selecionadas</Button>
+            </BulkBar>
             <ul className="divide-y divide-white/10 rounded-lg border border-white/10 bg-roxo600">
               {tracks.map((track) => {
                 const playing = preview?.id === track.id;
                 return (
                   <li key={track.id} className="flex items-center gap-3 px-3 py-2">
+                    <input type="checkbox" className={checkboxClass} checked={selection.has(track.id)} onChange={() => selection.toggle(track.id)} aria-label={`Selecionar ${track.title}`} />
                     <IconButton variant="ghost" label={playing ? `Parar ${track.title}` : `Ouvir o trecho de ${track.title}`} onClick={() => (playing ? stop() : play(track.id))}>
                       {playing ? preview.ready ? <Pause /> : <Loader2 className="animate-spin" /> : <Play />}
                     </IconButton>
@@ -137,10 +161,15 @@ export function RadioManager() {
                 );
               })}
             </ul>
+            </>
           )}
         </div>
+        ) }, { value: "pasta", label: "Pasta do computador", content: <SyncPanel /> }]} />
       )}
       {form && <TrackForm track={form === "new" ? undefined : form} onClose={() => setForm(null)} onSaved={reload} />}
+      <ConfirmDialog open={deletingMany} title="Remover músicas" confirmLabel="Remover" onClose={() => setDeletingMany(false)} onConfirm={removeSelected}>
+        {selection.selected.length === 1 ? "1 música sai" : `${selection.selected.length} músicas saem`} da rádio na hora e os arquivos são apagados. Para trazê-las de volta, envie de novo.
+      </ConfirmDialog>
       <ConfirmDialog
         open={!!deleting} title="Remover música" confirmLabel="Remover" onClose={() => setDeleting(null)}
         onConfirm={async () => {
