@@ -30,3 +30,32 @@ export const newTrackSchema = trackSchema.extend({
     .refine((file) => !file || file.size <= AUDIO_MAX_MB * 1024 * 1024, `Use um arquivo de até ${AUDIO_MAX_MB} MB`),
 });
 export type TrackFormData = z.infer<typeof trackSchema>;
+
+/** Quando uma fala pode tocar; os códigos são os da API. */
+export const CLIP_TIMES = {
+  always: "Qualquer hora",
+  daytime: "Durante o dia (6h às 18h)",
+  early: "Cedo (5h às 11h)",
+  morning: "Manhã (6h às 12h)",
+  afternoon: "Tarde (12h às 18h)",
+  night: "Noite (18h à meia-noite)",
+  dawn: "Madrugada (0h às 5h)",
+  friday: "Sexta, a partir do meio-dia",
+  sunday: "Domingo (7h às 20h)",
+};
+export const CLIP_KINDS = { line: "Fala solta", opening: "Abre a hora certa", closing: "Encerra a hora certa" };
+export const VOICE_MAX_MB = 10;
+
+const speech = z.string().trim().max(400, "Use até 400 letras");
+const voiceFile = z
+  .custom<File | null>()
+  .refine((file) => !file || file.size <= VOICE_MAX_MB * 1024 * 1024, `Use um arquivo de até ${VOICE_MAX_MB} MB`);
+export const clipSchema = z.object({
+  kind: z.string(),
+  when: z.string(),
+  textPt: speech.min(1, "Escreva a fala em português"),
+  textEn: speech,
+  filePt: voiceFile,
+  fileEn: voiceFile,
+});
+export type ClipFormData = z.infer<typeof clipSchema>;
