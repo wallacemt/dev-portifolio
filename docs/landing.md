@@ -120,7 +120,7 @@ Quase tudo está em `Hero/scene.config.ts`.
 
 ### Trocar a arte
 
-1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`). Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra. Entregue em 2400×1600 ou mais: abaixo disso o quarto fica borrado em telas grandes.
+1. Substitua os arquivos em `public/hero/`: o quarto (`ROOM`) e a paisagem atrás da janela (`VIEW`). Cada quarto tem a versão com o abajur aceso (`on`) e apagado (`off`); cada paisagem, a limpa (`clear`) e a chuvosa (`rain`), nas três luzes: dia, pôr do sol (`sunset`) e noite. Todas precisam ter o **mesmo enquadramento**: uma se dissolve na outra. Entregue em 2400×1600 ou mais: abaixo disso o quarto fica borrado em telas grandes.
 2. Se a arte antiga já foi publicada, use um **nome de arquivo novo** e atualize o `scene.config.ts`: as imagens ficam em cache por um ano.
 3. Se os objetos mudaram de lugar, meça as posições em pixels sobre a arte e atualize `WINDOW`, `KNOB`, `OBJECTS` e `CAT`. Se o tamanho da arte mudou, atualize `ART`.
 4. O desenho no cavalete (`EASEL_SHEET`), o navegador no computador (`SCREEN_SHEET`), o visor do rádio (`DISPLAY`) e a folha de música (`SCORE_SHEET`) são inclinados por CSS: `clip` são os cantos do objeto na pintura e `matrix`, a inclinação. Se a arte mudar, meça de novo esses cantos. O computador mostra o projeto atualizado mais recentemente, com o endereço na barra: `landingImage` ou, sem ela, a capa, e abre `landing` ou o app (`Hero/latest-project.ts`). A dica do rádio tem posição própria em `hero.module.css` (`.hint`). A luz do farol (`.lighthouse`) é medida sobre a paisagem.
@@ -160,7 +160,7 @@ As músicas são gravações comerciais: ponha a rádio no ar em produção só 
 
 ### Som de cada seção
 
-`Panel` recebe `cue`: o som toca quando a tela aparece, se o som do site estiver ligado, e a música baixa um pouco. Os sons são gerados no navegador, em `Radio/cues.ts`. Mar, chuva, agulha, violino e gato ficam em `Hero/scene-audio.ts`.
+`Panel` recebe `cue`: o som toca quando a tela aparece, se o som do site estiver ligado, e a música baixa um pouco. Os sons são gerados no navegador, em `Radio/cues.ts`; agulha, violino e gato, em `Hero/scene-audio.ts`. Mar e chuva são gravações em `public/audio/ambience/`, baixadas só quando o som liga e emendadas no navegador para repetir sem tranco. Vêm do Freesound em CC0: [693389](https://freesound.org/s/693389/) (mar) e um trecho de [856405](https://freesound.org/s/856405/) (chuva). Para trocar, mantenha perto de -20 LUFS e use um nome de arquivo novo.
 
 ### Imagens que se mexem
 
@@ -188,7 +188,7 @@ Em `Visitor/Lost/`. No **404** o rádio está em 40.4 FM, só com chiado, e cada
 
 ### Horários
 
-Ficam em `scene-time.ts`: quando anoitece. Para conferir qualquer hora, abra `/watch/pt?hora=2.5` (2h30 da madrugada).
+Ficam em `scene-time.ts`: o pôr do sol entra das 16h15 às 17h (`sunsetAmount`) e a noite, das 17h45 às 18h45 (`nightAmount`). O quarto não tem arte de fim de tarde: muda só a paisagem. Para conferir qualquer hora, abra `/watch/pt?hora=2.5` (2h30 da madrugada).
 
 ### Clima
 

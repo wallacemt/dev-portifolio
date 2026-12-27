@@ -16,7 +16,7 @@ import { DeskClock } from "./DeskClock";
 import { Flank, Landscape, Outside } from "./Landscape";
 import { lampClick, powerUp } from "./scene-audio";
 import type { SceneTexts } from "./scene-texts";
-import { clockOf, nightAmount } from "./scene-time";
+import { clockOf, nightAmount, sunsetAmount } from "./scene-time";
 import { Rain } from "./Rain";
 import { SceneIntro } from "./SceneIntro";
 import { MusicSheet } from "./MusicSheet";
@@ -217,7 +217,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     </div>
   );
 
-  const air = { night, raining };
+  const air = { night, sunset: sunsetAmount(hour), raining };
 
   return (
     <section

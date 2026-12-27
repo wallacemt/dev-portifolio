@@ -101,9 +101,9 @@ function fadeTo(value: number, after?: () => void) {
   }, 50);
 }
 
-const ambience = () => setAmbience((state.on || (gazing && state.sea)) && !waiting && !document.hidden, raining, gazing ? 2.2 : nearSea ? 1 : 0.4, gazing);
-/** Volume normal da música neste momento: as músicas já chegam niveladas. */
-const loud = () => (gazing ? 0.25 : 1);
+const ambience = () => setAmbience((state.on || (gazing && state.sea)) && !waiting && !document.hidden, raining, gazing ? 2.2 : nearSea ? 1 : 0.4);
+/** Volume normal da música neste momento: já chega nivelada, e a folga de 0,9 deixa o ambiente somar sem estourar. */
+const loud = () => (gazing ? 0.25 : 0.9);
 const listening = () => state.on && !waiting;
 
 /**
@@ -337,7 +337,7 @@ export function hush(quiet: boolean) {
 export function setSea(near: boolean, rain?: boolean) {
   nearSea = near;
   raining = rain ?? raining;
-  if (state.on) ambience();
+  if (state.on || gazing) ambience();
 }
 
 export function restoreVolume() {

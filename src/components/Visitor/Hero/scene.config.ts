@@ -33,6 +33,7 @@ export const ROOM = {
 /** Paisagem atrás da moldura, no mesmo enquadramento em todas. `rain` só aparece quando chove de verdade em Salvador. */
 export const VIEW = {
   day: { clear: "/hero/paisagem-tarde.jpg", rain: "/hero/paisagem-tarde-chuva.jpg" },
+  sunset: { clear: "/hero/paisagem-por-do-sol.jpg", rain: "/hero/paisagem-por-do-sol-chuva.jpg" },
   night: { clear: "/hero/paisagem-noite-limpa.jpg", rain: "/hero/paisagem-madrugada.jpg" },
 };
 
@@ -40,7 +41,8 @@ export const VIEW = {
 const VIEW_MASK = "/hero/mascara-paisagem.png";
 /** Na noite limpa o céu fica parado: arrastar as nuvens arrastaria a lua junto, e ela apareceria em dobro. */
 const VIEW_MASK_STILL_SKY = "/hero/mascara-paisagem-noite.png";
-export const viewMask = (time: keyof typeof VIEW, sky: "clear" | "rain") => (time === "night" && sky === "clear" ? VIEW_MASK_STILL_SKY : VIEW_MASK);
+/** No pôr do sol o céu também fica parado, com chuva ou sem: o sol apareceria torto. */
+export const viewMask = (time: keyof typeof VIEW, sky: "clear" | "rain") => (time === "sunset" || (time === "night" && sky === "clear") ? VIEW_MASK_STILL_SKY : VIEW_MASK);
 
 export const WINDOW: Rect = { x: 557, y: 37, w: 556, h: 454 };
 /** Visor do rádio: o texto é de verdade, por cima da pintura. */
