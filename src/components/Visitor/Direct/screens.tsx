@@ -9,7 +9,7 @@ import type { Weather } from "@/services/weather";
 import { Flank, Outside } from "../Hero/Landscape";
 import { wake } from "../Hero/scene-audio";
 import type { SceneTexts } from "../Hero/scene-texts";
-import { clockOf, nightAmount } from "../Hero/scene-time";
+import { clockOf, nightAmount, sunsetAmount } from "../Hero/scene-time";
 import { WindowView } from "../Hero/WindowView";
 import { DrawingDialog } from "../Landing/_components/drawing-dialog";
 import { DayNight } from "../Living/DayNight";
@@ -40,7 +40,7 @@ export function WindowScreen({ home, hour, weather, texts }: ScreenProps & { wea
   const { leave } = useWayOut(home);
   const now = useHour(hour);
   const { raining, temperature } = useWeather(weather);
-  const air = { night: nightAmount(now), raining };
+  const air = { night: nightAmount(now), sunset: sunsetAmount(now), raining };
   // O navegador só solta o som do mar depois de um toque.
   useEffect(() => onFirstTouch(wake, "button"), []);
   useEffect(() => {

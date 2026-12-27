@@ -1,8 +1,8 @@
 import { swell } from "../Living/swell";
 
-/** Efeitos gerados na hora, sem arquivos: mar, chuva, agulha, violino, gato e controle. */
+/** Efeitos gerados na hora (agulha, violino, gato e controle) e o ambiente de mar e chuva, gravado. */
 let ctx: AudioContext | null = null;
-let ambience: { filter: BiquadFilterNode; gain: GainNode; spray: BiquadFilterNode; foam: GainNode } | null = null;
+const ambience: { sea?: GainNode; rain?: GainNode } = {};
 let tide: ReturnType<typeof setInterval> | undefined;
 
 /** Efeitos e ambiente ficam no fundo, abaixo da música. */
@@ -72,39 +72,56 @@ let soundOn = false;
 /** O visitante ligou o som do site? Efeitos sem clique só tocam nesse caso. */
 export const isSoundOn = () => soundOn;
 
-/** Mar com tempo bom, chuva quando está chovendo em Salvador. `level` é a distância da janela; `close`, com ela aberta, traz a espuma e os pingos. */
-export function setAmbience(on: boolean, raining: boolean, level = 1, close = false) {
+/** Emenda o fim da gravação no começo, para a repetição não dar tranco. */
+function seamless(ac: AudioContext, take: AudioBuffer, overlap = 3) {
+  const fade = Math.floor(overlap * take.sampleRate);
+  const loop = ac.createBuffer(take.numberOfChannels, take.length - fade, take.sampleRate);
+  for (let channel = 0; channel < take.numberOfChannels; channel++) {
+    const from = take.getChannelData(channel);
+    const to = loop.getChannelData(channel);
+    to.set(from.subarray(0, loop.length));
+    for (let i = 0; i < fade; i++) {
+      const angle = ((i / fade) * Math.PI) / 2;
+      to[i] = from[i] * Math.sin(angle) + from[loop.length + i] * Math.cos(angle);
+    }
+  }
+  return loop;
+}
+
+/** Gravação em repetição, baixada só na primeira vez que o som liga. */
+function bed(ac: AudioContext, file: string): GainNode {
+  const gain = ac.createGain();
+  gain.gain.value = 0;
+  gain.connect(output(ac).effects);
+  void fetch(`/audio/ambience/${file}.mp3`)
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => ac.decodeAudioData(bytes))
+    .then((take) => {
+      const source = ac.createBufferSource();
+      source.buffer = seamless(ac, take);
+      source.loop = true;
+      source.connect(gain);
+      source.start();
+    })
+    // Sem o arquivo, fica o silêncio.
+    .catch(() => {});
+  return gain;
+}
+
+/** Mar com tempo bom; chuva, com o mar ao fundo, quando está chovendo em Salvador. `level` é a distância da janela. */
+export function setAmbience(on: boolean, raining: boolean, level = 1) {
   soundOn = on;
   clearInterval(tide);
   if (!on && !ctx) return;
   const ac = context();
-  if (!ambience) {
-    const source = noise(ac, 4);
-    source.loop = true;
-    const filter = ac.createBiquadFilter();
-    filter.type = "lowpass";
-    const gain = ac.createGain();
-    gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(output(ac).effects);
-    const spray = ac.createBiquadFilter();
-    spray.type = "bandpass";
-    spray.Q.value = 0.5;
-    const foam = ac.createGain();
-    foam.gain.value = 0;
-    source.connect(spray).connect(foam).connect(output(ac).effects);
-    source.start();
-    ambience = { filter, gain, spray, foam };
-  }
-  const { filter, gain, spray, foam } = ambience;
-  if (!on) return [gain, foam].forEach((node) => node.gain.setTargetAtTime(0, ac.currentTime, 0.3));
-  // A onda que se ouve é a mesma que sobe na areia, na paisagem da janela.
+  if (!on) return Object.values(ambience).forEach((gain) => gain.gain.setTargetAtTime(0, ac.currentTime, 0.3));
+  ambience.sea ??= bed(ac, "mar");
+  if (raining) ambience.rain ??= bed(ac, "chuva");
+  // A onda da paisagem puxa de leve o volume do mar.
   const move = () => {
     const wave = swell(performance.now() / 1000);
-    filter.frequency.setTargetAtTime(raining ? 2600 : 320 + wave * 620, ac.currentTime, 0.25);
-    gain.gain.setTargetAtTime((raining ? 0.025 : 0.022 + wave * 0.055) * level, ac.currentTime, 0.25);
-    // A espuma chia quando a onda quebra; a chuva oscila de leve, com o vento.
-    spray.frequency.setTargetAtTime(raining ? 5200 : 1500 + wave * 1900, ac.currentTime, 0.3);
-    foam.gain.setTargetAtTime(close ? (raining ? 0.045 + wave * 0.02 : wave ** 2.2 * 0.05) : 0, ac.currentTime, 0.35);
+    ambience.sea?.gain.setTargetAtTime((raining ? 0.06 : 0.16 + wave * 0.1) * level, ac.currentTime, 0.5);
+    ambience.rain?.gain.setTargetAtTime((raining ? 0.22 : 0) * level, ac.currentTime, 0.5);
   };
   move();
   tide = setInterval(move, 150);
