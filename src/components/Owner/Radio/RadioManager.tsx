@@ -12,6 +12,7 @@ import { errorMessage } from "@/services/ownerRequest";
 import { deleteTrack, getRadio, getTrackAudio, type RadioTrack, setOnAir } from "@/services/radioApi";
 import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage, OwnerTabs, SwitchField } from "../owner-kit";
 import { useLoad } from "../use-load";
+import { AnnouncerPanel } from "./announcer-panel";
 import { BulkBar, checkboxClass, useSelection } from "./selection";
 import { SyncPanel } from "./sync-panel";
 import { TrackForm } from "./track-form";
@@ -167,7 +168,7 @@ export function RadioManager() {
             </>
           )}
         </div>
-        ) }, { value: "pasta", label: data.missing ? `Pasta do computador (${data.missing} para revisar)` : "Pasta do computador", content: <SyncPanel onChanged={reload} /> }]} />
+        ) }, { value: "pasta", label: data.missing ? `Pasta do computador (${data.missing} para revisar)` : "Pasta do computador", content: <SyncPanel onChanged={reload} /> }, { value: "falas", label: "Falas do Byte", content: <AnnouncerPanel /> }]} />
       )}
       {form && <TrackForm track={form === "new" ? undefined : form} onClose={() => setForm(null)} onSaved={reload} />}
       <ConfirmDialog open={deletingMany} title="Remover músicas" confirmLabel="Remover" onClose={() => setDeletingMany(false)} onConfirm={removeSelected}>

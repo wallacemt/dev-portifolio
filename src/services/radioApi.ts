@@ -47,3 +47,19 @@ export const resolveMissing = (ids: string[], action: "remove" | "keep") => owne
 export const restoreRemoved = (keys: string[]) => ownerRequest<{ message: string }>("put", "/radio/private/sync/removed", { keys });
 export const createAgentToken = () => ownerRequest<{ token: string }>("post", "/radio/private/sync/token");
 export const revokeAgentToken = () => ownerRequest<{ message: string }>("delete", "/radio/private/sync/token");
+
+export type Voice = "pt" | "en";
+export type ClipKind = "line" | "opening" | "closing" | "pips" | "hour" | "minute";
+export interface AnnouncerClip { id: string; kind: ClipKind; when: string; textPt: string; textEn: string; hasPt: boolean; hasEn: boolean }
+export interface ClipText { textPt: string; textEn: string; when: string }
+
+const ANNOUNCER = "/radio/private/announcer";
+// Na primeira vez a API leva as gravações para o armazém antes de responder.
+export const getClips = () => ownerRequest<AnnouncerClip[]>("get", ANNOUNCER, undefined, { timeout: UPLOAD_TIMEOUT_MS });
+export const createClip = (clip: ClipText & { kind: string }) => ownerRequest<{ id: string }>("post", `${ANNOUNCER}/create`, clip);
+export const updateClip = (id: string, text: ClipText) => ownerRequest<{ message: string }>("put", `${ANNOUNCER}/${id}/update`, text);
+export const deleteClip = (id: string) => ownerRequest<{ message: string }>("delete", `${ANNOUNCER}/${id}/delete`);
+export const setClipAudio = (id: string, voice: Voice, file: File) =>
+  ownerRequest<{ message: string }>("put", `${ANNOUNCER}/${id}/audio/${voice}`, file, { timeout: UPLOAD_TIMEOUT_MS, headers: { "Content-Type": "application/octet-stream" } });
+export const getClipAudio = async (id: string, voice: Voice) =>
+  URL.createObjectURL(await ownerRequest<Blob>("get", `${ANNOUNCER}/${id}/audio/${voice}`, undefined, { responseType: "blob" }));
