@@ -16,3 +16,6 @@ export const nextCheckMs = (now: OnAir | null, inSight = false) =>
 
 /** O som ficou para trás (rede ruim, aparelho suspenso)? Então vale sintonizar de novo. */
 export const isLate = (listeningMs: number, heardSeconds: number) => listeningMs / 1000 - heardSeconds > 10;
+
+/** O locutor fala português para quem lê em português; para os outros idiomas, inglês. */
+export const voiceFor = (language: string): "pt" | "en" => (language.toLowerCase().startsWith("pt") ? "pt" : "en");
