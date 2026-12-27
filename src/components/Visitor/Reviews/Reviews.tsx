@@ -1,5 +1,6 @@
 import { getPublicReviews, type ReviewFilters } from "@/services/reviewsPublic";
 import { getPageTexts } from "@/services/uiTexts";
+import { ShoreBackdrop } from "../Landing/backdrops";
 import { SectionRetry } from "../Landing/_components/section-retry";
 import { PageHero } from "../Page/PageHero";
 import { ReviewWall } from "./review-wall";
@@ -14,7 +15,7 @@ export async function Reviews({ language, filters }: { language: string; filters
   return (
     <>
       <PageHero language={language} title={first.texts.title} description={first.texts.description} place="shore" cue="clothesline" />
-      <ReviewWall key={JSON.stringify(filters)} first={first} filters={filters} language={language} />
+      <ReviewWall key={JSON.stringify(filters)} first={first} filters={filters} language={language} backdrop={<ShoreBackdrop />} />
     </>
   );
 }

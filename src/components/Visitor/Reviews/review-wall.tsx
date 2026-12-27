@@ -1,11 +1,12 @@
 "use client";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { monthLabel } from "@/lib/months";
 import { htmlLang } from "@/lib/html-lang";
 import { getPublicReviews, type PublicReviews, type ReviewFilters } from "@/services/reviewsPublic";
 import { Panel } from "../Landing/stage";
+import { ReviewsSection } from "./Clothesline";
 import { coverOf, paper, ReviewDialog, Signature, type Slip } from "./review-dialog";
 import { Picker } from "../Form/fields";
 import { ReviewText } from "./review-text";
@@ -19,7 +20,7 @@ const RELATIONSHIPS = ["colleague", "client", "classmate", "other"] as const;
  * Cada lote que chega é um bloco próprio de colunas: o que já estava na tela não muda de lugar,
  * e o navegador nem desenha os blocos longe da tela (`content-visibility`, no CSS).
  */
-export function ReviewWall({ first, filters, language }: { first: PublicReviews; filters: ReviewFilters; language: string }) {
+export function ReviewWall({ first, filters, language, backdrop }: { first: PublicReviews; filters: ReviewFilters; language: string; backdrop: ReactNode }) {
   const { texts } = first;
   const router = useRouter();
   const [batches, setBatches] = useState([first.reviews]);
@@ -48,8 +49,20 @@ export function ReviewWall({ first, filters, language }: { first: PublicReviews;
     }
   };
 
+  // Ainda sem recados: o mesmo varal da página inicial, com o folheto em branco pendurado.
+  if (meta.total === 0 && !filters.aspect && !filters.relationship) {
+    return (
+      <Panel>
+        {backdrop}
+        <p className="act text-center text-lg text-foreground/90">{texts.firstOne}</p>
+        <ReviewsSection {...first} language={language} heading={false} />
+      </Panel>
+    );
+  }
+
   return (
     <Panel>
+      {backdrop}
       <div className="wall-bar" aria-busy={pending}>
         <div className="page-filters">
           <Picker label={texts.aspect} all={texts.allAspects} value={filters.aspect ?? ""} onChange={(value) => filter("aspect", value)} options={ASPECTS.map((value) => ({ value, label: texts[value] }))} />
@@ -58,7 +71,7 @@ export function ReviewWall({ first, filters, language }: { first: PublicReviews;
         <button type="button" className="btn btn-outline" onClick={() => setSlip("form")}><PencilSimpleLineIcon aria-hidden="true" /> {texts.write}</button>
       </div>
 
-      {meta.total === 0 && <p className="py-16 text-center text-lg text-foreground/85">{filters.aspect || filters.relationship ? texts.noMatch : texts.firstOne}</p>}
+      {meta.total === 0 && <p className="py-16 text-center text-lg text-foreground/85">{texts.noMatch}</p>}
       <div className="wall">
         {batches.map((reviews, batch) => (
           <ul key={batch}>
