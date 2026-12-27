@@ -82,9 +82,12 @@ const FRAME_MS = 1000 / 30;
 /** Celular tem mais pontos por polegada e menos GPU: ali, menos pixels não se notam. */
 const maxWidth = () => (matchMedia("(pointer: coarse)").matches ? 1280 : 1920);
 
-/** Desenha a pintura viva no canvas. Devolve a limpeza, ou `null` sem WebGL: a imagem parada continua por baixo. */
+/**
+ * Desenha a pintura viva no canvas. Devolve a limpeza, ou `null` sem WebGL: a imagem parada continua por baixo.
+ * Sem placa de vídeo também: desenhar no processador 30 vezes por segundo trava a página.
+ */
 export function animatePainting(canvas: HTMLCanvasElement, art: HTMLImageElement, mask: HTMLImageElement, motion: LivingMotion, onFirstFrame: () => void): (() => void) | null {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   let rest: (() => void) | null = null;
   let gone = false;
