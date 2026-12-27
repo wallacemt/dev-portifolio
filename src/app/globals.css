@@ -223,8 +223,9 @@
   background: linear-gradient(100deg, transparent 30%, #ffb86529 50%, transparent 70%) 150% 0 / 220% 100% no-repeat, #2a1546;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .visitor img[data-loading] {
-    animation: photo-loading 1.6s ease-in-out infinite;
+  /* Poucas voltas: imagem preguiçosa fora da tela nem foi pedida, e brilharia para sempre. */
+  .visitor img[data-loading]:not([data-visible="false"]) {
+    animation: photo-loading 1.6s ease-in-out 6;
   }
 }
 @keyframes photo-loading {

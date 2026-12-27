@@ -23,7 +23,7 @@ interface Air {
 /** A vista da janela. Só a versão da hora: até ela carregar, vale a janela pintada no quarto. */
 export function Landscape({ night, raining, sizes, onReady }: Air & { sizes: string; onReady?: () => void }) {
   const sky = raining ? "rain" : "clear";
-  const image = { motion: AIR[sky], alt: "", loading: "eager" as const, sizes, quality: QUALITY, onLoad: onReady };
+  const image = { motion: AIR[sky], alt: "", loading: "eager" as const, fetchPriority: "high" as const, sizes, quality: QUALITY, onLoad: onReady };
   return (
     <>
       {/* A opacidade fica na camada: na imagem e na animação, a noite contaria duas vezes. */}

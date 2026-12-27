@@ -209,10 +209,10 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
   const room = (time: keyof typeof ROOM, main: boolean) => (
     <div className={time === "night" ? `${styles.roomLayer} ${styles.night}` : styles.roomLayer}>
       {(lampOn || entered) && (
-        <Image src={ROOM[time].on} alt={main && lampOn ? texts.alt : ""} fill priority={main && lampOn} sizes={ROOM_SIZES} quality={QUALITY} className={styles.room} onLoad={onRoom} />
+        <Image src={ROOM[time].on} alt={main && lampOn ? texts.alt : ""} fill priority={main && lampOn} fetchPriority={main && lampOn ? "high" : undefined} sizes={ROOM_SIZES} quality={QUALITY} className={styles.room} onLoad={onRoom} />
       )}
       {(!lampOn || entered) && (
-        <Image src={ROOM[time].off} alt={main && !lampOn ? texts.alt : ""} fill priority={main && !lampOn} sizes={ROOM_SIZES} quality={QUALITY} className={`${styles.room} ${styles.unlit}`} data-visible={!lampOn} onLoad={onRoom} />
+        <Image src={ROOM[time].off} alt={main && !lampOn ? texts.alt : ""} fill priority={main && !lampOn} fetchPriority={main && !lampOn ? "high" : undefined} sizes={ROOM_SIZES} quality={QUALITY} className={`${styles.room} ${styles.unlit}`} data-visible={!lampOn} onLoad={onRoom} />
       )}
     </div>
   );

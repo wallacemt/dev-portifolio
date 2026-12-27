@@ -164,7 +164,7 @@ As músicas são gravações comerciais: ponha a rádio no ar em produção só 
 
 ### Imagens que se mexem
 
-`LivingImage` (`Visitor/Living/`) desenha a pintura com WebGL e move só o que a máscara marca: mar, nuvens e folhas. A máscara é um PNG do mesmo enquadramento da arte (`mascara-*.png`). Trocou a arte, refaça a máscara. Sem WebGL ou com menos movimento, fica a imagem parada.
+`LivingImage` (`Visitor/Living/`) desenha a pintura com WebGL e move só o que a máscara marca: mar, nuvens e folhas. A máscara é um PNG do mesmo enquadramento da arte (`mascara-*.png`). Trocou a arte, refaça a máscara. Sem WebGL, sem placa de vídeo ou com menos movimento, fica a imagem parada; a animação só começa depois que a página carrega.
 
 ### Vista da janela
 
