@@ -33,14 +33,17 @@ export interface RadioState {
   volume: number;
   /** O rádio está aberto em tela cheia. */
   near: boolean;
+  /** Língua em que o locutor fala: a do site, até a pessoa escolher no rádio. */
+  voice: "pt" | "en";
 }
 
 /** Volume de quem nunca mexeu no controle: música de fundo. */
 const VOLUME = 0.6;
 const VOLUME_KEY = "radio:volume";
+const VOICE_KEY = "radio:voice";
 const SAVED_KEY = "radio";
 const STUCK_MS = 8000;
-const OFF: RadioState = { on: false, signal: "tuning", track: null, talking: false, listeners: null, played: [], sea: true, volume: VOLUME, near: false };
+const OFF: RadioState = { on: false, signal: "tuning", track: null, talking: false, listeners: null, played: [], sea: true, volume: VOLUME, near: false, voice: "pt" };
 
 let state = OFF;
 let audio: HTMLAudioElement | null = null;
@@ -50,8 +53,8 @@ let raining = false;
 let nearSea = false;
 /** A janela está aberta em tela cheia: o ambiente vem para a frente e a música vira fundo. */
 let gazing = false;
-/** Idioma em que o locutor fala com este ouvinte. */
-let voice = voiceFor("pt");
+/** A pessoa escolheu a voz: a língua do site deixa de mandar nela. */
+let chosen = false;
 /** Um vídeo está tocando: a rádio espera. */
 let waiting = false;
 let level = 0;
@@ -208,7 +211,7 @@ function tune() {
   level = 0;
   heardAt = 0;
   if (music) music.gain.value = 0;
-  el.src = `${getBaseURL()}/radio/stream?lang=${voice}&t=${Date.now()}`;
+  el.src = `${getBaseURL()}/radio/stream?lang=${state.voice}&t=${Date.now()}`;
   set({ signal: "tuning" });
   el.play().catch((error: DOMException) => {
     // Só o bloqueio do navegador interessa: queda de sinal chega pelo evento de erro.
@@ -247,10 +250,24 @@ export function retune() {
 
 /** Idioma do site: o áudio reconecta só quando muda a língua do locutor. */
 export function followLanguage(language: string) {
-  const next = voiceFor(language);
-  if (next === voice) return;
-  voice = next;
+  if (!chosen) speak(voiceFor(language));
+}
+
+function speak(voice: "pt" | "en") {
+  if (voice === state.voice) return;
+  set({ voice });
   if (state.on && !waiting) tune();
+}
+
+/** Troca a voz no rádio de perto; fica lembrada nas próximas visitas. */
+export function chooseVoice(voice: "pt" | "en") {
+  chosen = true;
+  try {
+    localStorage.setItem(VOICE_KEY, voice);
+  } catch {
+    // Sem armazenamento, vale só nesta visita.
+  }
+  speak(voice);
 }
 
 /** Chega perto do rádio ou volta para a página. */
@@ -333,6 +350,12 @@ export function restoreVolume() {
   }
   setVolume(volume);
   set({ volume });
+  try {
+    const voice = localStorage.getItem(VOICE_KEY);
+    if (voice === "pt" || voice === "en") chooseVoice(voice);
+  } catch {
+    // Fica a voz do idioma do site.
+  }
 }
 
 /** Volume atual, para os vídeos começarem na mesma altura. */
