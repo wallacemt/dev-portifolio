@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { nightAmount, salvadorHour } from "../src/components/Visitor/Hero/scene-time";
+import { nightAmount, salvadorHour, sunsetAmount } from "../src/components/Visitor/Hero/scene-time";
 import { OBJECTS } from "../src/components/Visitor/Hero/scene.config";
 import { CAT_MOODS, CAT_SHEETS, catMoodOf, catReaction } from "../src/components/Visitor/Hero/cat-moods";
 import { parseWeather, CLEAR } from "../src/services/weather";
@@ -17,8 +17,13 @@ test("é noite de madrugada, dia à tarde e transição no fim da tarde", () => 
   expect(nightAmount(2)).toBe(1);
   expect(nightAmount(12)).toBe(0);
   expect(nightAmount(15)).toBe(0);
-  expect(nightAmount(17.5)).toBeGreaterThan(0);
-  expect(nightAmount(17.5)).toBeLessThan(1);
+  expect(nightAmount(17.5)).toBe(0);
+  expect(nightAmount(18.25)).toBeGreaterThan(0);
+  expect(nightAmount(18.25)).toBeLessThan(1);
+  expect(sunsetAmount(15)).toBe(0);
+  expect(sunsetAmount(17.5)).toBe(1);
+  expect(sunsetAmount(19)).toBe(0);
+  expect(sunsetAmount(5.5)).toBe(0);
   expect(nightAmount(22)).toBe(1);
 });
 
