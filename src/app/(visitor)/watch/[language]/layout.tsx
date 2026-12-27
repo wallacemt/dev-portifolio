@@ -72,7 +72,7 @@ export default async function LanguageLayout({ children, params }: Props) {
       <Daylight hour={hour} />
       <StageScroll />
       <ScrollString />
-      <RadioPlayer texts={{ ...SCENE_FALLBACK, ...hero?.scene }} />
+      <RadioPlayer language={language} texts={{ ...SCENE_FALLBACK, ...hero?.scene }} />
       <UmamiScript />
       </SharedProviders></body>
     </html>

@@ -7,7 +7,7 @@ import type { SceneTexts } from "../Hero/scene-texts";
 import { SoundButton } from "../Hero/SoundButton";
 import { Audience } from "./Audience";
 import { fullTrackUrl } from "./credit";
-import { changeVolume, comeNear, restoreVolume, resume, toggle, useRadio } from "./radio";
+import { changeVolume, comeNear, followLanguage, restoreVolume, resume, toggle, useRadio } from "./radio";
 import { FREQUENCY, STATION } from "./station";
 import { useDock } from "./use-dock";
 import "./radio.css";
@@ -23,7 +23,9 @@ type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offA
 const stepAway = () => comeNear(false);
 
 /** A rádio em todas as páginas: o tocador que acompanha a pessoa e, quando ela chega perto, o rádio em tela cheia. */
-export function RadioPlayer({ texts }: { texts: Texts }) {
+export function RadioPlayer({ texts, language }: { texts: Texts; language: string }) {
+  // Antes dos outros efeitos: ao retomar depois de recarregar, o idioma já vale.
+  useEffect(() => followLanguage(language), [language]);
   const { near } = useRadio();
   const [open, setOpen] = useState(false);
   useEffect(() => {

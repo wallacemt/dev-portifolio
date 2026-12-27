@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { getBaseURL } from "@/lib/axios";
 import { musicGain, setAmbience, setVolume, tuningStatic } from "../Hero/scene-audio";
 import { FREQUENCY, STATION, SWEEP_MS } from "./station";
-import { isLate, nextCheckMs, retryMs } from "./tuner";
+import { isLate, nextCheckMs, retryMs, voiceFor } from "./tuner";
 
 export interface Track {
   id: string;
@@ -50,6 +50,8 @@ let raining = false;
 let nearSea = false;
 /** A janela está aberta em tela cheia: o ambiente vem para a frente e a música vira fundo. */
 let gazing = false;
+/** Idioma em que o locutor fala com este ouvinte. */
+let voice = voiceFor("pt");
 /** Um vídeo está tocando: a rádio espera. */
 let waiting = false;
 let level = 0;
@@ -206,7 +208,7 @@ function tune() {
   level = 0;
   heardAt = 0;
   if (music) music.gain.value = 0;
-  el.src = `${getBaseURL()}/radio/stream?t=${Date.now()}`;
+  el.src = `${getBaseURL()}/radio/stream?lang=${voice}&t=${Date.now()}`;
   set({ signal: "tuning" });
   el.play().catch((error: DOMException) => {
     // Só o bloqueio do navegador interessa: queda de sinal chega pelo evento de erro.
@@ -241,6 +243,14 @@ export function retune() {
   search();
   tune();
   void ask();
+}
+
+/** Idioma do site: o áudio reconecta só quando muda a língua do locutor. */
+export function followLanguage(language: string) {
+  const next = voiceFor(language);
+  if (next === voice) return;
+  voice = next;
+  if (state.on && !waiting) tune();
 }
 
 /** Chega perto do rádio ou volta para a página. */
