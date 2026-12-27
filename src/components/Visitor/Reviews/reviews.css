@@ -165,6 +165,11 @@
 }
 
 /* Página com todos os recados: texto inteiro, em colunas. */
+/* A orla fica na primeira tela do mural; esticada pela lista toda, a pintura viraria um borrão. */
+.panel:has(> .wall-bar) > .backdrop-shore {
+  bottom: auto;
+  height: 100svh;
+}
 .wall-bar {
   display: flex;
   flex-wrap: wrap;

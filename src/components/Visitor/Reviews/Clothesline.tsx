@@ -14,8 +14,8 @@ import "./reviews.css";
 /** Com menos que isto, os recados cabem parados na tela. */
 const MIN_MOVING = 4;
 
-/** O varal da landing: os recados mais recentes passam pela corda; "ver todos" leva à página deles. */
-export function ReviewsSection({ reviews, meta, texts, language }: PublicReviews & { language: string }) {
+/** O varal da landing: os recados mais recentes passam pela corda; "ver todos" leva à página deles. Sem recados, é também a tela da página. */
+export function ReviewsSection({ reviews, meta, texts, language, heading = true }: PublicReviews & { language: string; heading?: boolean }) {
   const [slip, setSlip] = useState<Slip>(null);
   const [paused, setPaused] = useState(false);
   const list = useRef<HTMLUListElement>(null);
@@ -36,7 +36,7 @@ export function ReviewsSection({ reviews, meta, texts, language }: PublicReviews
 
   return (
     <>
-      <SectionHeading title={texts.title} description={reviews.length ? texts.description : texts.firstOne} />
+      {heading && <SectionHeading title={texts.title} description={reviews.length ? texts.description : texts.firstOne} />}
       <div className="clothesline act" data-live={live || undefined} style={{ "--i": 3, "--sag": `${SAG}px` } as CSSProperties}>
         <div>
           <svg aria-hidden="true" viewBox={`0 0 100 ${SAG}`} preserveAspectRatio="none" style={{ height: SAG }}>
