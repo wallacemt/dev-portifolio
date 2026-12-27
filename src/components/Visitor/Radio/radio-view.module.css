@@ -288,6 +288,25 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.volumeBox {
+  flex-shrink: 0;
+}
+.tool :global(.flag) {
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+}
+.bar .loud {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  /* Preso à direita da barra, onde quer que o botão esteja. */
+  right: 0;
+  width: min(15rem, 70vw);
+  padding: 0.1rem 0.9rem;
+  border: 1px solid #f8ead62e;
+  border-radius: 999px;
+  background: #160a2ee6;
+}
 .tool {
   display: grid;
   flex-shrink: 0;
@@ -321,6 +340,20 @@
     position: absolute;
     bottom: calc(100% + 0.6rem);
     left: 0.2rem;
+  }
+  /* Com o volume são até cinco botões: um pouco menores, para sobrar lugar ao nome da música. */
+  .bar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+  /* São até seis botões: o nome da música ganha a linha de cima. */
+  .bar p {
+    flex-basis: 100%;
+  }
+  .tool {
+    width: 44px;
+    height: 44px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
