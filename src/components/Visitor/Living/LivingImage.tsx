@@ -14,6 +14,22 @@ interface LivingImageProps extends Omit<ImageProps, "src" | "fill" | "onLoad"> {
 
 const STILL: LivingMotion = {};
 
+/** A animação é enfeite: só começa depois que a página terminou de carregar e o navegador teve uma folga. */
+function whenSettled(run: () => void): () => void {
+  let idle = 0;
+  const wait = () => {
+    // O Safari não tem `requestIdleCallback`.
+    idle = "requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 500) as unknown as number;
+  };
+  if (document.readyState === "complete") wait();
+  else addEventListener("load", wait, { once: true });
+  return () => {
+    removeEventListener("load", wait);
+    if ("cancelIdleCallback" in window) cancelIdleCallback(idle);
+    else clearTimeout(idle);
+  };
+}
+
 /**
  * Pintura que se mexe: nuvens passam, o mar ondula e as folhas balançam.
  * A imagem comum continua por baixo; sem WebGL ou com movimento reduzido, é ela que aparece.
@@ -43,14 +59,17 @@ function Animation({ picture, mask, motion, className }: { picture: React.RefObj
     if (!el || !art || !el.offsetParent || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let stop: (() => void) | null = null;
     let active = true;
-    const shape = new window.Image();
-    shape.src = mask;
-    void Promise.all([shape.decode(), art.decode()]).then(
-      () => { if (active) stop = animatePainting(el, art, shape, motion, () => setLive(true)); },
-      () => {},
-    );
+    const cancel = whenSettled(() => {
+      const shape = new window.Image();
+      shape.src = mask;
+      void Promise.all([shape.decode(), art.decode()]).then(
+        () => { if (active) stop = animatePainting(el, art, shape, motion, () => setLive(true)); },
+        () => {},
+      );
+    });
     return () => {
       active = false;
+      cancel();
       stop?.();
     };
   }, [picture, mask, motion]);

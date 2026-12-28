@@ -145,11 +145,11 @@ export interface Curtain {
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Desenha a cortina no canvas e chama `onReady` quando ela aparece. `null` sem WebGL: vale a versão em CSS
+ * Desenha a cortina no canvas e chama `onReady` quando ela aparece. `null` sem WebGL ou sem placa de vídeo: vale a versão em CSS
  * que está por baixo. Se a abertura começar antes de o desenho ficar pronto, também é a de CSS que abre.
  */
 export function raiseCurtain(canvas: HTMLCanvasElement, onReady: () => void): Curtain | null {
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   let cloth: Curtain | null = null;
   let late = false;
