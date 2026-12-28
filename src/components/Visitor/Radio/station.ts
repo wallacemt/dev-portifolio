@@ -7,6 +7,9 @@ export const STATION = {
 };
 export const FREQUENCY = `${STATION.mhz.toFixed(1)} FM`;
 
+/** A rádio é um app à parte, com API própria. */
+export const RADIO_API = process.env.NEXT_PUBLIC_RADIO_API_URL || "https://radio.wallacedev.com.br/api";
+
 /** O que o mostrador alcança. */
 export const BAND = { from: 66, to: 108 };
 /** Posição no mostrador, de 0 a 100. */

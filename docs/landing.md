@@ -142,14 +142,14 @@ A estação é a **Rádio Olavo, 71.1 FM** (frequência fictícia). Nome, frequ�
 
 **Rádio de perto** (`RadioView.tsx`): tela cheia com o rádio no beiral e a paisagem desfocada. Abre pelo rádio do hero ou pelo botão do tocador, em qualquer página. O botão da esquerda é o volume, o da direita sintoniza de novo e as teclas ligam e pausam. Parado, os controles somem e a tela do aparelho não apaga.
 
-`Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. É uma transmissão ao vivo: a API toca (`GET /radio/stream`) e todo mundo ouve a mesma música no mesmo instante. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe o som. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
+`Visitor/Radio/` toca em todas as páginas e só para quando a pessoa desliga. A rádio é um app à parte (repositório `radio-olavo-app`): o site só toca `GET /stream` da API dela (`RADIO_API`, em `Radio/station.ts`), e todo mundo ouve a mesma música no mesmo instante. Se ela não responder, o tocador se esconde. O estado vive fora do React (`radio.ts`): trocar de página ou de idioma não interrompe o som. Depois de recarregar, ela volta no primeiro clique, porque o navegador não deixa tocar antes.
 
 - **Volume:** tudo sai por um lugar só (`output`, em `Hero/scene-audio.ts`): efeitos passam por um limitador, e o controle do tocador vale para música, ambiente e efeitos. Som novo se liga a `output(ac).effects`, nunca a `ac.destination`. Use `musicGain`, não `audio.volume`, que não funciona no iPhone e no iPad. Vídeos do YouTube começam no volume do site.
-- **Músicas:** adicionar, remover e pôr no ar em `/owner/radio`. A API corta 2 minutos e nivela o volume; nada fica no repositório do site.
+- **Músicas e locutor:** geridos no admin da própria rádio (`radio.wallacedev.com.br/admin`).
 - **Lugar do tocador:** o disco se arrasta (`use-dock.ts`), cola no lado mais perto e se esconde em uma aba ao ser empurrado para fora ou pelo X. As setas do teclado também o movem. As contas ficam em `dock.ts`; a posição e o volume ficam guardados no navegador.
-- **O que está tocando** vem de `GET /radio/now`, já com o atraso da transmissão descontado; o site pergunta de novo só na troca de música. Desligar ou dar a vez a um vídeo solta a conexão, e voltar é sempre ao vivo. As contas de tempo ficam em `tuner.ts`, testadas em `tests/radio.test.js`.
+- **O que está tocando** vem de `GET /now`, já com o atraso da transmissão descontado; o site pergunta de novo só na troca de música. Desligar ou dar a vez a um vídeo solta a conexão, e voltar é sempre ao vivo. As contas de tempo ficam em `tuner.ts`, testadas em `tests/radio.test.js`.
 - **Fora do ar** (desligada no admin, sem armazém ou API caída), o tocador avisa e fica o som do ambiente. Enquanto o som estiver ligado, o site tenta de novo. Sinal perdido é outra coisa: 8 segundos parado e ele sintoniza de novo sozinho.
-- **Locutor:** entre uma música e outra o Byte fala (`talking`, em `/radio/now`). O visor mostra o nome dele e o link do YouTube Music some. As falas são da API: `docs/radio.md` de lá.
+- **Locutor:** entre uma música e outra o Byte fala (`talking`, em `/now`). O visor mostra o nome dele e o link do YouTube Music some.
 - **Ouvintes:** o número (`listeners`) aparece no visor grande, na barra do rádio de perto e no painel do tocador (`Audience.tsx`), e se atualiza a cada 20 segundos com a página à vista.
 - O áudio usa `crossOrigin` e a API precisa liberar o domínio do site no CORS: sem isso, o navegador entrega silêncio, sem erro.
 - Um vídeo tocando pausa a rádio (`use-video-yield.ts`).
@@ -172,7 +172,7 @@ Clicar na janela do hero abre a paisagem em tela cheia (`WindowView.tsx`). Dá p
 
 ### Endereços diretos
 
-`/radio`, `/janela` e `/desenhos` abrem a tela cheia de cada um, no idioma da pessoa. Há atalhos também para as outras páginas (`/projetos`, `/contato`…): a lista é `lib/short-links.ts`, testada em `tests/short-links.test.js`. As páginas usam as mesmas telas do quarto, montadas em `Visitor/Direct/`; fechar leva à landing já com a cortina aberta. No endereço da rádio, ela tenta tocar sozinha; se o navegador não deixar, toca no primeiro toque.
+`/radio`, `/janela` e `/desenhos` abrem a tela cheia de cada um, no idioma da pessoa. Há atalhos também para as outras páginas (`/projetos`, `/contato`…): a lista é `lib/short-links.ts`, testada em `tests/short-links.test.js`. As páginas usam as mesmas telas do quarto, montadas em `Visitor/Direct/`; fechar leva à landing já com a cortina aberta. A tela `/radio` tenta tocar sozinha; se o navegador não deixar, toca no primeiro toque.
 
 ### Telas de erro
 

@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { getSiteURL } from "@/lib/axios";
-import { isRadioHost } from "@/lib/radio-app";
 import { useHour } from "@/hooks/use-hour";
 import { useWeather } from "@/hooks/use-weather";
 import type { DrawingsTexts, LabeledDrawing } from "@/services/drawings";
@@ -27,13 +25,8 @@ const nothing = () => {};
 
 export function RadioScreen({ home, hour, texts }: ScreenProps & { texts: SceneTexts }) {
   const { leaving, leave } = useWayOut(home);
-  const [portfolio, setPortfolio] = useState<string>();
   useEffect(() => arrive(), []);
-  // Só o navegador sabe por qual endereço a página foi aberta sem tirá-la do cache.
-  useEffect(() => {
-    if (isRadioHost(location.host)) setPortfolio(new URL(home, getSiteURL()).href);
-  }, [home]);
-  return <RadioView texts={texts} leaving={leaving} onLeave={leave} onClosed={nothing} direct={{ hour, invite: texts.hint }} portfolio={portfolio} />;
+  return <RadioView texts={texts} leaving={leaving} onLeave={leave} onClosed={nothing} direct={{ hour, invite: texts.hint }} />;
 }
 
 export function WindowScreen({ home, hour, weather, texts }: ScreenProps & { weather: Weather; texts: SceneTexts }) {

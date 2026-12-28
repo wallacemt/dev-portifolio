@@ -35,7 +35,7 @@ const groups: NavGroup[] = [
     { title: "Interesses", url: "/owner/interests", icon: Heart },
     { title: "Fotos", url: "/owner/portraits", icon: Images },
     { title: "Avaliações", url: "/owner/reviews", icon: MessageSquareQuote },
-    { title: "Rádio", url: "/owner/radio", icon: Radio },
+    { title: "Rádio", url: "https://radio.wallacedev.com.br/admin", icon: Radio },
   ] },
   { label: "Configurações", items: [
     { title: "Perfil", url: "/owner/account", icon: User },

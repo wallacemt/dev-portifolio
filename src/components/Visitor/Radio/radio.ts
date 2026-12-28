@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { getBaseURL } from "@/lib/axios";
 import { musicGain, setAmbience, setVolume, tuningStatic } from "../Hero/scene-audio";
-import { FREQUENCY, STATION, SWEEP_MS } from "./station";
+import { FREQUENCY, RADIO_API, STATION, SWEEP_MS } from "./station";
 import { isLate, nextCheckMs, retryMs, voiceFor } from "./tuner";
 
 export interface Track {
@@ -9,7 +8,7 @@ export interface Track {
   title: string;
   artist: string;
 }
-/** Resposta de `GET /radio/now`. */
+/** Resposta de `GET /now` da rádio. */
 export type OnAir = { onAir: false } | { onAir: true; track: Track; talking?: boolean; listeners?: number; elapsed: number; endsIn: number; played: Track[] };
 
 /**
@@ -114,7 +113,7 @@ async function ask(): Promise<OnAir | null> {
   clearTimeout(check);
   let now: OnAir | null;
   try {
-    const response = await fetch(`${getBaseURL()}/radio/now`, { cache: "no-store" });
+    const response = await fetch(`${RADIO_API}/now`, { cache: "no-store" });
     if (response.ok) now = (await response.json()) as OnAir;
     else now = response.status < 500 ? { onAir: false } : null;
   } catch {
@@ -137,6 +136,15 @@ async function ask(): Promise<OnAir | null> {
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: now.track.title, artist: now.track.artist, album: `${STATION.name}, ${FREQUENCY}`, artwork: [{ src: STATION.cover, sizes: "800x800", type: "image/jpeg" }] });
   }
   return now;
+}
+
+/** A API da rádio responde? Fora do ar (`onAir: false`) conta como sim: só some quem não atende. */
+export async function reachable() {
+  try {
+    return (await fetch(`${RADIO_API}/now`, { cache: "no-store" })).status < 500;
+  } catch {
+    return false;
+  }
 }
 
 /** O sinal caiu ou a estação saiu do ar. */
@@ -211,7 +219,7 @@ function tune() {
   level = 0;
   heardAt = 0;
   if (music) music.gain.value = 0;
-  el.src = `${getBaseURL()}/radio/stream?lang=${state.voice}&t=${Date.now()}`;
+  el.src = `${RADIO_API}/stream?lang=${state.voice}&t=${Date.now()}`;
   set({ signal: "tuning" });
   el.play().catch((error: DOMException) => {
     // Só o bloqueio do navegador interessa: queda de sinal chega pelo evento de erro.

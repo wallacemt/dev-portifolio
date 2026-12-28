@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIP, getGeoLocation } from "@/lib/analytics-utils";
 import { DEFAULT_LANGUAGE, isSupportedLanguage, resolveLanguageFromCountryCode } from "@/lib/geo-language";
-import { isRadioHost, RADIO_APP_FILES } from "@/lib/radio-app";
 import { shortLink } from "@/lib/short-links";
 
 const LANGUAGE_COOKIE = "preferredLanguage";
@@ -14,12 +13,8 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get("authToken")?.value;
   const pathname = request.nextUrl.pathname;
 
-  const radioHost = isRadioHost(request.headers.get("host"));
-  if (radioHost && RADIO_APP_FILES[pathname]) return NextResponse.rewrite(new URL(RADIO_APP_FILES[pathname], request.url));
-
   // A raiz e os endereços curtos (`/radio`, `/janela`) não dizem o idioma: ele é escolhido aqui.
-  // No endereço da rádio, a raiz é a própria rádio.
-  const page = pathname === "/" ? (radioHost ? shortLink("/radio") : "") : shortLink(pathname);
+  const page = pathname === "/" ? "" : shortLink(pathname);
   let response: NextResponse;
   if (page !== null) {
     let lang: string;
@@ -89,8 +84,7 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * O favicon passa por aqui: no endereço da rádio ele é outro.
      */
-    "/((?!api|_next/static|_next/image).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };
