@@ -7,7 +7,7 @@ import type { SceneTexts } from "../Hero/scene-texts";
 import { SoundButton } from "../Hero/SoundButton";
 import { Audience } from "./Audience";
 import { fullTrackUrl } from "./credit";
-import { changeVolume, comeNear, followLanguage, restoreVolume, resume, toggle, useRadio } from "./radio";
+import { changeVolume, comeNear, followLanguage, restoreVolume, reachable, resume, toggle, useRadio } from "./radio";
 import { FREQUENCY, STATION } from "./station";
 import { useDock } from "./use-dock";
 import "./radio.css";
@@ -20,6 +20,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 
 type Texts = Pick<SceneTexts, "soundOn" | "soundOff" | "live" | "tuning" | "offAir" | "liveHint" | "listening" | "closePlayer" | "showPlayer" | "playerOptions" | "volume" | "movePlayer" | "playMusic" | "pauseMusic" | "playedTracks" | "openFull" | "fullscreen" | "radioView" | "radioClose" | "retune" | "lamp">;
 
+const RECHECK_MS = 60_000;
 const stepAway = () => comeNear(false);
 
 /** A rádio em todas as páginas: o tocador que acompanha a pessoa e, quando ela chega perto, o rádio em tela cheia. */
@@ -71,7 +72,25 @@ function Dock({ texts }: { texts: Texts }) {
     };
   }, [list]);
 
-  if (!dock) return null;
+  // Sem a API da rádio não há o que tocar: o tocador só aparece quando ela responde.
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let over = false;
+    const look = async () => {
+      const ok = await reachable();
+      if (over) return;
+      setUp(ok);
+      if (!ok) timer = setTimeout(look, RECHECK_MS);
+    };
+    void look();
+    return () => {
+      over = true;
+      clearTimeout(timer);
+    };
+  }, [on]);
+
+  if (!dock || !(up || on)) return null;
   const label = on ? texts.pauseMusic : texts.playMusic;
   const playing = on && (signal === "live" || signal === "held") && track;
   const place = { ref: root, className: "radio", "data-side": dock.side, "data-on": on, style: { "--y": dock.y } as CSSProperties };

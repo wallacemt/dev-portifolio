@@ -1,5 +1,5 @@
 "use client";
-import { ArrowsInIcon, ArrowSquareOutIcon, ArrowsOutIcon, LampIcon, PauseIcon, PlayIcon, SpeakerHighIcon, SpeakerXIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowsInIcon, ArrowsOutIcon, LampIcon, PauseIcon, PlayIcon, SpeakerHighIcon, SpeakerXIcon, XIcon } from "@phosphor-icons/react";
 import Image from "@/components/Visitor/Photo";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useFullscreen } from "@/hooks/use-fullscreen";
@@ -134,12 +134,10 @@ interface RadioViewProps {
   onClosed: () => void;
   /** Página própria: já vem aberta do servidor, com a hora de lá, e convida a ligar o rádio. */
   direct?: { hour: number; invite: string };
-  /** No app da rádio não há para onde fechar: no lugar do X, um link que abre o portfólio em outra aba. */
-  portfolio?: string;
 }
 
 /** O rádio de perto, no parapeito, com a orla desfocada atrás: para deixar tocando enquanto se faz outra coisa. */
-export function RadioView({ texts, leaving, onLeave, onClosed, direct, portfolio }: RadioViewProps) {
+export function RadioView({ texts, leaving, onLeave, onClosed, direct }: RadioViewProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { on, signal, track, talking, listeners } = useRadio();
@@ -219,7 +217,7 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct, portfolio
       data-signal={on ? signal : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        if (!portfolio) onLeave();
+        onLeave();
       }}
       onKeyDown={awake}
       onPointerMove={awake}
@@ -284,11 +282,8 @@ export function RadioView({ texts, leaving, onLeave, onClosed, direct, portfolio
             {full ? <ArrowsInIcon /> : <ArrowsOutIcon />}
           </button>
         )}
-        {portfolio ? (
-          <a className={styles.tool} href={portfolio} target="_blank" rel="noopener" aria-label="wallacedev.com.br" data-tip="wallacedev.com.br"><ArrowSquareOutIcon /></a>
-        ) : (
-          <button type="button" className={styles.tool} aria-label={texts.radioClose} data-tip={texts.radioClose} onClick={onLeave} autoFocus><XIcon /></button>
-        )}
+(
+        <button type="button" className={styles.tool} aria-label={texts.radioClose} data-tip={texts.radioClose} onClick={onLeave} autoFocus><XIcon /></button>
       </div>
     </dialog>
   );
