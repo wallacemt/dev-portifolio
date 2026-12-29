@@ -1,16 +1,13 @@
-import { DirectPage, sceneTexts } from "@/components/Visitor/Direct/DirectPage";
-import { RadioScreen } from "@/components/Visitor/Direct/screens";
-import { salvadorHour } from "@/components/Visitor/Hero/scene-time";
-import { pageMetadata } from "@/lib/seo-utils";
+import { redirect } from "next/navigation";
+import { radioPage } from "@/components/Visitor/Radio/station";
 
-export const revalidate = 60;
-export const generateMetadata = pageMetadata("radio");
+interface RadioPageProps {
+  params: Promise<{ language: string }>;
+  searchParams: Promise<{ clima?: string | string[] }>;
+}
 
-export default async function Page({ params }: { params: Promise<{ language: string }> }) {
-  const { language } = await params;
-  return (
-    <DirectPage language={language} page="radio">
-      <RadioScreen home={`/watch/${language}`} hour={salvadorHour()} texts={await sceneTexts(language)} />
-    </DirectPage>
-  );
+export default async function Page({ params, searchParams }: RadioPageProps) {
+  const [{ language }, { clima }] = await Promise.all([params, searchParams]);
+  const search = typeof clima === "string" ? new URLSearchParams({ clima }).toString() : "";
+  redirect(radioPage(language, search));
 }

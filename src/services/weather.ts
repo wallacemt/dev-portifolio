@@ -1,3 +1,5 @@
+import { RADIO_SITE } from "@/components/Visitor/Radio/station";
+
 export interface Weather {
   raining: boolean;
   /** `null` quando a consulta falha. */
@@ -7,7 +9,7 @@ export interface Weather {
 /** Sem resposta do serviço, o céu fica limpo: chuva só aparece com confirmação. */
 export const CLEAR: Weather = { raining: false, temperature: null };
 
-const URL =
+const OPEN_METEO_URL =
   "https://api.open-meteo.com/v1/forecast?latitude=-12.97&longitude=-38.51&current=temperature_2m,precipitation,weather_code&timezone=America%2FBahia";
 
 /** Códigos WMO de garoa, chuva, pancadas e trovoada. */
@@ -26,7 +28,18 @@ export function parseWeather(data: unknown): Weather {
 /** Tempo real em Salvador (Open-Meteo, CC BY 4.0), consultado pelo servidor no máximo a cada 10 minutos. */
 export async function getWeather(): Promise<Weather> {
   try {
-    const response = await fetch(URL, { next: { revalidate: 600 }, signal: AbortSignal.timeout(2500) });
+    const response = await fetch(new URL("/weather", RADIO_SITE), { next: { revalidate: 60 }, signal: AbortSignal.timeout(1800) });
+    if (response.ok) {
+      const weather = (await response.json()) as Partial<Weather> | null;
+      if (weather && typeof weather.raining === "boolean" && typeof weather.temperature === "number") {
+        return { raining: weather.raining, temperature: weather.temperature };
+      }
+    }
+  } catch {
+    // Consulta direta quando o serviço da rádio estiver indisponível.
+  }
+  try {
+    const response = await fetch(OPEN_METEO_URL, { next: { revalidate: 600 }, signal: AbortSignal.timeout(2500) });
     return response.ok ? parseWeather(await response.json()) : CLEAR;
   } catch {
     return CLEAR;

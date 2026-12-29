@@ -24,7 +24,7 @@ export async function Hero({ owner, language }: { owner: OwnerResponse; language
   const openTo = availability?.openTo?.map((kind) => texts?.openTo[kind]).filter(Boolean).join(", ");
 
   return (
-    <HeroScene texts={{ ...SCENE_FALLBACK, ...texts?.scene }} initialHour={salvadorHour()} initialWeather={weather} name={owner.name} drawings={drawings.map(({ image }) => image)} project={latestProject(projects[0]?.project)}>
+    <HeroScene language={language} texts={{ ...SCENE_FALLBACK, ...texts?.scene }} initialHour={salvadorHour()} initialWeather={weather} name={owner.name} drawings={drawings.map(({ image }) => image)} project={latestProject(projects[0]?.project)}>
       <div className={styles.copy}>
         <h1 className="font-principal">
           {/* Cada palavra recebe a sua, vinda da cortina de abertura. */}

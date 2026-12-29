@@ -7,8 +7,18 @@ export const STATION = {
 };
 export const FREQUENCY = `${STATION.mhz.toFixed(1)} FM`;
 
+export const RADIO_SITE = "https://radio.wallacedev.com.br";
+
+export function radioPage(language: string, search = "") {
+  const url = new URL("/", RADIO_SITE);
+  url.searchParams.set("lang", language.split("-")[0]);
+  const weather = new URLSearchParams(search).get("clima");
+  if (weather === "chuva" || weather === "limpo") url.searchParams.set("clima", weather);
+  return url.href;
+}
+
 /** A rádio é um app à parte, com API própria. */
-export const RADIO_API = process.env.NEXT_PUBLIC_RADIO_API_URL || "https://radio.wallacedev.com.br/api";
+export const RADIO_API = process.env.NEXT_PUBLIC_RADIO_API_URL || `${RADIO_SITE}/api`;
 
 /** O que o mostrador alcança. */
 export const BAND = { from: 66, to: 108 };
