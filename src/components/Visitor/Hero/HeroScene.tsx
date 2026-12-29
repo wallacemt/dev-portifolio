@@ -9,8 +9,9 @@ import { WindowCat } from "./Cat";
 import { DISPLAY, EASEL_SHEET, KNOB, OBJECTS, ROOM, SCORE_SHEET, SCREEN_SHEET, WINDOW, lay, place, type SceneObject } from "./scene.config";
 import { DRAWINGS_PROFILE } from "@/services/drawings";
 import type { LatestProject } from "./latest-project";
+import { radioPage } from "../Radio/station";
 import { RadioDisplay } from "../Radio/RadioDisplay";
-import { comeNear, setSea, start, toggle, useRadio } from "../Radio/radio";
+import { setSea, toggle, useRadio } from "../Radio/radio";
 import { curtainOpened, openCurtain } from "./curtain-state";
 import { DeskClock } from "./DeskClock";
 import { Flank, Landscape, Outside } from "./Landscape";
@@ -40,6 +41,7 @@ const paper = lay(SCORE_SHEET);
 interface HeroSceneProps {
   texts: SceneTexts;
   initialHour: number;
+  language: string;
   initialWeather: Weather;
   /** Assinatura da cortina de abertura. */
   name: string;
@@ -50,7 +52,7 @@ interface HeroSceneProps {
   children: ReactNode;
 }
 
-export function HeroScene({ texts, initialHour, initialWeather, name, drawings, project, children }: HeroSceneProps) {
+export function HeroScene({ texts, initialHour, language, initialWeather, name, drawings, project, children }: HeroSceneProps) {
   const root = useRef<HTMLElement>(null);
   useAway(root);
   const knob = useRef<HTMLSpanElement>(null);
@@ -59,7 +61,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
   const [returning] = useState(curtainOpened);
   const [entered, setEntered] = useState(false);
   const [curtain, setCurtain] = useState(!returning);
-  const { on: sound, near } = useRadio();
+  const { on: sound } = useRadio();
   const { write, ...score } = useScore();
   const [lamp, setLamp] = useState<boolean | null>(null);
   const [drawing, setDrawing] = useState(0);
@@ -157,22 +159,7 @@ export function HeroScene({ texts, initialHour, initialWeather, name, drawings, 
     pane.current?.focus({ preventScroll: true });
   }, []);
 
-  /** Chegar perto do rádio já o liga. A tela dele abre no meio do caminho. */
-  const listen = (event: React.MouseEvent) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    if (!sound) void start();
-    walkTo(box, Math.min(innerWidth / box.width, innerHeight / box.height) * 0.66);
-    setTimeout(() => comeNear(true), approach.current ? 420 : 0);
-  };
-  const wasNear = useRef(false);
-  useEffect(() => {
-    if (wasNear.current && !near && approach.current) {
-      stepBack();
-      void approach.current.finished.then((move) => move.cancel(), () => {});
-      approach.current = null;
-    }
-    wasNear.current = near;
-  }, [near, stepBack]);
+  const listen = () => location.assign(radioPage(language, location.search));
 
   const actions: Partial<Record<SceneObject["id"], (event: React.MouseEvent) => void>> = {
     radio: listen,

@@ -11,8 +11,7 @@ import { clockOf, nightAmount, sunsetAmount } from "../Hero/scene-time";
 import { WindowView } from "../Hero/WindowView";
 import { DrawingDialog } from "../Landing/_components/drawing-dialog";
 import { DayNight } from "../Living/DayNight";
-import { arrive, onFirstTouch, setSea } from "../Radio/radio";
-import { RadioView } from "../Radio/RadioView";
+import { onFirstTouch, setSea } from "../Radio/radio";
 import { useWayOut } from "./use-way-out";
 
 interface ScreenProps {
@@ -22,12 +21,6 @@ interface ScreenProps {
   hour: number;
 }
 const nothing = () => {};
-
-export function RadioScreen({ home, hour, texts }: ScreenProps & { texts: SceneTexts }) {
-  const { leaving, leave } = useWayOut(home);
-  useEffect(() => arrive(), []);
-  return <RadioView texts={texts} leaving={leaving} onLeave={leave} onClosed={nothing} direct={{ hour, invite: texts.hint }} />;
-}
 
 export function WindowScreen({ home, hour, weather, texts }: ScreenProps & { weather: Weather; texts: SceneTexts }) {
   const { leave } = useWayOut(home);
