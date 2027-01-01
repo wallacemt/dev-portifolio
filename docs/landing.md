@@ -192,7 +192,7 @@ Ficam em `scene-time.ts`: o pôr do sol entra das 16h15 às 17h (`sunsetAmount`)
 
 ### Clima
 
-A chuva só aparece quando chove de verdade em Salvador. `src/services/weather.ts` consulta a Open-Meteo (sem chave, guardada por 10 minutos) e `/api/weather` confirma no navegador. Se a consulta falhar, o céu fica limpo. O clima muda a paisagem, o som, o relógio digital da janela (`DeskClock.tsx`) e a rua do contato.
+A chuva só aparece quando chove de verdade em Salvador. `src/services/weather.ts` pergunta à rádio (`/weather`), para os dois sites mostrarem o mesmo céu, e usa a Open-Meteo (sem chave) se ela não responder; a página aberta confere em `/api/weather` a cada 2 minutos e ao voltar para a aba. Se a consulta falhar, o céu fica limpo. O clima muda a paisagem, o som, o relógio digital da janela (`DeskClock.tsx`) e a rua do contato.
 
 Para conferir, abra `/watch/pt?clima=chuva` ou `?clima=limpo`; combina com a hora: `?hora=23&clima=chuva`.
 
