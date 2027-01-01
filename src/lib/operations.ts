@@ -41,9 +41,14 @@ export const sortBySituation = <T extends { status: Situation; title: string }>(
 const matches = (status: Situation, filter: SituationFilter) =>
   filter === "all" || (filter === "problem" ? status === "offline" || status === "degraded" : status === filter);
 
+// Em laço, sem função interna: o minificador do Next embutia a antiga `count` e deixava `items` sem renomear,
+// e a Central caía em produção com "items is not defined". Só o build mostra; o teste roda o código sem minificar.
 export function countSituations(items: readonly { status: Situation }[]): Record<SituationFilter, number> {
-  const count = (filter: SituationFilter) => items.filter(({ status }) => matches(status, filter)).length;
-  return { all: count("all"), problem: count("problem"), unknown: count("unknown"), online: count("online") };
+  const totals = { all: 0, problem: 0, unknown: 0, online: 0 };
+  for (const { status } of items) {
+    for (const { value } of FILTERS) if (matches(status, value)) totals[value]++;
+  }
+  return totals;
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
