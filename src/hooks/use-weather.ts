@@ -2,19 +2,42 @@
 import { useEffect, useState } from "react";
 import type { Weather } from "@/services/weather";
 
-let request: Promise<Weather | null> | null = null;
+/** De quanto em quanto tempo a página aberta confere o céu de novo. */
+const REFRESH_MS = 2 * 60_000;
+/** Componentes montados juntos dividem o mesmo pedido. */
+const SHARE_MS = 10_000;
 
-/** Começa com o tempo do servidor e confirma no navegador. `?clima=chuva` ou `?clima=limpo` força o estado. */
+let request: Promise<Weather | null> | null = null;
+let askedAt = 0;
+
+function latestWeather() {
+  if (!request || Date.now() - askedAt > SHARE_MS) {
+    askedAt = Date.now();
+    request = fetch("/api/weather")
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null);
+  }
+  return request;
+}
+
+/** Começa com o tempo do servidor e o mantém em dia. `?clima=chuva` ou `?clima=limpo` força o estado. */
 export function useWeather(initial: Weather): Weather {
   const [weather, setWeather] = useState(initial);
   useEffect(() => {
     const forced = new URLSearchParams(location.search).get("clima");
     if (forced) return setWeather((current) => ({ ...current, raining: forced === "chuva" }));
     let active = true;
-    request ??= fetch("/api/weather").then((response) => (response.ok ? response.json() : null)).catch(() => null);
-    void request.then((latest) => active && latest && setWeather(latest));
+    const update = () => {
+      if (document.hidden) return;
+      void latestWeather().then((latest) => active && latest && setWeather(latest));
+    };
+    update();
+    const timer = setInterval(update, REFRESH_MS);
+    document.addEventListener("visibilitychange", update);
     return () => {
       active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
     };
   }, []);
   return weather;
