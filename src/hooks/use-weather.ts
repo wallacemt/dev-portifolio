@@ -29,7 +29,9 @@ export function useWeather(initial: Weather): Weather {
     let active = true;
     const update = () => {
       if (document.hidden) return;
-      void latestWeather().then((latest) => active && latest && setWeather(latest));
+      const asked = latestWeather();
+      // Uma resposta atrasada não passa por cima da leitura de um pedido mais novo.
+      void asked.then((latest) => active && asked === request && latest && setWeather(latest));
     };
     update();
     const timer = setInterval(update, REFRESH_MS);
