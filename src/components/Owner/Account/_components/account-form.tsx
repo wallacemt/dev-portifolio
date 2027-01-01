@@ -1,53 +1,97 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { type AccountFormData, accountSchema, accountToForm, accountToPayload } from "@/lib/validations/owner";
+import { accountSchema, accountToForm, accountToPayload, passwordSchema, type AccountFormData, type PasswordFormData } from "@/lib/validations/owner";
 import { updateOwner } from "@/services/ownerApi";
 import type { OwnerResponse } from "@/types/owner";
 import { FormSection, UploadField, useOwnerForm } from "../../form-dialog";
-import { Field, IconButton, SaveBar } from "../../owner-kit";
+import { Field, IconButton } from "../../owner-kit";
+import { ProfileDialog } from "./profile-dialog";
+import { ProfileValue, type ProfileEditorProps } from "./profile-section";
 
-export function AccountForm({ owner, onUpdate }: { owner: OwnerResponse; onUpdate: () => Promise<void> }) {
-  const [showPassword, setShowPassword] = useState(false);
+const fields = {
+  name: { label: "Nome", hint: "Aparece no topo e no rodapé do site e nos e-mails." },
+  avatar: { label: "Foto", hint: "Usada só nos dados para buscadores." },
+  occupation: { label: "Ocupação", hint: "Aparece no rodapé, nos dados para buscadores e no topo quando não há frase." },
+  about: { label: "Sobre", hint: "Aparece na seção Sobre." },
+  cvLinkPT: { label: "Currículo em português", hint: "Aparece no topo, em Experiência, no rodapé e nos e-mails." },
+  cvLinkEN: { label: "Currículo em inglês", hint: "Aparece no topo, em Experiência, no rodapé e nos e-mails." },
+  email: { label: "E-mail", hint: "É o login do painel e recebe os avisos." },
+};
+
+export function AccountRead({ owner }: { owner: OwnerResponse }) {
+  return (
+    <dl className="owner-entry-list grid gap-5 sm:grid-cols-2">
+      <ProfileValue {...fields.name}>{owner.name}</ProfileValue>
+      <ProfileValue {...fields.occupation}>{owner.occupation}</ProfileValue>
+      <ProfileValue {...fields.avatar}>
+        {owner.avatar && <Image src={owner.avatar} alt="Foto do perfil" width={72} height={72} unoptimized className="size-[4.5rem] rounded-lg object-cover" />}
+      </ProfileValue>
+      <ProfileValue {...fields.email}>{owner.email}</ProfileValue>
+      <div className="sm:col-span-2"><ProfileValue {...fields.about}>{owner.about}</ProfileValue></div>
+      <ProfileValue {...fields.cvLinkPT}>{owner.cvLinkPT}</ProfileValue>
+      <ProfileValue {...fields.cvLinkEN}>{owner.cvLinkEN}</ProfileValue>
+    </dl>
+  );
+}
+
+export function AccountForm({ owner, onClose, onUpdate }: ProfileEditorProps & {
+  owner: OwnerResponse; onUpdate: (owner: OwnerResponse) => void;
+}) {
+  const original = accountToForm(owner);
   const form = useOwnerForm<AccountFormData>({
     schema: accountSchema,
-    defaultValues: accountToForm(owner),
-    save: async (data) => { await updateOwner(accountToPayload(data)); form.reset({ ...data, password: "" }); },
-    onDone: async () => { toast.success("Perfil atualizado"); await onUpdate(); },
+    defaultValues: original,
+    save: async (data) => {
+      const changes = accountToPayload(data, original);
+      if (Object.keys(changes).length) await updateOwner(changes);
+      onUpdate({ ...owner, ...changes });
+    },
+    onDone: () => { toast.success("Perfil atualizado"); onClose(); },
   });
   const { register, values, set, error } = form;
   return (
-    <Card className="max-w-4xl bg-roxo600">
-      <CardContent>
-        <form noValidate onSubmit={form.submit} className="space-y-8">
-          <FormSection title="Sobre você" hint="Escreva em português; a tradução é automática.">
-            <UploadField label="Foto" folder="avatar" value={values.avatar ? [values.avatar] : []} onChange={([url = ""]) => set("avatar", url)} error={error("avatar")} />
-            <div className="space-y-4">
-              <Field label="Nome *" error={error("name")}><Input {...register("name")} /></Field>
-              <Field label="Ocupação *" error={error("occupation")}><Input {...register("occupation")} /></Field>
-              <Field label="Data de nascimento *" error={error("birthDate")}><Input type="date" {...register("birthDate")} /></Field>
-            </div>
-            <Field className="sm:col-span-2" label="Sobre *" hint={`${values.about.length}/500`} error={error("about")}><Textarea rows={5} {...register("about")} /></Field>
-          </FormSection>
-          <FormSection title="Currículos" hint="Em branco, o botão some do portfólio.">
-            <Field label="Em português" error={error("cvLinkPT")}><Input type="url" placeholder="https://" {...register("cvLinkPT")} /></Field>
-            <Field label="Em inglês" error={error("cvLinkEN")}><Input type="url" placeholder="https://" {...register("cvLinkEN")} /></Field>
-          </FormSection>
-          <FormSection title="Acesso ao painel">
-            <Field label="E-mail *" error={error("email")}><Input type="email" autoComplete="username" {...register("email")} /></Field>
-            <div className="flex items-start gap-2">
-              <Field className="flex-1" label="Nova senha" hint="Em branco mantém a atual" error={error("password")}><Input type={showPassword ? "text" : "password"} autoComplete="new-password" {...register("password")} /></Field>
-              <IconButton type="button" variant="outline" className="mt-6.5" label={showPassword ? "Esconder senha" : "Mostrar senha"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff /> : <Eye />}</IconButton>
-            </div>
-          </FormSection>
-          <SaveBar dirty={form.dirty} pending={form.pending} onDiscard={() => form.reset()}>Salvar perfil</SaveBar>
-        </form>
-      </CardContent>
-    </Card>
+    <ProfileDialog title="Editar dados pessoais" description="Escreva em português. A tradução é automática." dirty={form.dirty} pending={form.pending} onSubmit={form.submit} onClose={onClose}>
+      <FormSection title="Sobre você">
+        <Field {...fields.name} error={error("name")}><Input {...register("name")} /></Field>
+        <Field {...fields.occupation} error={error("occupation")}><Input {...register("occupation")} /></Field>
+        <UploadField {...fields.avatar} folder="avatar" value={values.avatar ? [values.avatar] : []} onChange={([url = ""]) => set("avatar", url)} error={error("avatar")} />
+        <Field className="sm:col-span-2" {...fields.about} hint={`${fields.about.hint} ${values.about.length}/500`} error={error("about")}>
+          <Textarea rows={5} {...register("about")} />
+        </Field>
+      </FormSection>
+      <FormSection title="Currículos">
+        <Field {...fields.cvLinkPT} error={error("cvLinkPT")}><Input type="url" {...register("cvLinkPT")} /></Field>
+        <Field {...fields.cvLinkEN} error={error("cvLinkEN")}><Input type="url" {...register("cvLinkEN")} /></Field>
+      </FormSection>
+      <Field {...fields.email} error={error("email")}><Input type="email" autoComplete="username" {...register("email")} /></Field>
+    </ProfileDialog>
+  );
+}
+
+export function PasswordForm({ onClose }: ProfileEditorProps) {
+  const [visible, setVisible] = useState(false);
+  const form = useOwnerForm<PasswordFormData>({
+    schema: passwordSchema,
+    defaultValues: { password: "" },
+    save: (data) => updateOwner(data),
+    onDone: () => { toast.success("Senha atualizada"); onClose(); },
+  });
+  return (
+    <ProfileDialog title="Trocar senha" description="A senha dá acesso ao painel." dirty={form.dirty} pending={form.pending} onSubmit={form.submit} onClose={onClose}>
+      <div className="flex items-start gap-2">
+        <Field className="min-w-0 flex-1" label="Nova senha" hint="Use de 8 a 50 caracteres." error={form.error("password")}>
+          <Input type={visible ? "text" : "password"} autoComplete="new-password" {...form.register("password")} />
+        </Field>
+        <IconButton type="button" variant="outline" className="mt-5.5" label={visible ? "Esconder senha" : "Mostrar senha"} onClick={() => setVisible(!visible)}>
+          {visible ? <EyeOff /> : <Eye />}
+        </IconButton>
+      </div>
+    </ProfileDialog>
   );
 }

@@ -1,6 +1,4 @@
 import { ProjectsPageCRUD } from "@/components/Owner/Projects/Projects";
-import { Suspense } from "react";
-import { ProjectsSkeleton } from "@/components/Owner/Projects/_components/project-skeleton";
 
 interface OwnerProjectCRUDProps {
   searchParams: Promise<{
@@ -14,9 +12,5 @@ export default async function OwnerProjectsPage({ searchParams }: OwnerProjectCR
   const state = params.state || "all";
   const id = params.id;
 
-  return (
-    <Suspense fallback={<ProjectsSkeleton />}>
-      <ProjectsPageCRUD state={Promise.resolve({ state, id })} />
-    </Suspense>
-  );
+  return <ProjectsPageCRUD state={Promise.resolve({ state, id })} />;
 }

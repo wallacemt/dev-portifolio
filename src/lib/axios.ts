@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { cookieUtils } from "./cookies";
+import { ownerNext } from "./owner-next";
 
 export function getBaseURL() {
   if (typeof window === "undefined") {
@@ -48,6 +49,16 @@ API.interceptors.response.use(
     return response;
   },
   async (error) => {
+    if (typeof window !== "undefined" && error.response?.status === 401) {
+      const token = cookieUtils.getAuthToken();
+      const { pathname, search, hash } = window.location;
+      const next = ownerNext(pathname + search + hash);
+      if (next && token && error.config?.headers?.get("Authorization") === `Bearer ${token}`) {
+        cookieUtils.removeAuthToken();
+        delete API.defaults.headers.common.Authorization;
+        window.location.replace("/owner/auth?" + new URLSearchParams({ next }));
+      }
+    }
     if (error.code === "ECONNABORTED" && error.config && !error.config.__isRetryRequest) {
       error.config.__isRetryRequest = true;
       return API(error.config);
@@ -65,10 +76,13 @@ export const setupAuth = async () => {
       throw new Error(`Erro ao obter token de autenticação no servidor: ${error}`);
     }
   }
-  if (token) {
-    API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-  } else {
-    delete API.defaults.headers.common["Authorization"];
+  // No servidor, API.defaults vale para todas as requisições: lá o token vai no cabeçalho de cada pedido.
+  if (typeof window !== "undefined") {
+    if (token) {
+      API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    } else {
+      delete API.defaults.headers.common["Authorization"];
+    }
   }
 
   if (!token) {

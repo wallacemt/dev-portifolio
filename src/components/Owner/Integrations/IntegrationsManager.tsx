@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Check, KeyRound, Plug, Trash2, X } from "lucide-react";
+import { Check, KeyRound, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { errorMessage } from "@/services/ownerRequest";
 import { CopyBlock } from "../copy-block";
 import { ConfirmDialog, EmptyState, Field, LoadError, OwnerPage, SubmitButton, selectClass } from "../owner-kit";
 import { useLoad } from "../use-load";
+import { AiModelConfig, useModelConfig } from "./_components/ai-model-config";
 
 const SCOPES: Record<McpScope, string> = { read: "Só leitura", write: "Leitura e escrita" };
 const CAN = [
@@ -106,14 +107,21 @@ function TokenRow({ token, onRevoke }: { token: McpToken; onRevoke: () => void }
 }
 
 export function IntegrationsManager() {
-  const { data: tokens, error, loading, reload } = useLoad(getMcpTokens);
+  const { data: tokens, error, loading, refreshing, updatedAt, reload } = useLoad(getMcpTokens);
+  const model = useModelConfig();
   const [created, setCreated] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<McpToken | null>(null);
 
   return (
-    <OwnerPage title="Integração com IA" icon={<Plug className="size-6" />} description="Conecte um modelo de IA ao portfólio pelo protocolo MCP.">
+    <OwnerPage
+      title="Integrações" description="Escolha o modelo usado pelo portfólio e conecte ferramentas de IA pelo protocolo MCP."
+      onRefresh={() => Promise.all([reload(), model.reload()])} refreshing={refreshing || model.refreshing}
+      updatedAt={updatedAt !== null && model.updatedAt !== null ? Math.min(updatedAt, model.updatedAt) : null}
+      help={<p>O modelo escolhido faz as funções de IA da API, como as traduções; os tokens ligam ferramentas de IA ao painel. Nada desta tela aparece no site.</p>}
+    >
       <div className="space-y-6">
-        <Card className="bg-roxo600">
+        <AiModelConfig load={model} />
+        <Card className="owner-vidro">
           <CardHeader><CardTitle>Tokens de acesso</CardTitle><CardDescription>Use um token para cada cliente; assim dá para revogar um sem afetar os outros.</CardDescription></CardHeader>
           <CardContent className="space-y-5">
             <CreateToken onCreated={(value) => { setCreated(value); reload(); }} />
@@ -124,19 +132,19 @@ export function IntegrationsManager() {
                 <Button variant="outline" size="sm" onClick={() => setCreated(null)}><Check />Já copiei</Button>
               </div>
             )}
-            {error && <LoadError message={error} onRetry={reload} />}
+            {error && <LoadError full={!tokens && !model.error} message={error} onRetry={reload} />}
             {!tokens && loading && <Skeleton className="h-16 w-full" />}
-            {tokens?.length === 0 && <EmptyState icon={<KeyRound />} title="Nenhum token criado" />}
+            {tokens?.length === 0 && <EmptyState figure="vazio" title="Nenhum token criado" />}
             {!!tokens?.length && <ul className="divide-y divide-white/10">{tokens.map((token) => <TokenRow key={token.id} token={token} onRevoke={() => setRevoking(token)} />)}</ul>}
           </CardContent>
         </Card>
 
-        <Card className="bg-roxo600">
+        <Card className="owner-vidro">
           <CardHeader><CardTitle>Como conectar</CardTitle><CardDescription>{created ? "Já com o token que você acabou de criar." : `Troque ${TOKEN_PLACEHOLDER} pelo token criado acima.`}</CardDescription></CardHeader>
           <CardContent><ConnectionGuide token={created ?? TOKEN_PLACEHOLDER} /></CardContent>
         </Card>
 
-        <Card className="bg-roxo600">
+        <Card className="owner-vidro">
           <CardHeader><CardTitle>O que o modelo pode fazer</CardTitle></CardHeader>
           <CardContent className="grid gap-6 text-sm md:grid-cols-2">
             <div><h3 className="mb-2 font-medium">Pode</h3><ul className="space-y-2">{CAN.map((text) => <li key={text} className="flex gap-2"><Check className="size-4 shrink-0 translate-y-0.5 text-green-400" />{text}</li>)}</ul></div>

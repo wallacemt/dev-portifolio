@@ -1,6 +1,3 @@
-
-import { Suspense } from "react";
-import { ProjectsSkeleton } from "@/components/Owner/Projects/_components/project-skeleton";
 import { EducationPageCRUD } from "@/components/Owner/Education/Education";
 
 interface EducationCRUDProps {
@@ -15,9 +12,5 @@ export default async function OwnerEducationPage({ searchParams }: EducationCRUD
   const state = params.state || "all";
   const id = params.id;
 
-  return (
-    <Suspense fallback={<ProjectsSkeleton />}>
-      <EducationPageCRUD state={Promise.resolve({ state, id })} />
-    </Suspense>
-  );
+  return <EducationPageCRUD state={Promise.resolve({ state, id })} />;
 }

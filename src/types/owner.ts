@@ -28,12 +28,10 @@ export interface OwnerAvailability {
 
 /** `null` limpa o campo no backend; ausente mantém o valor. */
 export interface OwnerHeroUpdate {
-  tagline: string | null;
-  manifesto: string | null;
-  responseTimeHours: number;
-  availability: OwnerAvailability;
-  heroHighlight: { before: string; after: string; projectId: string | null } | null;
-  heroHighlightCaption: string | null;
+  tagline?: string | null;
+  manifesto?: string | null;
+  responseTimeHours?: number;
+  availability?: OwnerAvailability;
 }
 export interface OwnerDataRequest {
   name: string;

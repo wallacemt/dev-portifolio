@@ -6,7 +6,9 @@ import type { HeroTexts } from "../Hero/scene-texts";
 import type { LeadService } from "./LeadForm";
 
 export const priceRange = ({ min, max, currency }: Services["price"], language: string) => {
-  const money = (value: number) => `${currency} ${value.toLocaleString(htmlLang(language))}`;
+  // A API manda o real como "R$", que o Intl não aceita como código.
+  const format = new Intl.NumberFormat(htmlLang(language), { style: "currency", currency: currency === "R$" ? "BRL" : currency, maximumFractionDigits: 0 });
+  const money = (value: number) => format.format(value);
   return `${money(min)} – ${money(max)}`;
 };
 

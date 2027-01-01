@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit, SmartphoneCharging, Trash2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { matchOption } from "@/lib/validations/shared";
@@ -8,13 +8,19 @@ import { deleteSkill } from "@/services/skillsApi";
 import { SKILL_TYPES, STACKS, type Skill } from "@/types/skills";
 import { ActionsMenu, EntityCard, EntityList } from "../entity-list";
 import { OwnerPage } from "../owner-kit";
+import { useOwnerList } from "../use-owner-list";
 import { SkillForm } from "./_components/skill-form";
 
 export function SkillsManager({ initial }: { initial: Skill | "new" | null }) {
+  const list = useOwnerList<Skill>("skills");
   return (
-    <OwnerPage title="Habilidades" icon={<SmartphoneCharging className="size-6" />} description="Tecnologias e o que você domina em cada uma.">
+    <OwnerPage
+      title="Habilidades" description="Tecnologias e o que você domina em cada uma."
+      onRefresh={list.refresh} refreshing={list.loading} updatedAt={list.updatedAt}
+      help={<p>Aparecem na página Skills do site. Os destaques da landing são contados pelas tecnologias dos projetos, não por este cadastro.</p>}
+    >
       <EntityList<Skill>
-        collection="skills" newLabel="Nova habilidade" noun="habilidade" path="/owner/skills" initial={initial} onDelete={deleteSkill}
+        list={list} collection="skills" newLabel="Nova habilidade" noun="habilidade" path="/owner/skills" initial={initial} onDelete={deleteSkill}
         renderForm={(props) => <SkillForm {...props} />}
         renderCard={(skill, { view, onEdit, onDelete }) => (
           <EntityCard

@@ -1,36 +1,27 @@
 
 import { DashboardContent } from "./_components/dashboard-content";
-import { analyticsSummary, analyticsRealTime } from "@/services/analytics";
+import { ANALYTICS_OFF, analyticsSummary, analyticsRealTime } from "@/services/analytics";
 import { AnalyticsSummaryResponse, AnalyticsRealTimeResponse } from "@/types/analytics";
 
 interface DashboardData {
   summary: AnalyticsSummaryResponse | null;
   realTime: AnalyticsRealTimeResponse | null;
   error: string | null;
+  configured: boolean;
 }
 
 export async function Dashboard() {
-  let data: DashboardData = {
-    summary: null,
-    realTime: null,
-    error: null,
-  };
+  const data: DashboardData = { summary: null, realTime: null, error: null, configured: true };
   try {
-    const [summaryData, realTimeData] = await Promise.all([analyticsSummary(), analyticsRealTime()]);
-
-    data = {
-      summary: summaryData,
-      realTime: realTimeData,
-      error: null,
-    };
+    [data.summary, data.realTime] = await Promise.all([analyticsSummary(), analyticsRealTime()]);
   } catch (error) {
-    console.error("Error loading dashboard data:", error);
-    data.error = error instanceof Error ? error.message : "Erro ao carregar dados";
+    if (error instanceof Error && error.message === ANALYTICS_OFF) data.configured = false;
+    else {
+      console.error("Error loading dashboard data:", error);
+      data.error = error instanceof Error ? error.message : "Erro ao carregar dados";
+    }
   }
 
-  return (
-    <>
-      <DashboardContent initialData={data} />
-    </>
-  );
+  // A chave remonta a tela quando a configuração muda entre duas leituras.
+  return <DashboardContent key={String(data.configured)} initialData={data} />;
 }

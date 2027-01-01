@@ -5,7 +5,7 @@ import { useState } from "react";
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Edit, GripVertical, Images, Plus, Trash2 } from "lucide-react";
+import { Edit, GripVertical, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +14,7 @@ import { errorMessage } from "@/services/ownerRequest";
 import { deletePortrait, getOwnerPortraits, reorderPortraits } from "@/services/portraitsApi";
 import type { OwnerPortrait } from "@/types/portrait";
 import { sortableTexts } from "../dnd-texts";
-import { ConfirmDialog, IconButton, LoadError, OwnerPage } from "../owner-kit";
+import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { PortraitForm } from "./portrait-form";
 
@@ -26,7 +26,7 @@ function PhotoCard({ photo, position, only, onEdit, onDelete }: { photo: OwnerPo
   return (
     <li
       ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("overflow-hidden rounded-lg border border-white/10 bg-roxo600", isDragging && "relative z-10 border-role-action shadow-lg")}
+      className={cn("overflow-hidden rounded-lg border border-white/10 owner-vidro", isDragging && "relative z-10 border-role-action shadow-lg")}
     >
       <div className="relative aspect-4/5 bg-black/30">
         <Image src={photo.preview} alt={photo.alt} fill unoptimized={!photo.preview.startsWith("/")} sizes="(min-width: 1280px) 16rem, 45vw" className="object-cover" />
@@ -46,7 +46,7 @@ function PhotoCard({ photo, position, only, onEdit, onDelete }: { photo: OwnerPo
 }
 
 export function PortraitsManager() {
-  const { data, setData, error, loading, reload } = useLoad(getOwnerPortraits);
+  const { data, setData, error, loading, refreshing, updatedAt, reload } = useLoad(getOwnerPortraits);
   const [editing, setEditing] = useState<OwnerPortrait | "new" | null>(null);
   const [deleting, setDeleting] = useState<OwnerPortrait | null>(null);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -66,11 +66,14 @@ export function PortraitsManager() {
   const full = (data?.length ?? 0) >= MAX_PHOTOS;
   return (
     <OwnerPage
-      title="Fotos" icon={<Images className="size-6" />} description="As fotos de “Metade código, metade música”. Arraste para ordenar; a primeira abre a seção."
+      title="Fotos" description="As fotos de “Metade código, metade música”. Arraste para ordenar; a primeira abre a seção."
+      onRefresh={reload} refreshing={refreshing} updatedAt={updatedAt}
+      help={<p>Aparecem na landing, na seção “Metade código, metade música”. Arraste para ordenar; a primeira abre a seção, e a última que restar não pode ser apagada.</p>}
       actions={<Button variant="primary" disabled={!data || full} title={full ? `O limite é de ${MAX_PHOTOS} fotos` : undefined} onClick={() => setEditing("new")}><Plus />Nova foto</Button>}
     >
-      {error && <LoadError message={error} onRetry={reload} />}
+      {error && <LoadError full={!data} message={error} onRetry={reload} />}
       {!data && loading && <Skeleton className="h-80 w-full" />}
+      {data?.length === 0 && <EmptyState figure="vazio" title="Nenhuma foto cadastrada">Use “Nova foto” para começar.</EmptyState>}
       {data && (
         <DndContext id="portraits" accessibility={sortableTexts(new Map(data.map(({ id }, index) => [id, `Foto ${index + 1}`])))} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={data} strategy={rectSortingStrategy}>

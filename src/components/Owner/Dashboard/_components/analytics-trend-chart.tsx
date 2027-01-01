@@ -15,7 +15,7 @@ const day = (value: string, options: Intl.DateTimeFormatOptions) => new Date(val
 
 export function AnalyticsTrendChart({ dailyStats, isLoading }: { dailyStats: AnalyticsResponse["dailyStats"] | undefined; isLoading: boolean }) {
   return (
-    <Card className="bg-roxo600">
+    <Card className="owner-vidro">
       <CardHeader>
         <CardTitle>Tendência do período</CardTitle>
         <CardDescription>Visitas e visualizações por dia</CardDescription>

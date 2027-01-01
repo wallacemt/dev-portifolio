@@ -62,6 +62,13 @@ function Form({ project, onClose, onSaved }: Props & { project?: AdminProject })
           <ChipsInput label="Vídeos do YouTube" hint={`Até ${MAX_VIDEOS} links`} placeholder="https://youtube.com/watch?v=…" values={values.videos} onChange={(value) => set("videos", value)} error={error("videos")} />
         </div>
       </FormSection>
+      <FormSection title="Operação" hint="Usado pela Central para saber se o projeto está no ar.">
+        <Field label="Nome da stack" hint="Como aparece no Portainer" error={error("stackName")}><Input {...register("stackName")} /></Field>
+        <Field label="Endereço de verificação" hint="Página pública que responde quando o projeto está no ar" error={error("healthUrl")}><Input type="url" placeholder="https://" {...register("healthUrl")} /></Field>
+        <div className="sm:col-span-2">
+          <ChipsInput label="Containers esperados" hint="Nome exato de cada um. Se algum parar ou sumir, o projeto fica fora do ar." values={values.containerNames} onChange={(value) => set("containerNames", value)} error={error("containerNames")} />
+        </div>
+      </FormSection>
     </FormDialog>
   );
 }
@@ -74,7 +81,7 @@ function EditForm({ id, ...props }: Props & { id: string }) {
     <Dialog open onOpenChange={(open) => { if (!open) props.onClose(); }}>
       <DialogContent className="w-full flex-col sm:max-w-3xl" aria-describedby={undefined}>
         <DialogTitle className="font-principal text-xl">Editar projeto</DialogTitle>
-        {error ? <LoadError message={error} onRetry={reload} /> : <Skeleton className="h-96 w-full" />}
+        {error ? <LoadError full message={error} onRetry={reload} /> : <Skeleton className="h-96 w-full" />}
       </DialogContent>
     </Dialog>
   );

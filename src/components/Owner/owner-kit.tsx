@@ -1,36 +1,72 @@
 "use client";
 
-import { cloneElement, type HTMLAttributes, isValidElement, type ReactNode, useId, useState } from "react";
+import { cloneElement, type HTMLAttributes, isValidElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Loader2, Plus, X } from "lucide-react";
+import { Loader2, Plus, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { HelpTip } from "./help-tip";
 import { SiteHeader } from "@/components/ui/site-header";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { errorMessage } from "@/services/ownerRequest";
+import { errorMessage, NO_RESPONSE } from "@/services/ownerRequest";
 
 export const selectClass =
-  "h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50";
+  "h-9 w-full rounded-md border border-input owner-vidro-leve px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50";
 
-export function OwnerPage({ title, icon, description, actions, children }: {
-  title: string; icon: ReactNode; description: string; actions?: ReactNode; children: ReactNode;
+const readingTime = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+export function OwnerPage({ title, description, actions, children, onRefresh, refreshing, updatedAt, help }: {
+  title: string; description: string; actions?: ReactNode; children: ReactNode;
+  onRefresh?: () => void | Promise<unknown>; refreshing?: boolean; updatedAt?: number | null; help?: ReactNode;
 }) {
+  const [pending, setPending] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<number | null>(null);
+  const inFlight = useRef(false);
+  const busy = pending || refreshing;
+  const lastRead = updatedAt === undefined ? lastRefresh : updatedAt;
+  const refresh = async () => {
+    if (!onRefresh || busy || inFlight.current) return;
+    inFlight.current = true;
+    setPending(true);
+    try {
+      await onRefresh();
+      if (updatedAt === undefined) setLastRefresh(Date.now());
+    } catch (reason) {
+      toast.error(errorMessage(reason, "Não foi possível atualizar a tela."));
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+    }
+  };
+
   return (
-    <div className="container mx-auto px-4 py-4">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <SiteHeader title={title} icon={icon} />
-          <p className="px-4 text-sm text-muted-foreground lg:px-6">{description}</p>
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
-      {children}
+    <div className="owner-page">
+      <SiteHeader title={title} description={description} actions={
+        <>
+          {onRefresh && (
+            <>
+              <span role="status" className="sr-only lg:not-sr-only lg:text-xs lg:text-muted-foreground">
+                {busy ? "Atualizando…" : lastRead === null ? "Sem leitura concluída" : (
+                  <>Última leitura às <time dateTime={new Date(lastRead).toISOString()}>{readingTime.format(lastRead)}</time></>
+                )}
+              </span>
+              <IconButton label="Atualizar" variant="ghost" aria-busy={!!busy} aria-disabled={!!busy} onClick={refresh}>
+                <RefreshCw aria-hidden="true" className={busy ? "motion-safe:animate-spin" : undefined} />
+              </IconButton>
+            </>
+          )}
+          {help != null && <HelpTip label="Sobre esta tela">{help}</HelpTip>}
+          {actions}
+        </>
+      } />
+      <div className="owner-page-content owner-entry-4 mx-auto w-full min-w-0 max-w-[100rem] px-3 pb-3 sm:px-5 sm:pb-4">{children}</div>
     </div>
   );
 }
@@ -121,16 +157,51 @@ export function ChipsInput({ label, hint, error, values, onChange, suggestions =
 }
 
 /** Botão só com ícone: o nome vai para o leitor de tela e para a dica. */
-export function IconButton({ label, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+export function IconButton({ label, className, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild><Button size="icon" aria-label={label} {...props} /></TooltipTrigger>
+      <TooltipTrigger asChild><Button size="icon" aria-label={label} className={cn("size-11", className)} {...props} /></TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 }
 
 export interface OwnerTab { value: string; label: string; content: ReactNode }
+
+export function OwnerTabStrip({ value, className, children }: {
+  value: string; className?: string; children: ReactNode;
+}) {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    const list = listRef.current;
+    const active = list?.querySelector('[role="tab"][aria-selected="true"]');
+    if (!strip || !list || !active) return;
+
+    const reveal = () => {
+      const viewport = strip.getBoundingClientRect();
+      const tab = active.getBoundingClientRect();
+      if (tab.left < viewport.left) strip.scrollLeft += tab.left - viewport.left;
+      else if (tab.right > viewport.right) strip.scrollLeft += tab.right - viewport.right;
+    };
+
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [value]);
+
+  return (
+    <div ref={stripRef} className="owner-tab-strip min-w-0 max-w-full">
+      <TabsList ref={listRef} className={cn("h-auto w-max flex-nowrap [&>[role=tab]]:min-h-11 [&>[role=tab]]:shrink-0 [&>[role=tab]]:focus-visible:-outline-offset-2", className)}>
+        {children}
+      </TabsList>
+    </div>
+  );
+}
 
 /** Abas com link próprio (?tab=). `keepMounted` preserva formulários com alterações ao trocar de aba. */
 export function OwnerTabs({ tabs, keepMounted }: { tabs: OwnerTab[]; keepMounted?: boolean }) {
@@ -143,14 +214,14 @@ export function OwnerTabs({ tabs, keepMounted }: { tabs: OwnerTab[]; keepMounted
   };
   return (
     <Tabs value={value} onValueChange={select} className="gap-6">
-      <div className="overflow-x-auto border-b border-white/10">
-        <TabsList className="h-auto rounded-none bg-transparent p-0">
+      <div className="owner-vidro min-w-0 rounded-xl border px-2">
+        <OwnerTabStrip value={value} className="rounded-none bg-transparent p-0">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} className="cursor-pointer rounded-none border-0 border-b-2 px-4 py-2.5 text-muted-foreground data-[state=active]:border-role-action data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-role-action dark:data-[state=active]:bg-transparent">
               {tab.label}
             </TabsTrigger>
           ))}
-        </TabsList>
+        </OwnerTabStrip>
       </div>
       {tabs.map((tab) => (
         <TabsContent key={tab.value} value={tab.value} forceMount={keepMounted || undefined} className="data-[state=inactive]:hidden">{tab.content}</TabsContent>
@@ -162,7 +233,7 @@ export function OwnerTabs({ tabs, keepMounted }: { tabs: OwnerTab[]; keepMounted
 /** Barra de salvar sempre à vista nos formulários de página inteira. */
 export function SaveBar({ dirty, pending, onDiscard, children }: { dirty: boolean; pending: boolean; onDiscard: () => void; children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-white/10 bg-roxo600 px-6 py-3">
+    <div className="owner-save-bar sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-white/10 owner-vidro px-6 py-3">
       <p role="status" className="mr-auto text-xs text-muted-foreground">{dirty ? "Alterações não salvas" : ""}</p>
       {dirty && <Button type="button" variant="outline" disabled={pending} onClick={onDiscard}>Descartar</Button>}
       <SubmitButton type="submit" variant="primary" pending={pending} disabled={!dirty}>{children}</SubmitButton>
@@ -170,21 +241,40 @@ export function SaveBar({ dirty, pending, onDiscard, children }: { dirty: boolea
   );
 }
 
-export function EmptyState({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
+export type FigureName = "vazio" | "caixa-vazia" | "tudo-em-ordem" | "erro" | "sem-conexao" | "sem-resultado" | "nao-configurado";
+
+/** Pintura decorativa de um estado. `small` é para espaços apertados, como o sino. */
+export function Figure({ name, small }: { name: FigureName; small?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-white/15 px-4 py-10 text-center [&>svg]:size-8 [&>svg]:text-muted-foreground">
-      {icon}
+    <Image
+      src={`/owner/estados/${name}.webp`} alt="" width={560} height={560} unoptimized
+      className={cn("shrink-0", small ? "size-28" : "size-40 lg:size-[13.75rem]")}
+    />
+  );
+}
+
+export function EmptyState({ icon, figure, small, title, children }: {
+  icon?: ReactNode; figure?: FigureName; small?: boolean; title: string; children?: ReactNode;
+}) {
+  return (
+    <div className={cn("owner-vidro flex flex-col items-center gap-2 rounded-lg border border-dashed border-white/15 px-4 text-center [&>svg]:size-8 [&>svg]:text-muted-foreground", figure ? "py-5" : "py-10")}>
+      {figure ? <Figure name={figure} small={small} /> : icon}
       <p className="font-medium">{title}</p>
       {children && <div className="max-w-prose text-sm text-muted-foreground">{children}</div>}
     </div>
   );
 }
 
-export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+/** Com `full`, o erro ocupa a tela ou a seção e ganha figura; senão é só a barra. */
+export function LoadError({ message, onRetry, className, full, small }: {
+  message: string; onRetry: () => void; className?: string; full?: boolean; small?: boolean;
+}) {
+  const offline = message.includes(NO_RESPONSE) || (typeof navigator !== "undefined" && navigator.onLine === false);
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm">
-      <span className="flex-1">{message}</span>
-      <Button variant="outline" size="sm" onClick={onRetry}>Tentar novamente</Button>
+    <div role="alert" className={cn("owner-vidro flex items-center gap-3 rounded-lg border border-destructive/50 px-4 text-sm", full ? "flex-col py-5 text-center" : "flex-wrap py-3", className)}>
+      {full && <Figure name={offline ? "sem-conexao" : "erro"} small={small} />}
+      <span className={full ? "max-w-prose" : "flex-1"}>{message}</span>
+      <Button variant="outline" className="min-h-11" onClick={onRetry}>Tentar novamente</Button>
     </div>
   );
 }
@@ -194,8 +284,8 @@ export function SubmitButton({ pending, children, ...props }: React.ComponentPro
 }
 
 /** O diálogo só fecha quando `onConfirm` termina bem; o erro vira toast. */
-export function ConfirmDialog({ open, title, confirmLabel = "Excluir", onConfirm, onClose, children }: {
-  open: boolean; title: string; confirmLabel?: string; onConfirm: () => Promise<void>; onClose: () => void; children: ReactNode;
+export function ConfirmDialog({ open, title, confirmLabel = "Excluir", buttonClassName, onConfirm, onClose, children }: {
+  open: boolean; title: string; confirmLabel?: string; buttonClassName?: string; onConfirm: () => Promise<void>; onClose: () => void; children: ReactNode;
 }) {
   const [pending, setPending] = useState(false);
   const confirm = async () => {
@@ -211,14 +301,14 @@ export function ConfirmDialog({ open, title, confirmLabel = "Excluir", onConfirm
   };
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next && !pending) onClose(); }}>
-      <DialogContent className="w-full flex-col">
+      <DialogContent className={cn("w-full flex-col", buttonClassName && "[&>button]:grid [&>button]:size-11 [&>button]:place-items-center")}>
         <DialogHeader>
           <DialogTitle className="font-principal">{title}</DialogTitle>
           <DialogDescription asChild><div>{children}</div></DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={pending}>Cancelar</Button>
-          <SubmitButton variant="destructive" pending={pending} onClick={confirm}>{confirmLabel}</SubmitButton>
+          <Button variant="outline" className={buttonClassName} onClick={onClose} disabled={pending}>Cancelar</Button>
+          <SubmitButton variant="destructive" className={buttonClassName} pending={pending} onClick={confirm}>{confirmLabel}</SubmitButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

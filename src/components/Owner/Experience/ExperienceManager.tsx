@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BriefcaseBusiness, Edit, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
+import { Edit, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ function ExperienceCard({ item, onEdit, onDelete, onToggle }: {
   item: Experience; onEdit: () => void; onDelete: () => void; onToggle: (patch: Partial<Experience>) => void;
 }) {
   return (
-    <Card className={cn("bg-roxo600", !item.active && "opacity-60")}>
+    <Card className={cn("owner-vidro", !item.active && "opacity-60")}>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60">
           <CardTitle className="flex flex-wrap items-center gap-2">
@@ -54,7 +54,7 @@ function ExperienceCard({ item, onEdit, onDelete, onToggle }: {
 }
 
 export function ExperienceManager() {
-  const { data, error, loading, reload } = useLoad(getExperiences);
+  const { data, error, loading, refreshing, updatedAt, reload } = useLoad(getExperiences);
   const [editing, setEditing] = useState<Experience | "new" | null>(null);
   const [deleting, setDeleting] = useState<Experience | null>(null);
 
@@ -69,13 +69,15 @@ export function ExperienceManager() {
 
   return (
     <OwnerPage
-      title="Experiência" icon={<BriefcaseBusiness className="size-6" />} description="Trabalhos, freelas e projetos da linha do tempo."
+      title="Experiência" description="Trabalhos, freelas e projetos da linha do tempo."
+      onRefresh={reload} refreshing={refreshing} updatedAt={updatedAt}
+      help={<p>Aparecem na trajetória da landing e na página Experiência. A estrela destaca na landing; as ocultas ficam só aqui.</p>}
       actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus />Nova experiência</Button>}
     >
-      {error && <LoadError message={error} onRetry={reload} />}
+      {error && <LoadError full={!data} message={error} onRetry={reload} />}
       {!data && loading && <div className="space-y-4"><Skeleton className="h-40 w-full" /><Skeleton className="h-40 w-full" /></div>}
       {data?.length === 0 && (
-        <EmptyState icon={<BriefcaseBusiness />} title="Nenhuma experiência cadastrada">
+        <EmptyState figure="vazio" title="Nenhuma experiência cadastrada">
           Escreva em português; a tradução para os outros idiomas é automática.
         </EmptyState>
       )}

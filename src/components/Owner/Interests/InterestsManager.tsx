@@ -1,23 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Edit, Eye, EyeOff, GripVertical, Heart, Music, Plus, Trash2 } from "lucide-react";
+import { Edit, Eye, EyeOff, GripVertical, Music, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { CATEGORIES, INTEREST_STATUS } from "@/lib/validations/interest";
 import { cn } from "@/lib/utils";
 import { deleteInterest, getInterests, reorderInterests, saveInterest } from "@/services/interestsApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Interest, InterestCategory } from "@/types/interest";
 import { sortableTexts } from "../dnd-texts";
-import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage } from "../owner-kit";
+import { HelpTip } from "../help-tip";
+import { ConfirmDialog, EmptyState, IconButton, LoadError, OwnerPage, OwnerTabStrip } from "../owner-kit";
 import { useLoad } from "../use-load";
 import { InterestForm } from "./interest-form";
 
@@ -26,7 +27,7 @@ function InterestRow({ item, onEdit, onDelete, onToggle }: { item: Interest; onE
   return (
     <li
       ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("flex items-center gap-3 rounded-lg border border-white/10 bg-roxo600 p-3", isDragging && "relative z-10 border-role-action shadow-lg", !item.active && "opacity-60")}
+      className={cn("flex items-center gap-3 rounded-lg border border-white/10 owner-vidro p-3", isDragging && "relative z-10 border-role-action shadow-lg", !item.active && "opacity-60")}
     >
       <button ref={setActivatorNodeRef} type="button" aria-label={`Reordenar ${item.title}`} className="cursor-grab touch-none rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" {...attributes} {...listeners}>
         <GripVertical className="size-5" />
@@ -51,12 +52,21 @@ function InterestRow({ item, onEdit, onDelete, onToggle }: { item: Interest; onE
 }
 
 export function InterestsManager() {
-  const { data, setData, error, loading, reload } = useLoad(getInterests);
+  const { data, setData, error, loading, refreshing, updatedAt, reload } = useLoad(getInterests);
+  const hasData = data !== null;
+  const [entering, setEntering] = useState(true);
   const [category, setCategory] = useState<InterestCategory>("music");
   const [editing, setEditing] = useState<Interest | "new" | null>(null);
   const [deleting, setDeleting] = useState<Interest | null>(null);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const itemsOf = (key: InterestCategory) => data?.filter((item) => item.category === key) ?? [];
+
+  useEffect(() => {
+    if (!hasData) return;
+    // 560 ms de entrada depois do último atraso de 8 × 70 ms.
+    const timer = window.setTimeout(() => setEntering(false), 1120);
+    return () => window.clearTimeout(timer);
+  }, [hasData]);
 
   const onDragEnd = async ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id || !data) return;
@@ -84,25 +94,34 @@ export function InterestsManager() {
 
   return (
     <OwnerPage
-      title="Além do código" icon={<Heart className="size-6" />} description="Interesses exibidos na landing. Arraste para ordenar."
-      actions={<Button variant="primary" onClick={() => setEditing("new")}><Plus />Novo interesse</Button>}
+      title="Além do código" description="Interesses exibidos na landing."
+      actions={<Button variant="primary" className="min-h-11" onClick={() => setEditing("new")}><Plus />Novo interesse</Button>}
+      onRefresh={reload}
+      refreshing={refreshing}
+      updatedAt={updatedAt}
+      help={(
+        <div className="flex items-center gap-2">
+          <p>Aparecem na landing, em “Além do código”. Escolha uma categoria e arraste os itens para mudar a ordem; o ícone de olho mostra ou oculta.</p>
+          <HelpTip label="Como ordenar pelo teclado">Na alça do item, pressione Espaço para pegar, use as setas para mover e pressione Espaço para soltar.</HelpTip>
+        </div>
+      )}
     >
-      {error && <LoadError message={error} onRetry={reload} />}
+      {error && <LoadError full={!data} message={error} onRetry={reload} />}
       {!data && loading && <Skeleton className="h-60 w-full" />}
       {data && (
         <Tabs value={category} onValueChange={(value) => setCategory(value as InterestCategory)}>
-          <TabsList className="h-auto w-full flex-wrap">
+          <OwnerTabStrip value={category} className="owner-vidro min-w-full">
             {Object.entries(CATEGORIES).map(([key, label]) => (
-              <TabsTrigger key={key} value={key} className="h-8">{label}<span className="text-xs text-muted-foreground tabular-nums">{itemsOf(key as InterestCategory).length}</span></TabsTrigger>
+              <TabsTrigger key={key} value={key}>{label}<span className="text-xs text-muted-foreground tabular-nums">{itemsOf(key as InterestCategory).length}</span></TabsTrigger>
             ))}
-          </TabsList>
+          </OwnerTabStrip>
           <TabsContent value={category} className="pt-2">
             {itemsOf(category).length === 0 ? (
-              <EmptyState icon={<Heart />} title={`Nada em ${CATEGORIES[category]}`}>Categorias vazias não aparecem no portfólio.</EmptyState>
+              <EmptyState figure="vazio" title={`Nada em ${CATEGORIES[category]}`}>Categorias vazias não aparecem no portfólio.</EmptyState>
             ) : (
               <DndContext id="interests" accessibility={sortableTexts(new Map(data.map(({ id, title }) => [id, title])))} sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis, restrictToParentElement]} onDragEnd={onDragEnd}>
                 <SortableContext items={itemsOf(category)} strategy={verticalListSortingStrategy}>
-                  <ul className="space-y-2">
+                  <ul className={cn("space-y-2", entering && "owner-entry-list")}>
                     {itemsOf(category).map((item) => (
                       <InterestRow key={item.id} item={item} onEdit={() => setEditing(item)} onDelete={() => setDeleting(item)} onToggle={() => toggle(item)} />
                     ))}

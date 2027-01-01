@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useId, useRef, useState } from "react";
+import { createContext, type ComponentProps, type ReactNode, useContext, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
@@ -56,8 +56,9 @@ export function useOwnerForm<T extends FieldValues>({ schema, defaultValues, sav
 }
 
 /** Cabeçalho e rodapé fixos; só o corpo rola. Fechar com alterações pede confirmação. */
-export function FormDialog({ title, description, dirty, pending, onSubmit, onClose, children }: {
-  title: string; description: string; dirty: boolean; pending: boolean; onSubmit: () => void; onClose: () => void; children: ReactNode;
+export function FormDialog({ title, description, dirty, pending, onSubmit, onClose, children, className, onCloseAutoFocus }: {
+  title: string; description: string; dirty: boolean; pending: boolean; onSubmit: () => void; onClose: () => void; children: ReactNode; className?: string;
+  onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
 }) {
   const [leaving, setLeaving] = useState(false);
   const [uploads, setUploads] = useState(0);
@@ -68,7 +69,7 @@ export function FormDialog({ title, description, dirty, pending, onSubmit, onClo
   };
   return (
     <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
-      <DialogContent className="max-h-[92dvh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className={cn("max-h-[92dvh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl", className)} onCloseAutoFocus={onCloseAutoFocus}>
         <div className="border-b border-white/10 px-5 py-4 pr-14 text-left">
           <DialogTitle className="break-words font-principal text-xl leading-tight">{title}</DialogTitle>
           <DialogDescription className="mt-1">{description}</DialogDescription>
@@ -76,7 +77,7 @@ export function FormDialog({ title, description, dirty, pending, onSubmit, onClo
         <UploadContext.Provider value={(delta) => setUploads((count) => count + delta)}>
           <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={(event) => { event.preventDefault(); if (!uploads) onSubmit(); }}>
             <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-5 py-5">{children}</div>
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 bg-roxo600/60 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 owner-vidro-leve px-5 py-3">
               {leaving ? (
                 <>
                   <p role="status" className="mr-auto text-sm">Descartar as alterações?</p>
@@ -162,7 +163,7 @@ export function UploadField({ label, hint, error, folder, value, onChange, multi
               {pdf
                 ? <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-3 pr-12 underline-offset-4 hover:underline"><FileText className="size-4" />Abrir arquivo atual</a>
                 : <Image src={url} alt={multiple ? `Imagem ${index + 1}` : label} width={480} height={270} unoptimized className={cn("w-full object-contain", multiple ? "aspect-video" : "h-36")} />}
-              <IconButton type="button" size="icon" variant="secondary" className="absolute top-1 right-1 size-8" label={multiple ? `Remover imagem ${index + 1}` : `Remover ${label.toLowerCase()}`} onClick={() => onChange(value.filter((item) => item !== url))}>
+              <IconButton type="button" variant="secondary" className="absolute top-1 right-1" label={multiple ? `Remover imagem ${index + 1}` : `Remover ${label.toLowerCase()}`} onClick={() => onChange(value.filter((item) => item !== url))}>
                 <Trash2 />
               </IconButton>
             </li>
@@ -204,7 +205,7 @@ export function JsonFill({ example, onFill }: { example: string; onFill: (json: 
     }
   };
   return (
-    <details className="rounded-md border border-white/10 bg-roxo600/40 px-4 py-3 text-sm">
+    <details className="rounded-md border border-white/10 owner-vidro-leve px-4 py-3 text-sm">
       <summary className="cursor-pointer font-medium">Preencher por JSON</summary>
       <div className="mt-3 space-y-3">
         <Field label="JSON" error={error}><Textarea rows={5} className="font-mono text-xs" placeholder={example} value={text} onChange={(event) => setText(event.target.value)} /></Field>

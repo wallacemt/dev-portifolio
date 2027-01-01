@@ -15,6 +15,9 @@ export interface AdminProject {
   backend: string | null;
   activate: boolean;
   lastUpdate: string;
+  stackName?: string | null;
+  containerNames?: string[];
+  healthUrl?: string | null;
   umami: { configured: boolean; websiteId: string | null; snippet: string | null };
   captureAvailable: boolean;
 }

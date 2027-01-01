@@ -3,7 +3,7 @@ import type { AnalyticsRealTimeResponse, AnalyticsSummaryResponse } from "@/type
 
 function Tile({ label, value, children }: { label: string; value: number | undefined; children?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-lg border border-white/10 bg-roxo600 p-4">
+    <div className="min-w-0 rounded-lg border border-white/10 owner-vidro p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="my-1 text-3xl font-semibold tabular-nums">{value === undefined ? "–" : <AnimatedNumber value={value} />}</p>
       <div className="text-xs text-muted-foreground">{children}</div>

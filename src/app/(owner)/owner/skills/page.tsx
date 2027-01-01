@@ -1,6 +1,3 @@
-
-import { Suspense } from "react";
-import { ProjectsSkeleton } from "@/components/Owner/Projects/_components/project-skeleton";
 import { SkillsCrud } from "@/components/Owner/Skills/SkillsCrud";
 
 interface OwnerSkillsCRUDProps {
@@ -15,9 +12,5 @@ export default async function OwnerSkillsCRUD({ searchParams }: OwnerSkillsCRUDP
   const state = params.state || "all";
   const id = params.id;
 
-  return (
-    <Suspense fallback={<ProjectsSkeleton />}>
-      <SkillsCrud state={Promise.resolve({ state, id })} />
-    </Suspense>
-  );
+  return <SkillsCrud state={Promise.resolve({ state, id })} />;
 }
