@@ -110,7 +110,7 @@ Pílula de vidro flutuante, que se recolhe ao descer (`[data-tucked]`). No celul
 | Efeito | Onde | Como |
 |---|---|---|
 | Pintura viva | Paisagens | WebGL com máscara: vermelho nuvens, verde água, azul folhagem (`Living/LivingImage.tsx`) |
-| Hora e clima reais | Site todo | `--night` de 0 a 1; chuva pela Open-Meteo |
+| Hora e clima reais | Site todo | `--night` de 0 a 1; chuva pela leitura da rádio (Open-Meteo de reserva) |
 | Parallax da janela | Hero | `--px`, `--py` movem palco e vista; rolar aproxima a câmera (`--leave`) |
 | Cortina de abertura | Hero | Canvas com pano e moldura de teatro |
 | Abajur | Hero | Duas pinturas, acesa e apagada |

@@ -25,10 +25,10 @@ export function parseWeather(data: unknown): Weather {
   };
 }
 
-/** Tempo real em Salvador (Open-Meteo, CC BY 4.0), consultado pelo servidor no máximo a cada 10 minutos. */
+/** Tempo real em Salvador (Open-Meteo, CC BY 4.0), consultado pelo servidor pela leitura da rádio, para os dois sites mostrarem o mesmo céu. */
 export async function getWeather(): Promise<Weather> {
   try {
-    const response = await fetch(new URL("/weather", RADIO_SITE), { next: { revalidate: 60 }, signal: AbortSignal.timeout(1800) });
+    const response = await fetch(new URL("/weather", RADIO_SITE), { next: { revalidate: 30 }, signal: AbortSignal.timeout(1800) });
     if (response.ok) {
       const weather = (await response.json()) as Partial<Weather> | null;
       if (weather && typeof weather.raining === "boolean" && typeof weather.temperature === "number") {
@@ -39,7 +39,7 @@ export async function getWeather(): Promise<Weather> {
     // Consulta direta quando o serviço da rádio estiver indisponível.
   }
   try {
-    const response = await fetch(OPEN_METEO_URL, { next: { revalidate: 600 }, signal: AbortSignal.timeout(2500) });
+    const response = await fetch(OPEN_METEO_URL, { next: { revalidate: 120 }, signal: AbortSignal.timeout(2500) });
     return response.ok ? parseWeather(await response.json()) : CLEAR;
   } catch {
     return CLEAR;
