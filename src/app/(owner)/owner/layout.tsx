@@ -1,42 +1,47 @@
 import { AppSidebar } from "@/components/ui/app-sidebar";
-import { PageLoader } from "@/components/ui/page-loader";
+import { NotificationsProvider } from "@/components/Owner/Notifications/notifications-context";
+import { OwnerGround } from "@/components/Owner/owner-ground";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { OwnerProvider } from "@/contexts/OwnerContext";
 import { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { getSiteURL } from "@/lib/axios";
-import { SharedProviders } from "@/components/shared-head";
-import { fontClasses } from "@/components/owner-fonts";
+import { MotionConfigProvider } from "@/components/motion-config-provider";
+import { portfolioFonts } from "@/components/visitor-fonts";
+import { salvadorHour } from "@/components/Visitor/Hero/scene-time";
 import "../../globals.css";
+import "./owner.css";
 
-export const viewport: Viewport = { themeColor: "#2F0559", width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, colorScheme: "dark light" };
-export const metadata: Metadata = { metadataBase: new URL(getSiteURL()), title: { default: "Portfolio Profissional | Desenvolvedor FullStack", template: "%s | Portfolio Profissional" }, description: "Portfolio profissional de desenvolvedor FullStack especializado em Next.js, React, Node.js e tecnologias modernas.", icons: { icon: "/favicon.ico" }, manifest: "/manifest.webmanifest", verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } };
+export const viewport: Viewport = { themeColor: "#141414", width: "device-width", initialScale: 1, maximumScale: 5, userScalable: true, colorScheme: "dark", viewportFit: "cover" };
+export const metadata: Metadata = {
+  metadataBase: new URL(getSiteURL()),
+  title: { default: "Painel Wallace.Dev", template: "%s | Painel Wallace.Dev" },
+  icons: { icon: "/owner/icone-192.png", apple: "/owner/icone-apple-180.png" },
+  manifest: "/owner/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Painel", statusBarStyle: "black-translucent" },
+};
 
 interface Props {
   children: ReactNode;
 }
-export default async function OwnerLayout({ children }: Props) {
+export default function OwnerLayout({ children }: Props) {
   return (
-    <html lang="pt-BR" className={fontClasses}><body className="bg-role-bg antialiased" suppressHydrationWarning><SharedProviders>
-    <OwnerProvider>
-      <PageLoader>
-        <SidebarProvider
-          style={
-            {
-              "--sidebar-width": "calc(var(--spacing) * 64)",
-              "--header-height": "calc(var(--spacing) * 12)",
-            } as React.CSSProperties
-          }
-        >
-          <Toaster richColors position="top-right" expand closeButton />
-          <AppSidebar variant="floating" />
-          <div className="min-w-0 flex-1">
-            <SidebarInset>{children}</SidebarInset>
-          </div>
-        </SidebarProvider>
-      </PageLoader>
-    </OwnerProvider>
-    </SharedProviders></body></html>
+    <html lang="pt-BR" className={`owner ${portfolioFonts}`}>
+      <body className="isolate bg-role-bg font-sans antialiased" suppressHydrationWarning>
+        <OwnerGround initialHour={salvadorHour()} />
+        <MotionConfigProvider>
+          <OwnerProvider>
+            <NotificationsProvider>
+              <SidebarProvider>
+                <Toaster richColors position="top-right" expand closeButton />
+                <AppSidebar variant="floating" />
+                <SidebarInset className="min-w-0 overflow-x-clip">{children}</SidebarInset>
+              </SidebarProvider>
+            </NotificationsProvider>
+          </OwnerProvider>
+        </MotionConfigProvider>
+      </body>
+    </html>
   );
 }

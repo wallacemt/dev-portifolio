@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { certificationSchema, certificationToForm, certificationToPayload } from "../src/lib/validations/credentials";
 import { formationFromJson, formationSchema, formationToForm, formationToPayload } from "../src/lib/validations/formations";
-import { accountSchema, accountToForm, accountToPayload } from "../src/lib/validations/owner";
+import { heroSchema, heroToForm, heroToPayload } from "../src/lib/validations/hero";
+import { accountSchema, accountToForm, accountToPayload, passwordSchema } from "../src/lib/validations/owner";
 import { projectFormSchema, projectFromJson, projectToForm } from "../src/lib/validations/project";
 import { dateInput } from "../src/lib/validations/shared";
 import { skillFromJson, skillSchema, skillToForm } from "../src/lib/validations/skills";
@@ -35,12 +36,25 @@ test("JSON preenche sem alterar a URL da imagem", () => {
   expect(projectFromJson({ technologys: ["React"], previewImage: image, screenshots: "x" })).toMatchObject({ techs: ["react"], previewImage: image, screenshots: undefined });
 });
 
-test("perfil: vazio limpa foto e currículo, e senha só vai quando digitada", () => {
-  const owner = { name: "Nome", email: "o@x.com", occupation: "Dev", about: "Sobre mim aqui", birthDate: "2000-01-01T00:00:00.000Z", avatar: null };
-  const payload = accountToPayload(accountSchema.parse(accountToForm(owner)));
-  expect(payload).toMatchObject({ avatar: "", cvLinkPT: "", birthDate: new Date("2000-01-01T00:00:00.000Z") });
-  expect("password" in payload).toBe(false);
-  expect(accountSchema.safeParse({ ...accountToForm(owner), password: "1234567" }).success).toBe(false);
+test("perfil: vazio limpa foto e currículo e o formulário só envia dados pessoais alterados", () => {
+  const owner = { name: "Nome", email: "o@x.com", occupation: "Dev", about: "Sobre mim aqui", birthDate: "2000-01-01T00:00:00.000Z", avatar: image, cvLinkPT: "https://example.com/cv" };
+  const original = accountToForm(owner);
+  const form = accountSchema.parse({ ...original, avatar: "", cvLinkPT: "", password: "12345678", birthDate: owner.birthDate });
+  expect(original).not.toHaveProperty("birthDate");
+  expect(accountToPayload(form, original)).toEqual({ avatar: "", cvLinkPT: "" });
+  expect(accountToPayload({ ...original, email: "novo@example.com" }, original)).toEqual({ email: "novo@example.com" });
+  expect(passwordSchema.safeParse({ password: "1234567" }).success).toBe(false);
+  expect(passwordSchema.parse({ password: "12345678" })).toEqual({ password: "12345678" });
+});
+
+test("topo: só reenvia a data gravada quando substitui a disponibilidade", () => {
+  const availableFrom = "2027-01-08T00:00:00.000Z";
+  const owner = { tagline: "Frase", manifesto: null, responseTimeHours: 24, availability: { status: "limited", openTo: ["job"], availableFrom }, heroHighlight: { before: "1", after: "2", caption: "Antiga" } };
+  const form = heroSchema.parse(heroToForm(owner));
+  expect(form).not.toHaveProperty("availableFrom");
+  expect(heroToPayload({ ...form, tagline: "" }, owner)).toEqual({ tagline: null });
+  expect(heroToPayload({ ...form, status: "available" }, owner)).toEqual({ availability: { status: "available", openTo: ["job"], availableFrom } });
+  expect(heroToPayload({ ...form, status: "available" }, { ...owner, availability: { ...owner.availability, availableFrom: null } })).toEqual({ availability: { status: "available", openTo: ["job"] } });
 });
 
 test("certificação obtida exige emissão e credencial; a troca de situação limpa a outra data", () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getClientIP, getGeoLocation } from "@/lib/analytics-utils";
 import { DEFAULT_LANGUAGE, isSupportedLanguage, resolveLanguageFromCountryCode } from "@/lib/geo-language";
 import { shortLink } from "@/lib/short-links";
+import { ownerNext } from "@/lib/owner-next";
 
 const LANGUAGE_COOKIE = "preferredLanguage";
 const LANGUAGE_MANUAL_COOKIE = "languageManuallySet";
@@ -12,6 +13,9 @@ export async function middleware(request: NextRequest) {
   const isManualLang = request.cookies.get(LANGUAGE_MANUAL_COOKIE)?.value === "1";
   const token = request.cookies.get("authToken")?.value;
   const pathname = request.nextUrl.pathname;
+
+  // Manifesto e artes do painel são públicos: o login e a instalação os pedem sem sessão.
+  if (pathname === "/owner/manifest.webmanifest" || /^\/owner\/(estados\/)?[a-z0-9-]+\.(jpg|png|webp)$/.test(pathname)) return NextResponse.next();
 
   // A raiz e os endereços curtos (`/radio`, `/janela`) não dizem o idioma: ele é escolhido aqui.
   const page = pathname === "/" ? "" : shortLink(pathname);
@@ -56,15 +60,12 @@ export async function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/owner/auth";
       url.search = "";
+      const next = pathname === "/owner" ? null : ownerNext(pathname + request.nextUrl.search);
+      if (next) url.searchParams.set("next", next);
       response = NextResponse.redirect(url);
     } else if (pathname === "/owner" && token) {
       const url = request.nextUrl.clone();
       url.pathname = "/owner/dashboard";
-      url.search = "";
-      response = NextResponse.redirect(url);
-    } else if (pathname === "/owner" && !token) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/owner/auth";
       url.search = "";
       response = NextResponse.redirect(url);
     } else {

@@ -1,18 +1,16 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { Archive, Check, Mail, MailWarning, MessageCircle, RotateCcw, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { type ReactNode, type Ref, useState } from "react";
+import { Archive, ArrowLeft, Check, CircleDot, MailWarning, MessageCircle, Reply, RotateCcw, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { ARCHIVE_REASONS, formatRange, LEAD_KIND, LEAD_STATUS, leadLabel, replyLinks } from "@/lib/leads";
-import { deleteLead, getLead, resendLeadNotification, retainLead, updateLeadStatus } from "@/services/leadsApi";
-import { errorMessage } from "@/services/ownerRequest";
+import { cn } from "@/lib/utils";
+import { deleteLead, resendLeadNotification, retainLead } from "@/services/leadsApi";
 import type { Lead, LeadArchivedReason, LeadStatus } from "@/types/leads";
-import { ConfirmDialog, LoadError, selectClass } from "../owner-kit";
-import { useLoad } from "../use-load";
+import { ConfirmDialog, IconButton, LoadError, selectClass } from "../owner-kit";
 
 const NOTIFY = { pending: "Pendente", sent: "Enviado", failed: "Falhou" } as const;
 const dateTime = (value: string | null) => (value ? new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : null);
@@ -28,7 +26,7 @@ function Section({ title, rows }: { title: string; rows: [string, ReactNode][] }
   const filled = rows.filter(([, value]) => value);
   if (!filled.length) return null;
   return (
-    <section className="border-t border-white/10 pt-4">
+    <section className="border-t border-border pt-4">
       <h3 className="mb-2 font-semibold">{title}</h3>
       <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
         {filled.map(([label, value]) => (
@@ -50,8 +48,8 @@ function LeadSections({ lead }: { lead: Lead }) {
         ["Empresa", lead.company], ["Idioma", lead.language.toUpperCase()],
       ]} />
       <Section title={lead.kind === "project" ? "Pedido" : "Vaga"} rows={[
-        ["Serviço", lead.serviceTitle], ["Outro serviço", lead.serviceOther], ["Descrição", lead.description],
-        ["Vaga", lead.jobUrl && <ExternalUrl url={lead.jobUrl} />], ["Mensagem", lead.message],
+        ["Serviço", lead.serviceTitle], ["Outro serviço", lead.serviceOther],
+        ["Vaga", lead.jobUrl && <ExternalUrl url={lead.jobUrl} />],
       ]} />
       <Section title="Detalhes do projeto" rows={[
         ["Estágio", lead.stage && leadLabel(lead.stage)], ["Prazo", lead.deadline && leadLabel(lead.deadline)],
@@ -73,115 +71,131 @@ function LeadSections({ lead }: { lead: Lead }) {
   );
 }
 
-export function LeadDetail({ id, onClose, onChange }: { id: string; onClose: () => void; onChange: () => void }) {
-  // Abrir um lead novo já o marca como visto.
-  const load = useCallback(async () => {
-    const lead = await getLead(id);
-    return lead.status === "new" ? (await updateLeadStatus(id, "seen")).lead : lead;
-  }, [id]);
-  const { data: lead, setData, error, reload } = useLoad(load);
-  const [pending, setPending] = useState(false);
+export function LeadDetail({ lead, error, pending, onRetry, onClose, onStatus, mutate, onUpdate, headingRef }: {
+  lead: Lead | null;
+  error: string;
+  pending: boolean;
+  onRetry: () => void;
+  onClose: () => void;
+  onStatus: (status: LeadStatus, reason?: LeadArchivedReason) => void;
+  mutate: (action: () => Promise<void>) => Promise<void>;
+  onUpdate: (lead: Lead) => void;
+  headingRef: Ref<HTMLHeadingElement>;
+}) {
   const [deleting, setDeleting] = useState(false);
-  const loaded = Boolean(lead);
-  useEffect(() => { if (loaded) onChange(); }, [loaded]);
-
-  const run = async (action: () => Promise<{ lead: Lead }>, message: string) => {
-    setPending(true);
-    try {
-      setData((await action()).lead);
-      toast.success(message);
-      onChange();
-    } catch (reason) {
-      toast.error(errorMessage(reason));
-    } finally {
-      setPending(false);
-    }
+  const run = (action: () => Promise<void>, failure: string) => {
+    void mutate(action).catch(() => toast.error(failure));
   };
-  const resend = async () => {
-    setPending(true);
-    try {
-      const { lead: updated } = await resendLeadNotification(id);
-      setData(updated);
-      if (updated.notifyStatus === "sent") toast.success("E-mails enviados");
-      else toast.error("O envio falhou de novo", { description: updated.notifyLastError ?? undefined });
-      onChange();
-    } catch (reason) {
-      toast.error(errorMessage(reason));
-    } finally {
-      setPending(false);
-    }
-  };
-  const setStatus = (status: LeadStatus, message: string, reason?: LeadArchivedReason) => run(() => updateLeadStatus(id, status, reason), message);
 
   return (
-    <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent className="w-full gap-0 bg-roxo600 sm:max-w-xl">
-        <SheetHeader className="border-b border-white/10 pr-10">
-          <SheetTitle className="break-words font-principal text-xl">{lead?.name ?? "Contato"}</SheetTitle>
-          <SheetDescription asChild>
-            <div className="flex flex-wrap items-center gap-2">
-              {lead && <>
-                <Badge variant="secondary">{LEAD_KIND[lead.kind]}</Badge>
-                <Badge>{LEAD_STATUS[lead.status]}{lead.archivedReason && ` · ${ARCHIVE_REASONS[lead.archivedReason]}`}</Badge>
-                {lead.spamCheck === "unverified" && <Badge variant="outline"><ShieldAlert />Não verificado</Badge>}
-              </>}
-            </div>
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-4">
-          {error && <LoadError message={error} onRetry={reload} />}
-          {!lead && !error && <div className="flex justify-center py-10"><Spinner className="size-8" /></div>}
-          {lead && <>
-            <div className="flex flex-wrap gap-2">
-              {replyLinks(lead).map(({ channel, href }, index) => (
-                <Button key={channel} asChild variant={index === 0 ? "primary" : "outline"}>
-                  <a href={href} {...(channel === "whatsapp" && { target: "_blank", rel: "noopener noreferrer" })}>
-                    {channel === "email" ? <Mail /> : <MessageCircle />}{channel === "email" ? "Responder por e-mail" : "Responder no WhatsApp"}
-                  </a>
-                </Button>
-              ))}
-              {lead.status !== "replied" && (
-                <Button variant="outline" disabled={pending} onClick={() => setStatus("replied", "Marcado como respondido")}><Check />Já respondi</Button>
-              )}
-            </div>
-            {lead.notifyStatus === "failed" && (
-              <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm">
-                <MailWarning className="size-5 shrink-0" aria-hidden />
-                <p className="min-w-0 flex-1">Um e-mail deste contato não saiu.{lead.notifyLastError && ` ${lead.notifyLastError}.`}</p>
-                <Button variant="outline" size="sm" disabled={pending} onClick={resend}>Reenviar</Button>
-              </div>
-            )}
-            <LeadSections lead={lead} />
-          </>}
-        </div>
-
-        {lead && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-white/10 p-4">
-            {lead.status === "archived" ? (
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => setStatus("seen", "Contato reaberto")}><RotateCcw />Reabrir</Button>
+    <article aria-labelledby="lead-reading-title" className="rr-mask min-w-0">
+      <div role="group" aria-label="Ações do contato" className="flex items-center border-b border-border p-1 sm:gap-1 sm:p-2">
+        <IconButton variant="ghost" className="lg:hidden" label="Voltar à lista" title="Voltar à lista" onClick={onClose}><ArrowLeft /></IconButton>
+        {lead && <>
+          {replyLinks(lead).map(({ channel, href }, index) => {
+            const label = channel === "email" ? "Responder por e-mail" : "Responder no WhatsApp";
+            const Icon = channel === "email" ? Reply : MessageCircle;
+            const external = channel === "whatsapp" && { target: "_blank", rel: "noopener noreferrer" };
+            return index === 0 ? (
+              <Button key={channel} asChild className="min-h-11" variant="primary">
+                <a href={href} aria-label={label} title={label} data-lead-reply="" {...external}><Icon />Responder</a>
+              </Button>
             ) : (
-              <label className="flex items-center gap-2 text-sm">
-                <Archive className="size-4 shrink-0" aria-hidden /><span className="sr-only">Arquivar com motivo</span>
-                <select className={selectClass} value="" disabled={pending} onChange={(event) => setStatus("archived", "Contato arquivado", event.target.value as LeadArchivedReason)}>
-                  <option value="" disabled>Arquivar…</option>
+              <IconButton key={channel} asChild variant="ghost" label={label} title={label}>
+                <a href={href} {...external}><Icon /></a>
+              </IconButton>
+            );
+          })}
+          {lead.status !== "replied" && (
+            <IconButton variant="ghost" label="Marcar como respondido" title="Marcar como respondido" disabled={pending} onClick={() => onStatus("replied")}><Check /></IconButton>
+          )}
+          {lead.status !== "new" && (
+            <IconButton variant="ghost" label="Marcar como não lido" title="Marcar como não lido" disabled={pending} onClick={() => onStatus("new")}><CircleDot /></IconButton>
+          )}
+          {lead.status !== "archived" && (
+            <IconButton variant="ghost" label="Arquivar" title="Arquivar" disabled={pending} onClick={() => onStatus("archived")}><Archive /></IconButton>
+          )}
+        </>}
+      </div>
+      <div className="space-y-5 p-4">
+        <header className="space-y-3">
+          <h2 id="lead-reading-title" ref={headingRef} tabIndex={-1} className="wrap-anywhere text-xl font-semibold">
+            {lead ? lead.subject?.trim() || lead.serviceTitle || LEAD_KIND[lead.kind] : "Leitura"}
+          </h2>
+          {lead && <>
+            <div className="flex items-start gap-3">
+              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 font-semibold text-role-link">{[...lead.name.trim()][0]?.toUpperCase()}</span>
+              <div className="min-w-0">
+                <p className="wrap-anywhere font-medium">{lead.name}</p>
+                <p className="wrap-anywhere text-sm text-muted-foreground">{lead.email}</p>
+                <time dateTime={lead.createdAt} className="text-xs tabular-nums text-muted-foreground">{dateTime(lead.createdAt)}</time>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">{LEAD_KIND[lead.kind]}</Badge>
+              <Badge variant="outline">{LEAD_STATUS[lead.status]}{lead.archivedReason && ` · ${ARCHIVE_REASONS[lead.archivedReason]}`}</Badge>
+              {lead.spamCheck === "unverified" && <Badge variant="outline"><ShieldAlert />Não verificado</Badge>}
+            </div>
+          </>}
+        </header>
+        {error && <div className="[&_button]:min-h-11"><LoadError full={!lead} message={error} onRetry={onRetry} /></div>}
+        {!lead && !error && <div className="flex justify-center py-10"><Spinner className="size-8" /></div>}
+        {lead && <>
+          <div className="max-w-prose space-y-3 whitespace-pre-wrap break-words text-base leading-relaxed">
+            {lead.message || lead.description
+              ? [lead.message, lead.description].map((text, index) => text && <p key={index}>{text}</p>)
+              : <p className="text-sm text-muted-foreground">Sem mensagem escrita.</p>}
+          </div>
+          {lead.notifyStatus === "failed" && (
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm">
+              <MailWarning className="size-5 shrink-0" aria-hidden />
+              <p className="min-w-0 flex-1">Um e-mail deste contato não saiu.{lead.notifyLastError && ` ${lead.notifyLastError}.`}</p>
+              <Button variant="outline" className="min-h-11" disabled={pending} onClick={() => run(async () => {
+                const { lead: updated } = await resendLeadNotification(lead.id);
+                onUpdate(updated);
+                if (updated.notifyStatus === "sent") toast.success("E-mails enviados");
+                else toast.error("O envio falhou de novo.");
+              }, "Não foi possível reenviar o aviso.")}>Reenviar</Button>
+            </div>
+          )}
+          <details className="rounded-lg border border-border px-3">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Contato, orçamento e detalhes</summary>
+            <div className="space-y-4 pb-3"><LeadSections lead={lead} /></div>
+          </details>
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            {lead.status === "archived" ? (
+              <Button variant="outline" className="min-h-11" disabled={pending} onClick={() => onStatus("seen")}><RotateCcw />Reabrir</Button>
+            ) : (
+              <label className="max-w-full">
+                <span className="sr-only">Arquivar com motivo</span>
+                <select className={cn(selectClass, "min-h-11")} value="" disabled={pending} onChange={(event) => onStatus("archived", event.target.value as LeadArchivedReason)}>
+                  <option value="" disabled>Arquivar com motivo…</option>
                   {Object.entries(ARCHIVE_REASONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
             )}
-            <Button variant="outline" size="sm" disabled={pending} title="Fechou contrato? Guarda os dados por mais 12 meses." onClick={() => run(() => retainLead(id), "Dados guardados por mais 12 meses")}>
-              <ShieldCheck />Guardar por 12 meses
-            </Button>
-            <Button variant="destructive" size="sm" className="ml-auto" disabled={pending} onClick={() => setDeleting(true)}><Trash2 />Excluir</Button>
+            <Button variant="outline" className="min-h-11" disabled={pending} title="Fechou contrato? Guarda os dados por mais 12 meses." onClick={() => run(async () => {
+              onUpdate((await retainLead(lead.id)).lead);
+              toast.success("Dados guardados por mais 12 meses");
+            }, "Não foi possível guardar os dados.")}><ShieldCheck />Guardar por 12 meses</Button>
+            <Button variant="destructive" className="min-h-11" disabled={pending} onClick={() => setDeleting(true)}><Trash2 />Excluir</Button>
           </div>
-        )}
-        <ConfirmDialog
-          open={deleting} title="Excluir contato" onClose={() => setDeleting(false)}
-          onConfirm={async () => { await deleteLead(id); toast.success("Contato excluído"); onChange(); onClose(); }}
-        >
-          Os dados de {lead?.name} serão apagados. Não dá para desfazer.
-        </ConfirmDialog>
-      </SheetContent>
-    </Sheet>
+          <ConfirmDialog
+            open={deleting} title="Excluir contato" onClose={() => setDeleting(false)} buttonClassName="min-h-11"
+            onConfirm={() => mutate(async () => {
+              try {
+                await deleteLead(lead.id);
+              } catch {
+                throw new Error("Não foi possível excluir o contato.");
+              }
+              toast.success("Contato excluído");
+              onClose();
+            })}
+          >
+            Os dados deste contato serão apagados. Não dá para desfazer.
+          </ConfirmDialog>
+        </>}
+      </div>
+    </article>
   );
 }

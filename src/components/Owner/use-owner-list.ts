@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { API, ownerId, setupAuth } from "@/lib/axios";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Meta } from "@/types/projects";
@@ -15,21 +15,24 @@ export function ownerListFilter(query: Record<string, string>, name: string, val
   return { ...query, [name]: value, page: "1" };
 }
 
-export function useOwnerList<T>(collection: OwnerCollection) {
-  const [query, setQuery] = useState<Record<string, string>>({ page: "1", search: "" });
+export function useOwnerList<T>(collection: OwnerCollection, initialStatus = "") {
+  const [query, setQuery] = useState<Record<string, string>>({ page: "1", search: "", ...(initialStatus && { status: initialStatus }) });
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<T[]>([]);
   const [meta, setMeta] = useState<Meta>({ page: 1, limit: 10, total: 0, hasNextPage: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
   const storageKey = `owner:${ownerId}:${collection}:view`;
+  const refresh = useCallback(() => setRevision(value => value + 1), []);
 
   useEffect(() => {
+    if (collection === "leads") return;
     try { setView(localStorage.getItem(storageKey) === "list" ? "list" : "grid"); }
     catch { /* Storage can be unavailable in private browsers. */ }
-  }, [storageKey]);
+  }, [collection, storageKey]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -59,6 +62,7 @@ export function useOwnerList<T>(collection: OwnerCollection) {
       }
       setItems(result);
       setMeta(pagination);
+      setUpdatedAt(Date.now());
     }).catch((reason) => {
       if (!controller.signal.aborted) setError(errorMessage(reason, "Não foi possível carregar a lista. Tente novamente."));
     }).finally(() => {
@@ -68,12 +72,13 @@ export function useOwnerList<T>(collection: OwnerCollection) {
   }, [collection, query, revision]);
 
   return {
-    items, meta, loading, error, query, search, setSearch, view,
-    refresh: () => setRevision(value => value + 1),
+    items, meta, loading, error, query, search, setSearch, view, updatedAt,
+    refresh,
     filter: (name: string, value: string) => setQuery(current => ownerListFilter(current, name, value)),
     page: (page: number) => setQuery(current => ({ ...current, page: String(page) })),
     changeView: (next: "grid" | "list") => {
       setView(next);
+      if (collection === "leads") return;
       try { localStorage.setItem(storageKey, next); }
       catch { /* The view still works without persistent storage. */ }
     },

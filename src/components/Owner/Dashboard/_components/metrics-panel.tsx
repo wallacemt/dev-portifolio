@@ -46,7 +46,7 @@ function MetricsBody({ data, loading }: { data: AnalyticsResponse; loading: bool
     <div className={cn("space-y-6", loading && "opacity-60")} aria-busy={loading}>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse rounded-md bg-roxo700/50 p-3">
+          <div key={label} className="flex flex-col-reverse rounded-md owner-vidro-leve p-3">
             <dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-2xl font-bold tabular-nums">{value}</dd>
           </div>
         ))}
@@ -63,14 +63,18 @@ function MetricsBody({ data, loading }: { data: AnalyticsResponse; loading: bool
 }
 
 /** Métricas de um período: do portfólio ou de um projeto. `fetchMetrics` precisa ser estável. */
-export function MetricsPanel({ fetchMetrics }: { fetchMetrics: (from: Date, to: Date) => Promise<AnalyticsResponse> }) {
+export function useMetrics(fetchMetrics: (from: Date, to: Date) => Promise<AnalyticsResponse>) {
   const [range, setRange] = useState<DateRange>(() => ({ from: subDays(new Date(), 30), to: new Date() }));
   const load = useCallback(() => fetchMetrics(range.from as Date, range.to as Date), [fetchMetrics, range]);
-  const { data, error, loading, reload } = useLoad(load);
+  return { range, setRange, ...useLoad(load) };
+}
+
+export function MetricsPanel({ metrics }: { metrics: ReturnType<typeof useMetrics> }) {
+  const { range, setRange, data, error, loading, reload } = metrics;
   return (
     <div className="space-y-4">
       <DateRangePicker className="w-fit" value={range} maxDays={365} onChange={(next) => { if (next?.from && next.to) setRange(next); }} />
-      {error && <LoadError message={error} onRetry={reload} />}
+      {error && <LoadError full={!data} message={error} onRetry={reload} />}
       {!data && loading && <Skeleton className="h-80 w-full" />}
       {data && !error && <MetricsBody data={data} loading={loading} />}
     </div>

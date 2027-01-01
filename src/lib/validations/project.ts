@@ -6,6 +6,13 @@ import { optionalUrl } from "./shared";
 
 export const MAX_VIDEOS = 5;
 
+/** Mesma regra da API. */
+function isHealthUrl(value: string) {
+  if (!URL.canParse(value)) return false;
+  const { protocol, username, password } = new URL(value);
+  return (protocol === "http:" || protocol === "https:") && !username && !password;
+}
+
 export const projectFormSchema = z.object({
   title: z.string().trim().min(3, "Use ao menos 3 caracteres").max(50, "No máximo 50 caracteres"),
   description: z.string().trim().min(10, "Use ao menos 10 caracteres").max(500, "No máximo 500 caracteres"),
@@ -18,6 +25,9 @@ export const projectFormSchema = z.object({
   frontend: optionalUrl("Link inválido"),
   backend: optionalUrl("Link inválido"),
   videos: z.array(z.string().refine(isYoutubeUrl, "Use links do YouTube")).max(MAX_VIDEOS, `No máximo ${MAX_VIDEOS} vídeos`),
+  stackName: z.string().trim(),
+  containerNames: z.array(z.string().trim().min(1, "Informe o nome do container")),
+  healthUrl: z.string().trim().refine((value) => !value || isHealthUrl(value), "Use um endereço http ou https, sem usuário e senha"),
 });
 
 export type ProjectFormData = z.infer<typeof projectFormSchema>;
@@ -34,9 +44,12 @@ export const projectToForm = (project?: AdminProject): ProjectFormData => ({
   frontend: project?.frontend ?? "",
   backend: project?.backend ?? "",
   videos: project?.videos ?? [],
+  stackName: project?.stackName ?? "",
+  containerNames: project?.containerNames ?? [],
+  healthUrl: project?.healthUrl ?? "",
 });
 
-/** "" limpa os links no backend. */
+/** "" limpa os links, a stack e a verificação no backend; lista vazia limpa os containers. */
 export const projectToPayload = (data: ProjectFormData): ProjectAdd => data;
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);

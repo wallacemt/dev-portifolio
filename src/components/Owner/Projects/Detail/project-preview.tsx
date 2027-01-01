@@ -23,7 +23,7 @@ function LivePreview({ url, title }: { url: string; title: string }) {
 export function ProjectPreview({ project }: { project: AdminProject }) {
   const [tab, setTab] = useState("capture");
   return (
-    <Card className="bg-roxo600">
+    <Card className="owner-vidro">
       <Tabs value={tab} onValueChange={setTab}>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle>Página inicial</CardTitle>

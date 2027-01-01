@@ -8,7 +8,7 @@ export type StreamStatus = "connecting" | "live" | "offline";
 
 const POLL_INTERVAL_MS = 15000;
 
-export const useAnalyticsStream = () => {
+export const useAnalyticsStream = (enabled: boolean) => {
   const [data, setData] = useState<AnalyticsStreamEvent | null>(null);
   const [status, setStatus] = useState<StreamStatus>("connecting");
   const pollInFlight = useRef(false);
@@ -29,6 +29,7 @@ export const useAnalyticsStream = () => {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     let pollTimer: ReturnType<typeof setInterval> | undefined;
 
     const stopPolling = () => {
@@ -54,7 +55,7 @@ export const useAnalyticsStream = () => {
       stopPolling();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   return { data, status, refresh };
 };

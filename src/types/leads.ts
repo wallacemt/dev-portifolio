@@ -7,12 +7,21 @@ export interface LeadSummary {
   name: string;
   company: string | null;
   serviceTitle: string | null;
+  subject?: string | null;
+  snippet?: string | null;
   language: string;
   status: LeadStatus;
   spamCheck: "passed" | "unverified";
   notifyStatus: "pending" | "sent" | "failed";
   createdAt: string;
   enrichedAt: string | null;
+}
+
+export interface LeadStatusResult {
+  id: string;
+  ok: boolean;
+  status?: LeadStatus;
+  error?: string;
 }
 
 export interface Lead extends LeadSummary {

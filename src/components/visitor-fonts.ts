@@ -7,5 +7,5 @@ import { Bodoni_Moda, Libre_Franklin } from "next/font/google";
 const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--font-title", style: ["normal", "italic"], display: "swap", preload: true });
 const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-textBody", display: "swap", preload: true });
 
-/** `visitor` liga as cores, os botões e o cursor da área pública (globals.css). O admin segue com `fontClasses`. */
-export const visitorClasses = `visitor ${bodoni.variable} ${franklin.variable}`;
+export const portfolioFonts = `${bodoni.variable} ${franklin.variable}`;
+export const visitorClasses = `visitor ${portfolioFonts}`;

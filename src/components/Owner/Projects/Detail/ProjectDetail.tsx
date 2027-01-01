@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Code, Edit, ExternalLink, Github } from "lucide-react";
+import { ArrowLeft, Edit, ExternalLink, Github } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import { ProjectUmami } from "./project-umami";
 function Summary({ project }: { project: AdminProject }) {
   const links = [["Frontend", project.frontend], ["Backend", project.backend]].filter((link): link is [string, string] => Boolean(link[1]));
   return (
-    <Card className="bg-roxo600">
+    <Card className="owner-vidro">
       <CardHeader><CardTitle>Sobre o projeto</CardTitle></CardHeader>
       <CardContent className="space-y-4 text-sm">
         <p className="whitespace-pre-wrap break-words">{project.description}</p>
@@ -42,26 +42,28 @@ function Summary({ project }: { project: AdminProject }) {
 }
 
 export function ProjectDetail({ id }: { id: string }) {
-  const { data: project, setData, error, reload } = useLoad(useCallback(() => getAdminProject(id), [id]));
+  const { data: project, setData, error, refreshing, updatedAt, reload } = useLoad(useCallback(() => getAdminProject(id), [id]));
   const [editing, setEditing] = useState(false);
 
   return (
     <OwnerPage
-      title={project?.title ?? "Projeto"} icon={<Code className="size-6" />} description="Preview, capturas e métricas do projeto."
-      actions={<>
-        <Button asChild variant="ghost"><Link href="/owner/projects"><ArrowLeft />Projetos</Link></Button>
-        {project?.deployment && <Button asChild variant="outline"><a href={project.deployment} target="_blank" rel="noopener noreferrer"><ExternalLink />Abrir app</a></Button>}
-        {project && <Button variant="primary" onClick={() => setEditing(true)}><Edit />Editar</Button>}
-      </>}
+      title={project?.title ?? "Projeto"} description="Preview, capturas e métricas do projeto."
+      onRefresh={reload} refreshing={refreshing} updatedAt={updatedAt}
+      help={<p>O título, a descrição, as tecnologias, os links e as capturas aparecem no site, na página Projetos e no cinema da landing, se o projeto estiver visível. As métricas só você vê.</p>}
+      actions={project && <Button variant="primary" aria-label="Editar projeto" title="Editar projeto" onClick={() => setEditing(true)}><Edit />Editar</Button>}
     >
-      {error && <LoadError message={error} onRetry={reload} />}
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Button asChild variant="outline" className="min-h-11"><Link href="/owner/projects" aria-label="Voltar a Projetos"><ArrowLeft />Projetos</Link></Button>
+        {project?.deployment && <Button asChild variant="outline" className="min-h-11"><a href={project.deployment} target="_blank" rel="noopener noreferrer"><ExternalLink />Abrir app</a></Button>}
+      </div>
+      {error && <LoadError full={!project} message={error} onRetry={reload} />}
       {!project && !error && <Skeleton className="h-96" />}
       {project && (
         <OwnerTabs tabs={[
           { value: "visao", label: "Visão geral", content: (
             <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]"><ProjectPreview project={project} /><Summary project={project} /></div>
           ) },
-          { value: "metricas", label: "Métricas", content: <ProjectMetrics projectId={project.id} websiteId={project.umami.websiteId} configured={project.umami.configured} /> },
+          { value: "metricas", label: "Métricas", content: <ProjectMetrics projectId={project.id} websiteId={project.umami.websiteId} configured={project.umami.configured} readAt={updatedAt} /> },
           { value: "capturas", label: "Capturas", content: <ProjectCaptures project={project} onChange={setData} /> },
           { value: "configuracao", label: "Configuração", content: <ProjectUmami project={project} onChange={setData} /> },
         ]} />

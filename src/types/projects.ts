@@ -76,6 +76,9 @@ export interface ProjectAdd {
   previewImage: string;
   logoUrl?: string;
   videos?: string[];
+  stackName?: string;
+  containerNames?: string[];
+  healthUrl?: string;
 }
 
 export interface ProjectAddResponse {

@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Wallet } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatRange, limitsError, limitsToRanges, rangesToLimits } from "@/lib/leads";
-import { getPricing, markPricingReviewed, updatePricing } from "@/services/leadsApi";
+import { markPricingReviewed, updatePricing } from "@/services/leadsApi";
 import { errorMessage } from "@/services/ownerRequest";
 import type { Currency, PricingResponse } from "@/types/leads";
-import { Field, LoadError, SubmitButton } from "../../owner-kit";
-import { useLoad } from "../../use-load";
+import { Field, SubmitButton } from "../../owner-kit";
+import { ProfileDialog } from "./profile-dialog";
+import { ProfileValue, type ProfileEditorProps } from "./profile-section";
 
 const CURRENCIES: [Currency, string][] = [["BRL", "Visitantes em português (R$)"], ["USD", "Demais idiomas (US$)"]];
+const RANGES_HINT = "As faixas aparecem no formulário de contato.";
+const SOURCES_HINT = "As fontes de preço ficam só no painel.";
 const date = (value: string) => new Date(value).toLocaleDateString("pt-BR", { timeZone: "UTC" });
 
 function Distribution({ data }: { data: PricingResponse }) {
@@ -24,12 +24,12 @@ function Distribution({ data }: { data: PricingResponse }) {
   if (!total) return <p className="text-sm text-muted-foreground">Nenhum contato informou orçamento ainda.</p>;
   const rows = [...data.pricing.budgetRanges.BRL.map((range) => [range.key, formatRange(range, "BRL")] as const), ["unknown", "Não sabe"] as const];
   return (
-    <ul className="space-y-2 text-sm">
-      {rows.map(([key, label], index) => (
+    <ul className="owner-entry-list space-y-2 text-sm">
+      {rows.map(([key, label]) => (
         <li key={key} className="grid grid-cols-[1fr_auto] gap-x-3">
-          <span>{index < 4 && <span className="text-muted-foreground">Faixa {index + 1} · </span>}{label}</span>
+          <span>{label}</span>
           <span className="tabular-nums">{stats[key]}</span>
-          <span className="col-span-2 mt-1 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <span className="col-span-2 mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-role-action" style={{ width: `${(stats[key] / total) * 100}%` }} />
           </span>
         </li>
@@ -38,79 +38,104 @@ function Distribution({ data }: { data: PricingResponse }) {
   );
 }
 
-export function PricingConfig() {
-  const { data, setData, error, reload } = useLoad(getPricing);
-  const [limits, setLimits] = useState<Record<Currency, number[]>>({ BRL: [], USD: [] });
-  const [sources, setSources] = useState("");
+export function PricingRead({ data }: { data: PricingResponse }) {
+  return (
+    <>
+      <dl className="owner-entry-list grid gap-5 sm:grid-cols-2">
+        {CURRENCIES.map(([currency, title]) => (
+          <ProfileValue key={currency} label={title} hint={RANGES_HINT}>
+            {data.pricing.budgetRanges[currency].length ? (
+              <ul>
+                {data.pricing.budgetRanges[currency].map((range) => <li key={range.key}>{formatRange(range, currency)}</li>)}
+              </ul>
+            ) : null}
+          </ProfileValue>
+        ))}
+        <div className="sm:col-span-2">
+          <ProfileValue label="Fontes da pesquisa" hint={SOURCES_HINT}>{data.pricing.sources.join("\n")}</ProfileValue>
+        </div>
+      </dl>
+      <p className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm">
+        Última revisão em {date(data.pricing.lastMarketReview)}, próxima em {date(data.pricing.nextReviewAt)}.
+        {new Date(data.pricing.nextReviewAt) < new Date() && <Badge variant="destructive">Revisão atrasada</Badge>}
+      </p>
+      <div><h3 className="mb-2 text-sm font-medium">O que os contatos informaram</h3><Distribution data={data} /></div>
+    </>
+  );
+}
+
+export function PricingConfig({ data, onUpdate, onClose }: ProfileEditorProps & {
+  data: PricingResponse; onUpdate: (data: PricingResponse) => void;
+}) {
+  const originalLimits = { BRL: rangesToLimits(data.pricing.budgetRanges.BRL), USD: rangesToLimits(data.pricing.budgetRanges.USD) };
+  const originalSources = data.pricing.sources.join("\n");
+  const [limits, setLimits] = useState(originalLimits);
+  const [sources, setSources] = useState(originalSources);
   const [pending, setPending] = useState<"save" | "keep" | null>(null);
-
-  useEffect(() => {
-    if (!data) return;
-    setLimits({ BRL: rangesToLimits(data.pricing.budgetRanges.BRL), USD: rangesToLimits(data.pricing.budgetRanges.USD) });
-    setSources(data.pricing.sources.join("\n"));
-  }, [data]);
-
   const errors = { BRL: limitsError(limits.BRL), USD: limitsError(limits.USD) };
+  const dirty = sources !== originalSources || CURRENCIES.some(([currency]) =>
+    limits[currency].some((value, index) => value !== originalLimits[currency][index]),
+  );
+
   const run = async (kind: "save" | "keep", action: () => Promise<PricingResponse>, message: string) => {
+    if (pending) return;
     setPending(kind);
     try {
-      setData(await action());
+      onUpdate(await action());
       toast.success(message);
+      onClose();
     } catch (reason) {
       toast.error(errorMessage(reason));
     } finally {
       setPending(null);
     }
   };
-  const save = () => run("save", () => updatePricing(
-    { BRL: limitsToRanges(limits.BRL), USD: limitsToRanges(limits.USD) },
-    sources.split(/\s+/).filter(Boolean),
-  ), "Faixas salvas");
+
+  const save = () => {
+    if (errors.BRL || errors.USD) {
+      toast.error("Revise os limites das faixas.");
+      return;
+    }
+    if (!dirty) { onClose(); return; }
+    void run("save", () => updatePricing(
+      { BRL: limitsToRanges(limits.BRL), USD: limitsToRanges(limits.USD) },
+      sources.split(/\s+/).filter(Boolean),
+    ), "Orçamento atualizado");
+  };
 
   return (
-    <Card className="max-w-4xl bg-roxo600">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Wallet className="size-5" />Orçamento</CardTitle>
-        <CardDescription>Faixas oferecidas no formulário de contato.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {error && <LoadError message={error} onRetry={reload} />}
-        {!data && !error && <Skeleton className="h-40 w-full" />}
-        {data && <>
-          <p className="flex flex-wrap items-center gap-2 text-sm">
-            Última revisão em {date(data.pricing.lastMarketReview)}, próxima em {date(data.pricing.nextReviewAt)}.
-            {new Date(data.pricing.nextReviewAt) < new Date() && <Badge variant="destructive">Revisão atrasada</Badge>}
-          </p>
-          <div className="grid gap-6 md:grid-cols-2">
-            {CURRENCIES.map(([currency, title]) => (
-              <fieldset key={currency} className="space-y-3">
-                <legend className="mb-2 font-medium">{title}</legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {limits[currency].map((value, index) => (
-                    <Field key={index} label={`${index + 1}º limite`}>
-                      <Input
-                        type="number" min={1} step={100} value={Number.isNaN(value) ? "" : value} aria-invalid={!!errors[currency]}
-                        onChange={(event) => setLimits((current) => ({ ...current, [currency]: current[currency].map((item, i) => (i === index ? event.target.valueAsNumber : item)) }))}
-                      />
-                    </Field>
-                  ))}
-                </div>
-                {errors[currency] ? <p role="alert" className="text-sm text-red-400">{errors[currency]}</p> : (
-                  <ul className="text-sm text-muted-foreground">
-                    {limits[currency].length === 3 && limitsToRanges(limits[currency]).map((range) => <li key={range.key}>{formatRange(range, currency)}</li>)}
-                  </ul>
-                )}
-              </fieldset>
-            ))}
-          </div>
-          <Field label="Fontes da pesquisa" hint="Um link por linha"><Textarea rows={3} value={sources} onChange={(event) => setSources(event.target.value)} /></Field>
-          <div><h3 className="mb-2 text-sm font-medium">O que os contatos informaram</h3><Distribution data={data} /></div>
-          <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-white/10 bg-roxo600 px-6 py-3">
-            <SubmitButton variant="outline" pending={pending === "keep"} disabled={!!pending} onClick={() => run("keep", markPricingReviewed, "Revisão registrada")}>Mantive os valores</SubmitButton>
-            <SubmitButton variant="primary" pending={pending === "save"} disabled={!!pending || !!errors.BRL || !!errors.USD} onClick={save}>Salvar faixas</SubmitButton>
-          </div>
-        </>}
-      </CardContent>
-    </Card>
+    <ProfileDialog title="Editar orçamento" description={RANGES_HINT} dirty={dirty} pending={pending !== null} onSubmit={save} onClose={onClose}>
+      <div className="grid gap-6 md:grid-cols-2">
+        {CURRENCIES.map(([currency, title]) => (
+          <fieldset key={currency} className="space-y-3">
+            <legend className="mb-2 font-medium">{title}</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {limits[currency].map((value, index) => (
+                <Field key={index} label={`${index + 1}º limite`} error={index === 0 ? errors[currency] || undefined : undefined}>
+                  <Input
+                    type="number" min={1} step={100} value={Number.isNaN(value) ? "" : value}
+                    onChange={(event) => {
+                      const next = event.currentTarget.valueAsNumber;
+                      setLimits((current) => ({ ...current, [currency]: current[currency].map((item, i) => i === index ? next : item) }));
+                    }}
+                  />
+                </Field>
+              ))}
+            </div>
+            {!errors[currency] && (
+              <ul className="text-sm text-muted-foreground">
+                {limitsToRanges(limits[currency]).map((range) => <li key={range.key}>{formatRange(range, currency)}</li>)}
+              </ul>
+            )}
+          </fieldset>
+        ))}
+      </div>
+      <Field label="Fontes da pesquisa" hint={`${SOURCES_HINT} Um link por linha.`}>
+        <Textarea rows={3} value={sources} onChange={(event) => setSources(event.target.value)} />
+      </Field>
+      <SubmitButton type="button" variant="outline" pending={pending === "keep"} disabled={dirty || pending !== null} onClick={() => run("keep", markPricingReviewed, "Revisão registrada")}>
+        Registrar revisão sem mudar os valores
+      </SubmitButton>
+    </ProfileDialog>
   );
 }

@@ -61,13 +61,13 @@ export function ProjectUmami({ project, onChange }: { project: AdminProject; onC
     toast.success(message);
   };
   return (
-    <Card className="bg-roxo600">
+    <Card className="owner-vidro">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Settings2 className="size-5" />Coleta de métricas (Umami)</CardTitle>
         <CardDescription>Liga este projeto a um website do Umami.</CardDescription>
       </CardHeader>
       <CardContent>
-        {!configured && <EmptyState title="Umami não configurado no servidor">Defina UMAMI_API_URL e UMAMI_API_KEY na API.</EmptyState>}
+        {!configured && <EmptyState figure="nao-configurado" title="Umami não configurado no servidor">Defina UMAMI_API_URL e UMAMI_API_KEY na API.</EmptyState>}
         {configured && !websiteId && <ConnectWebsite project={project} configure={configure} />}
         {configured && websiteId && (
           <div className="space-y-3">

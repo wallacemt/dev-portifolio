@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Edit, ExternalLink, FileText, School, Trash2 } from "lucide-react";
+import { CheckCircle2, Edit, ExternalLink, FileText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge as Tag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { type Badge, CERTIFICATION_STATUS, type Certification } from "@/types/ba
 import { FORMATION_TYPES, type Formation } from "@/types/formations";
 import { ActionsMenu, type CardActions, EntityCard, EntityList, type MenuAction } from "../entity-list";
 import { OwnerPage, OwnerTabs } from "../owner-kit";
+import { useOwnerList } from "../use-owner-list";
 import { BadgeForm } from "./_components/badge-form";
 import { CertificationForm } from "./_components/certification-form";
 import { FormationForm } from "./_components/formation-form";
@@ -95,24 +96,35 @@ function BadgeCard({ item, view, onEdit, onDelete }: CardActions & { item: Badge
 }
 
 export function FormationClientManager({ initial }: { initial: Formation | "new" | null }) {
+  const formations = useOwnerList<Formation>("formations");
+  const certifications = useOwnerList<Certification>("certifications");
+  const badges = useOwnerList<Badge>("badges");
+  const lists = [formations, certifications, badges];
+  const reads = lists.map(({ updatedAt }) => updatedAt);
   return (
-    <OwnerPage title="Formações" icon={<School className="size-6" />} description="Cursos, certificações e badges.">
+    <OwnerPage
+      title="Formações" description="Cursos, certificações e badges."
+      onRefresh={() => lists.forEach((list) => list.refresh())}
+      refreshing={lists.some((list) => list.loading)}
+      updatedAt={reads.every((at) => at !== null) ? Math.min(...reads as number[]) : null}
+      help={<p>Formações aparecem na página Formação e na trajetória da landing. Certificações e badges aparecem na página Formação e na tela de certificações da landing.</p>}
+    >
       <OwnerTabs tabs={[
         { value: "formacoes", label: "Formações", content: (
           <EntityList<Formation>
-            collection="formations" newLabel="Nova formação" noun="formação" path={PATH} initial={initial} onDelete={deleteFormation}
+            list={formations} collection="formations" newLabel="Nova formação" noun="formação" path={PATH} initial={initial} onDelete={deleteFormation}
             renderCard={(item, actions) => <FormationCard item={item} {...actions} />} renderForm={(props) => <FormationForm {...props} />}
           />
         ) },
         { value: "certificacoes", label: "Certificações", content: (
           <EntityList<Certification>
-            collection="certifications" newLabel="Nova certificação" noun="certificação" path={PATH} onDelete={deleteCertification}
+            list={certifications} collection="certifications" newLabel="Nova certificação" noun="certificação" path={PATH} onDelete={deleteCertification}
             renderCard={(item, actions) => <CertificationCard item={item} {...actions} />} renderForm={(props) => <CertificationForm {...props} />}
           />
         ) },
         { value: "badges", label: "Badges", content: (
           <EntityList<Badge>
-            collection="badges" newLabel="Novo badge" noun="badge" path={PATH} onDelete={deleteBadge}
+            list={badges} collection="badges" newLabel="Novo badge" noun="badge" path={PATH} onDelete={deleteBadge}
             renderCard={(item, actions) => <BadgeCard item={item} {...actions} />} renderForm={(props) => <BadgeForm {...props} />}
           />
         ) },

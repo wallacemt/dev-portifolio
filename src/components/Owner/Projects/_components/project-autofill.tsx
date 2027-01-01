@@ -48,7 +48,7 @@ export function GithubFill({ onFill }: { onFill: (values: Partial<ProjectFormDat
   });
 
   return (
-    <details className="rounded-md border border-white/10 bg-roxo600/40 px-4 py-3 text-sm">
+    <details className="rounded-md border border-white/10 owner-vidro-leve px-4 py-3 text-sm">
       <summary className="cursor-pointer font-medium"><Github className="mr-1.5 inline size-4" />Preencher com um repositório do GitHub</summary>
       <div className="mt-3 space-y-3">
         <div className="flex items-end gap-2">

@@ -17,17 +17,17 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
   const active = groups.flatMap(({ items }) => items.map(({ url }) => url))
     .filter((url) => pathname === url || pathname.startsWith(`${url}/`)).sort((a, b) => b.length - a.length)[0];
   return groups.map(({ label, items }) => (
-    <SidebarGroup key={label}>
+    <SidebarGroup key={label} className="group-data-[collapsible=icon]:px-1.5">
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map(({ title, url, icon: ItemIcon, badge }) => (
             <SidebarMenuItem key={url}>
-              <SidebarMenuButton asChild tooltip={title} isActive={url === active}>
+              <SidebarMenuButton asChild tooltip={title} isActive={url === active} className="h-11 gap-2.5 rounded-lg group-data-[collapsible=icon]:justify-center">
                 <Link href={url} aria-current={url === active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
-                  <ItemIcon />
-                  <span>{title}</span>
-                  {badge}
+                  <ItemIcon aria-hidden="true" />
+                  <span className="truncate group-data-[collapsible=icon]:sr-only">{title}</span>
+                  {badge && <span className="ml-auto group-data-[collapsible=icon]:sr-only">{badge}</span>}
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

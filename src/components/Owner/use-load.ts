@@ -1,33 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, type SetStateAction } from "react";
 import { errorMessage } from "@/services/ownerRequest";
+import { initialLoad, readLoad, reduceLoad } from "./load-state";
 
 /** Carrega dados no mount e ignora respostas atrasadas. `load` precisa ser estável (módulo ou useCallback). */
 export function useLoad<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [state, dispatch] = useReducer(reduceLoad<T>, load, initialLoad<T>);
   const latest = useRef(0);
+  const active = useRef<typeof load | null>(load);
+
+  const setData = useCallback((data: SetStateAction<T | null>) => {
+    dispatch({ type: "setData", source: load, data });
+  }, [load]);
 
   const reload = useCallback(async () => {
+    if (active.current !== load) return;
     const request = ++latest.current;
-    setLoading(true);
-    setError("");
+    dispatch({ type: "start", source: load, request });
     try {
-      const result = await load();
-      if (request === latest.current) setData(result);
+      const data = await load();
+      dispatch({ type: "success", request, data, at: Date.now() });
     } catch (reason) {
-      if (request === latest.current) setError(errorMessage(reason));
-    } finally {
-      if (request === latest.current) setLoading(false);
+      dispatch({ type: "failure", request, error: errorMessage(reason) });
     }
   }, [load]);
 
   useEffect(() => {
-    reload();
-    return () => { latest.current++; };
-  }, [reload]);
+    active.current = load;
+    void reload();
+    return () => { active.current = null; };
+  }, [load, reload]);
 
-  return { data, setData, error, loading, reload };
+  return { ...readLoad(state, load), setData, reload };
 }

@@ -181,8 +181,9 @@
   }
 }
 
-/* ---------- Área pública ---------- */
-.visitor {
+/* ---------- Cores compartilhadas ---------- */
+.visitor,
+.owner {
   --foreground: #fbf3e8;
   --Destaque: #ff6a4d;
   --textura-roxo-1-hex: #c99bff;
@@ -206,6 +207,7 @@
   --shadow-soft: 0 1px 2px #05010f4d, 0 18px 44px -22px #05010fb3;
   accent-color: var(--ambar);
 }
+/* ---------- Área pública ---------- */
 /* Arrastar na página não pinta o texto; campos e o que serve para copiar continuam selecionáveis. */
 .visitor {
   -webkit-user-select: none;
@@ -241,6 +243,10 @@
 }
 .visitor ::-webkit-scrollbar-thumb {
   background-color: #8a43d6;
+}
+.owner::-webkit-scrollbar-thumb,
+.owner ::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--textura-roxo-2-hex) 75%, var(--background));
 }
 /* Chão comum das páginas; cada seção da landing põe o próprio fundo por cima. */
 .visitor-ground {

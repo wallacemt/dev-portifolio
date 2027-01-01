@@ -49,7 +49,7 @@ export function ProjectCaptures({ project, onChange }: { project: AdminProject; 
   };
 
   return (
-    <Card className="bg-roxo600">
+    <Card className="owner-vidro">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Camera className="size-5" />Capturas</CardTitle>
         <CardDescription>O servidor abre o app publicado e fotografa as páginas.</CardDescription>
@@ -81,7 +81,7 @@ export function ProjectCaptures({ project, onChange }: { project: AdminProject; 
 
         <div>
           <h3 className="mb-2 text-sm font-medium">Galeria ({project.screenshots.length})</h3>
-          {project.screenshots.length === 0 ? <EmptyState title="Nenhuma captura na galeria" /> : (
+          {project.screenshots.length === 0 ? <EmptyState figure="vazio" title="Nenhuma captura na galeria" /> : (
             <ul className="grid grid-cols-2 gap-3">
               {project.screenshots.map((url, index) => (
                 <li key={url} className="overflow-hidden rounded-md border border-white/10">

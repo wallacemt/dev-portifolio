@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartNoAxesCombined, Code, Edit, ExternalLink, Eye, EyeOff, Github, Trash2 } from "lucide-react";
+import { ChartNoAxesCombined, Edit, ExternalLink, Eye, EyeOff, Github, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import type { Project } from "@/types/projects";
 import { ActionsMenu, type CardActions, EntityCard, EntityList } from "../entity-list";
 import { IconButton, OwnerPage } from "../owner-kit";
 import { useLoad } from "../use-load";
+import { useOwnerList } from "../use-owner-list";
 import { ProjectForm } from "./_components/project-form";
 
 const MAX_TECHS = 4;
@@ -65,10 +66,15 @@ function ProjectCard({ project, visits, view, onEdit, onDelete, refresh }: CardA
 
 export function ProjectsManager({ initial }: { initial: Project | "new" | null }) {
   const visits = useLoad(getProjectVisits);
+  const list = useOwnerList<Project>("projects");
   return (
-    <OwnerPage title="Projetos" icon={<Code className="size-6" />} description="O que aparece na vitrine do portfólio.">
+    <OwnerPage
+      title="Projetos" description="O que aparece na vitrine do portfólio."
+      onRefresh={() => { list.refresh(); return visits.reload(); }} refreshing={list.loading} updatedAt={list.updatedAt}
+      help={<p>Os projetos visíveis aparecem na página Projetos; os atualizados por último vão para o cinema da landing e para o computador do topo. Os ocultos ficam só aqui.</p>}
+    >
       <EntityList<Project>
-        collection="projects" newLabel="Novo projeto" noun="projeto" path="/owner/projects" initial={initial} onDelete={deleteProject}
+        list={list} collection="projects" newLabel="Novo projeto" noun="projeto" path="/owner/projects" initial={initial} onDelete={deleteProject}
         renderCard={(project, actions) => <ProjectCard project={project} visits={visits.data?.[project.id]} {...actions} />}
         renderForm={({ item, ...props }) => <ProjectForm id={item?.id} {...props} />}
       />

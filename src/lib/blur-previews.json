@@ -31,5 +31,17 @@
   "/landing/retrato-violino.jpg": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAwCdASoOABIAPu1iqU2ppaQiMAgBMB2JaQAAV+U6jYk484OB9AAA/txw28KUwoDthSgeInAT3bKY7XIALgUAsG/LBB7Gl4tig40Myl8nsdVyCh6LKgAA",
   "/landing/televisao-sala-celular.jpg": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAwCdASoOABUAPu1iqU2ppaOiMAgBMB2JQBdgA9CYUPFgAP7syJN9gQEULWEcHxxk29/URmAAeWGp93/JIEhlxKYmd7ks8P8Hyzwm6tPUenyxystMhAAA",
   "/landing/televisao-sala.jpg": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoOAAkAA4BaJZgCdAELZQWahAAA/t4FIzi4qkWIfXF204vBI9/9slR6gueip38Ng7lX99T1WT01v4AA",
+  "/owner/correio.jpg": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoOAAgAA4BaJZgCdADz4RL3NgAA/uwRh4OAVC2O/euD+vCaAsLtXw1gwKHYNEZV6h7cLuTec0YDHgist0JQAA==",
+  "/owner/estudio-dia-celular.jpg": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAwBQCdASoOABkAPu1iqU2ppaOiMAgBMB2JaACdMoGv/l2ALoBRwHyv4rsJdB3r/7XQAAD+5Q7H+G1X+CJdYQmfHWkSjiJhdo1QUgMPQh++9J+G28FPOpP28qunzx9BwoifjbPgPZCM5LP1RPjbLLcHU1VzOwanNFs8n1bE6RENuw0JjkPrSZ/MnnJOI52MPp1ud2W0DEDOP38Pn/BZxELYICb5/sAA",
+  "/owner/estudio-dia.jpg": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoOAAgAA4BaJaACdAEXeZ3561SAAP7p9hNBBqZSdxhq7lEpqli01l7dcPJEovLyOBBtVLVMmj0FipfREyaeqIAA",
+  "/owner/estudio-noite-celular.jpg": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADQBACdASoOABkAPu1iqU2ppaOiMAgBMB2JZl2ARhYh/B9Bm/2f/ArQfk6AC0z5gAD+7woWroCT7rFo6OElpzCOpTkGKnKO51Ne9wrFQt/UspDbPPjbfXPh9B3mXgLysUwqe4J+fnFqsvhfBJlxESQvd0rz6K5TC58p6SHXy5dDxeKPskrBR8Fr+w2MMg0AkAA=",
+  "/owner/estudio-noite.jpg": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoOAAgAA4BaJagCdAEO4mQl1AAA/uxHTxadPuLaYto3yW9LDIFPs1pSnG1JTsOf/gbFwAAeLOqMhy0/3cAAAA==",
+  "/owner/farol.jpg": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAABQAgCdASoOAAgAA4BaJaACdEf/gbjSSCpOPwAA/vLj7NKaCt3bGygNsNMuWBrInuqcLLywHL4qlNgohgEPTordNeJDiYaG4NXMAAAA",
+  "/owner/porta-aberta-celular.jpg": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoOABkAPu1iqU2ppaOiMAgBMB2JbACdACIAOmZWyf5vzMGHAAD+6fdNG9p6O6+yNiSJ02qcAg31juKz3KnHZ+K8opApmXiwde0/1PfhXllFAPB9RtiLxQNVmAq5PG49IHIAAA==",
+  "/owner/porta-aberta.jpg": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoOAAgAA4BaJbACdADH18/nbAAA/vV7z6zN53yRw9GhqiXylDCeesQMpgU+6wG2D+jj50IQiQK8AAAA",
+  "/owner/porta-fechada-celular.jpg": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoOABkAPu1iqU2ppaOiMAgBMB2JbACdACFNp2ZEozuk6QAA/un3TRvpPcRX/N5bWUSvPeCkrSnej1wDoM5Ecs8V4ep76VFlEgYF/DJd8EMmK4vMj+QbRSQ0AAA=",
+  "/owner/porta-fechada.jpg": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAgCdASoOAAgAA4BaJaACdH8AFwRdNiOrSAAA/vV7z6s89tzDbJxkPRw4n95JGBKUSAYbPDk9gRoUGAA=",
+  "/owner/vestibulo-celular.jpg": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoOABkAPu1iqU2ppaOiMAgBMB2JagCw7CPss/unPaIuoc8AAP7sQUTGQo6z/dLPKlJTfV3iaPq/kUQRsjUwrEz41Bvse3tDmDNvIwNYuxHShk7HkwAAAA==",
+  "/owner/vestibulo.jpg": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoOAAgAA4BaJbACdAEPUq4f19QIAP71dHWFHJUM1kDsBrUq/L6NoZ2Svp5fBpUYv7mdIY0SxcVdcXq8OqAAAA==",
   "/radio/capa.jpg": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAQCdASoOAA4AA4BaJbACdAEK2pookAD+75CcTJLHy/LMmPddwhakhiPM+sOqeHwZqZXXqRqi0JBpsp95CwbX0JcKqfjJ0LG+w694uT7ux6WN8EwnjNJziyy3tDEadhV198o0deMJyDcHobg3AAAA"
 }
