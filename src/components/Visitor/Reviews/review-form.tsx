@@ -2,6 +2,7 @@
 import { isAxiosError } from "axios";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { sendReview, type ReviewsTexts } from "@/services/reviewsPublic";
+import { legalLinkLabel } from "@/lib/legal-links";
 import { REVIEW_COLORS, REVIEW_FIGURES, type ReviewColor, type ReviewFigure, type ReviewInput } from "@/types/review";
 import { Check, Choices, Field, Input, wired } from "../Form/fields";
 import { paper } from "./review-dialog";
@@ -95,8 +96,9 @@ export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language:
           {/* O folheto como vai ficar no varal. */}
           <div className="booklet" aria-hidden="true" style={paper(color)}>
             <Woodcut key={figure} figure={figure} />
-            <span className="booklet-text">{preview.message || texts.message}</span>
-            <span className="booklet-name">{preview.name || texts.name}</span>
+            {/* O gravador mascara o texto digitado nestes elementos. */}
+            <span className="booklet-text rr-mask">{preview.message || texts.message}</span>
+            <span className="booklet-name rr-mask">{preview.name || texts.name}</span>
           </div>
           <div className="slip-picks">
             <fieldset>
@@ -145,6 +147,7 @@ export function ReviewForm({ texts, language }: { texts: ReviewsTexts; language:
       <div>
         <Check {...field("consent")}>{texts.consent}</Check>
         {errors.consent && <p id="review-consent-error" className="slip-error">{errors.consent}</p>}
+        <a href={`/watch/${language}/privacy#reviews`} target="_blank" rel="noopener noreferrer" className="link-line mt-2 inline-flex min-h-11 items-center">{legalLinkLabel(language)}</a>
       </div>
       <p role="alert" className="slip-error empty:hidden">{failure}</p>
       <button type="submit" disabled={state === "sending"} className="slip-send">{state === "sending" ? texts.sending : texts.send}</button>

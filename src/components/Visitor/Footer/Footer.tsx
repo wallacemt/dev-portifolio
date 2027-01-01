@@ -12,6 +12,7 @@ import { ownerGithubUsername } from "@/lib/axios";
 import { htmlLang } from "@/lib/html-lang";
 import { siteReleaseUrl, siteVersion } from "@/lib/version";
 import { getOwner } from "@/services/ownerApi";
+import { legalLinkLabel } from "@/lib/legal-links";
 import { FOOTER_FALLBACK, getUiTexts, LANDING_FALLBACK, type FooterTexts, type LandingTexts } from "@/services/uiTexts";
 import { getNavbarItems } from "@/services/utilisApi";
 import { Away } from "./_components/away";
@@ -119,6 +120,7 @@ export default async function Footer({ language }: FooterProps) {
               <a href={siteReleaseUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">v{siteVersion}</a>
             </p>
             <p>{texts.privacy}</p>
+            <Link href={`/watch/${language}/privacy`} className="link-line inline-flex min-h-11 items-center">{legalLinkLabel(language)}</Link>
             <Link href="/owner" aria-label="Owner" className="grid size-11 place-items-center opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100">
               <RobotIcon size={20} aria-hidden="true" />
             </Link>

@@ -3,6 +3,7 @@ import { ArrowClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, EnvelopeSimpleIcon, 
 import { isAxiosError } from "axios";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { htmlLang } from "@/lib/html-lang";
+import { legalLinkLabel } from "@/lib/legal-links";
 import type { ContactTexts } from "@/services/contact-texts";
 import { enrichLead, getBudgetRanges, sendLead, type BudgetRange, type BudgetRanges } from "@/services/leadsPublic";
 import { Choices, Field, Input, wired } from "../Form/fields";
@@ -298,7 +299,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
 
       <div className="hidden" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
       {last && <div ref={box} className="lead-check" />}
-      {last && <p className="lead-privacy">{texts.privacy}</p>}
+      {last && <p className="lead-privacy">{texts.privacy} <a href={`/watch/${language}/privacy#contact`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">{legalLinkLabel(language)}</a></p>}
       {last && !canSend && <p className="lead-privacy">{texts.unavailable}</p>}
       <p id="lead-held" role="status" className="lead-privacy empty:hidden">{held && state === "idle" ? texts[HELD_TEXT[check]] : ""}</p>
       <p role="alert" className="field-error empty:hidden">{failure}</p>
