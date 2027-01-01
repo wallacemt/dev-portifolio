@@ -34,17 +34,18 @@ export function SendOff({ texts, receipt: { name, email, at }, locale, onAgain }
           <div className="send-off-boat">
             <span className="send-off-ripple" />
             <div className="send-off-sway">
-              <div className="send-off-paper"><span className="send-off-letter">{first}</span></div>
+              <div className="send-off-paper"><span className="send-off-letter rr-mask">{first}</span></div>
             </div>
           </div>
         </div>
       </div>
       <div className="send-off-words">
         <h2 ref={title} tabIndex={-1} className="font-principal">{texts.sentTitle}</h2>
-        <p>{texts.sentText.replace("{name}", () => first)}</p>
+        {/* O gravador substitui estes dados por asteriscos. */}
+        <p className="rr-mask">{texts.sentText.replace("{name}", () => first)}</p>
         <ul className="send-off-facts">
           <li><CheckIcon aria-hidden="true" weight="bold" /> {texts.sentAt.replace("{date}", () => date)}</li>
-          {email && <li><CheckIcon aria-hidden="true" weight="bold" /> <span>{texts.sentMail.replace("{email}", () => email)}</span></li>}
+          {email && <li><CheckIcon aria-hidden="true" weight="bold" /> <span className="rr-mask">{texts.sentMail.replace("{email}", () => email)}</span></li>}
         </ul>
         <button type="button" className="btn btn-quiet" onClick={onAgain}>{texts.again}</button>
       </div>

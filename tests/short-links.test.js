@@ -11,6 +11,8 @@ test("endereço curto aceita acento, maiúscula e barra no fim, e não captura o
   expect(shortLink("/Janela/")).toBe("/window");
   expect(shortLink("/r%C3%A1dio")).toBe("/radio");
   expect(shortLink("/tv")).toBe("/videos");
+  expect(shortLink("/privacidade")).toBe("/privacy");
+  expect(shortLink("/termos")).toBe("/privacy");
   for (const path of ["/", "/radio/capa.jpg", "/owner", "/watch/pt", "/%E0%A4%A", "/constructor"]) expect(shortLink(path)).toBeNull();
 });
 

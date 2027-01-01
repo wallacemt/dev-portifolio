@@ -14,6 +14,7 @@ export const SITE_PAGES = {
   radio: "/radio",
   window: "/window",
   drawings: "/drawings",
+  privacy: "/privacy",
 } as const;
 export type SitePage = keyof typeof SITE_PAGES;
 
@@ -34,6 +35,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo, 71.1 FM", "A rádio do meu quarto, ao vivo de Salvador. Todo mundo ouve a mesma música ao mesmo tempo, com a orla ao fundo."],
     window: ["Janela para o mar", "A vista da janela em tela cheia, com a hora e o tempo de Salvador agora. Arraste para olhar em volta e ouça o mar."],
     drawings: ["Meus desenhos", "Meus desenhos mais recentes em lápis de cor, em tela cheia, com link para cada postagem no Instagram."],
+    privacy: ["Privacidade e termos", "Saiba quais dados recebo pelos formulários, por que os uso, por quanto tempo ficam guardados e como exercer seus direitos."],
   },
   en: {
     home: ["Home", "Full Stack Developer based in Salvador, Brazil. I build websites, systems and apps with React, Next.js and Node.js. See my work and get in touch."],
@@ -48,6 +50,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo, 71.1 FM", "The radio in my room, live from Salvador. Everyone hears the same song at the same time, with the shore behind it."],
     window: ["Window to the sea", "The view from the window in full screen, with the time and weather in Salvador right now. Drag to look around and hear the sea."],
     drawings: ["My drawings", "My latest colored pencil drawings in full screen, each with a link to its Instagram post."],
+    privacy: ["Privacy and terms", "Learn what I receive through the forms, why I use it, how long I keep it and how to exercise your rights."],
   },
   es: {
     home: ["Inicio", "Desarrollador Full Stack en Salvador, Brasil. Creo sitios, sistemas y aplicaciones con React, Next.js y Node.js. Mira mis proyectos y escríbeme."],
@@ -62,6 +65,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo, 71.1 FM", "La radio de mi habitación, en vivo desde Salvador. Todos escuchan la misma canción a la vez, con la costa de fondo."],
     window: ["Ventana al mar", "La vista desde la ventana a pantalla completa, con la hora y el tiempo de Salvador ahora. Arrastra para mirar y escucha el mar."],
     drawings: ["Mis dibujos", "Mis dibujos más recientes a lápices de colores, a pantalla completa y con enlace a cada publicación en Instagram."],
+    privacy: ["Privacidad y términos", "Consulta qué datos recibo por los formularios, para qué los uso, cuánto tiempo los guardo y cómo ejercer tus derechos."],
   },
   fr: {
     home: ["Accueil", "Développeur Full Stack à Salvador, au Brésil. Je crée des sites, des systèmes et des applications avec React, Next.js et Node.js."],
@@ -76,6 +80,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo, 71.1 FM", "La radio de ma chambre, en direct de Salvador. Tout le monde écoute la même chanson en même temps, face au rivage."],
     window: ["Fenêtre sur la mer", "La vue de la fenêtre en plein écran, avec l'heure et le temps qu'il fait à Salvador. Faites glisser pour regarder autour."],
     drawings: ["Mes dessins", "Mes derniers dessins aux crayons de couleur, en plein écran, avec un lien vers chaque publication Instagram."],
+    privacy: ["Confidentialité et conditions", "Découvrez les données reçues via les formulaires, leur usage, leur durée de conservation et comment exercer vos droits."],
   },
   it: {
     home: ["Home", "Sviluppatore Full Stack a Salvador, in Brasile. Creo siti, sistemi e app con React, Next.js e Node.js. Guarda i progetti e scrivimi."],
@@ -90,6 +95,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo, 71.1 FM", "La radio della mia stanza, in diretta da Salvador. Tutti ascoltano la stessa canzone nello stesso momento, con la costa sullo sfondo."],
     window: ["Finestra sul mare", "La vista dalla finestra a schermo intero, con l'ora e il tempo di Salvador adesso. Trascina per guardarti intorno."],
     drawings: ["I miei disegni", "I miei disegni più recenti a matite colorate, a schermo intero, con il link a ogni post su Instagram."],
+    privacy: ["Privacy e condizioni", "Scopri quali dati ricevo dai moduli, perché li uso, per quanto tempo li conservo e come esercitare i tuoi diritti."],
   },
   ja: {
     home: ["ホーム", "ブラジル・サルバドール在住のフルスタック開発者。React、Next.js、Node.jsでウェブサイト、システム、アプリを制作しています。"],
@@ -104,6 +110,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo 71.1 FM", "サルバドールの部屋から生放送。海辺の景色とともに、みんなが同じ曲を同じ瞬間に聴くラジオです。"],
     window: ["海の見える窓", "窓からの眺めを全画面で。サルバドールの今の時刻と天気に合わせて景色が変わります。ドラッグして見回せます。"],
     drawings: ["私の絵", "色鉛筆で描いた最近の絵を全画面で紹介します。それぞれのInstagram投稿へのリンク付きです。"],
+    privacy: ["プライバシーと利用条件", "フォームで受け取る情報、その利用目的と保存期間、権利の行使方法をご案内します。"],
   },
   ko: {
     home: ["홈", "브라질 사우바도르의 풀스택 개발자입니다. React, Next.js, Node.js로 웹사이트, 시스템, 앱을 만듭니다. 프로젝트를 보고 연락해 주세요."],
@@ -118,6 +125,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo 71.1 FM", "사우바도르의 제 방에서 생방송하는 라디오. 바닷가 풍경과 함께 모두가 같은 순간에 같은 노래를 듣습니다."],
     window: ["바다가 보이는 창", "창밖 풍경을 전체 화면으로. 지금 사우바도르의 시각과 날씨를 그대로 담았습니다. 끌어서 둘러보세요."],
     drawings: ["내 그림", "색연필로 그린 최근 그림을 전체 화면으로 보여 드립니다. 각 Instagram 게시물 링크도 있습니다."],
+    privacy: ["개인정보 및 이용 약관", "양식으로 받는 정보와 이용 목적, 보관 기간, 권리 행사 방법을 안내합니다."],
   },
   zh: {
     home: ["首页", "来自巴西萨尔瓦多的全栈开发者，使用 React、Next.js 和 Node.js 构建网站、系统和应用。欢迎查看项目并与我联系。"],
@@ -132,6 +140,7 @@ const TEXTS: Record<SupportedLanguage, PageTexts> = {
     radio: ["Rádio Olavo 71.1 FM", "来自萨尔瓦多我房间的直播电台。以海岸为背景，所有人同时听着同一首歌。"],
     window: ["望海的窗", "全屏欣赏窗外景色，与萨尔瓦多此刻的时间和天气同步。拖动即可环顾四周，聆听海浪。"],
     drawings: ["我的画作", "全屏展示我最近的彩色铅笔画作，并附有每幅画的 Instagram 链接。"],
+    privacy: ["隐私与使用条款", "了解我通过表单收到哪些信息、为何使用、保存多久，以及如何行使你的权利。"],
   },
 };
 

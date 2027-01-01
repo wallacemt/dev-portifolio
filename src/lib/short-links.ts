@@ -13,6 +13,7 @@ const NAMES: Record<Exclude<SitePage, "home">, string[]> = {
   formation: ["formacao", "formation"],
   reviews: ["recados", "avaliacoes", "reviews"],
   contact: ["contato", "contact"],
+  privacy: ["privacidade", "privacy", "termos", "terms"],
 };
 const PAGES = new Map(Object.entries(NAMES).flatMap(([page, names]) => names.map((name) => [name, page as SitePage] as const)));
 
