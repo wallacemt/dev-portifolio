@@ -9,6 +9,8 @@ import { loginOwner } from "@/services/authApi";
 import { useOwner } from "@/contexts/OwnerContext";
 import { Field, SubmitButton } from "../../owner-kit";
 import { PasswordInput } from "./password-input";
+import { useDoorCheck } from "./door-check";
+import { TURNSTILE_ACTIONS } from "@/hooks/use-turnstile";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Informe o e-mail").email("E-mail inválido"),
@@ -21,6 +23,7 @@ export function LoginForm({ next, onEnter }: { next: string | null; onEnter: () 
   const [isLoading, setIsLoading] = useState(false);
   const { login, isLoading: isOwnerLoading } = useOwner();
   const router = useRouter();
+  const door = useDoorCheck(TURNSTILE_ACTIONS.ownerLogin);
   const {
     register,
     handleSubmit,
@@ -29,15 +32,17 @@ export function LoginForm({ next, onEnter }: { next: string | null; onEnter: () 
   } = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async (data: LoginFormData) => {
+    if (door.held) return;
     setIsLoading(true);
     try {
-      const result = await loginOwner(data.email, data.password);
+      const result = await loginOwner(data.email, data.password, door.take());
       login(result.token);
       await onEnter();
       // O botão segue carregando até a próxima tela abrir.
       router.replace(next ?? "/owner/dashboard", { scroll: false });
     } catch (error) {
       setIsLoading(false);
+      door.renew();
       setError("password", { message: error instanceof Error ? error.message : "Erro ao fazer login" }, { shouldFocus: true });
     }
   };
@@ -54,9 +59,12 @@ export function LoginForm({ next, onEnter }: { next: string | null; onEnter: () 
       <Field label="Senha" error={errors.password?.message}>
         <PasswordInput toggleLabel="Mostrar senha" autoComplete="current-password" {...register("password")} />
       </Field>
-      <SubmitButton type="submit" variant="primary" className="h-11 w-full" pending={isLoading} disabled={isOwnerLoading} aria-busy={isLoading}>
-        {isLoading ? "Entrando…" : "Entrar"}
-      </SubmitButton>
+      <div>
+        {door.view}
+        <SubmitButton type="submit" variant="primary" className="h-11 w-full" pending={isLoading} disabled={isOwnerLoading || door.held} aria-busy={isLoading}>
+          {isLoading ? "Entrando…" : "Entrar"}
+        </SubmitButton>
+      </div>
     </form>
   );
 }

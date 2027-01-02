@@ -38,7 +38,7 @@ describe("pedido de contato", () => {
 
 it("a verificação leva a ação que a API exige", async () => {
   // As chaves de teste da Cloudflare aceitam sem ela: só a produção acusaria a falta.
-  const source = await Bun.file(new URL("../src/components/Visitor/Contact/turnstile.ts", import.meta.url)).text();
-  expect(source).toContain('LEAD_ACTION = "lead"');
-  expect(source).toMatch(/api\.render\([^;]*action: LEAD_ACTION/);
+  const source = await Bun.file(new URL("../src/hooks/use-turnstile.ts", import.meta.url)).text();
+  expect(source).toContain('lead: "lead"');
+  expect(source).toMatch(/api\.render\([^;]*sitekey: SITE_KEY, action,/);
 });

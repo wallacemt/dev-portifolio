@@ -14,9 +14,9 @@ export const getOwner = async (language: string = "pt"): Promise<OwnerResponse> 
 
 export const getOwnerProfile = () => ownerRequest<OwnerResponse>("get", `/owner/${ownerId}?language=pt`);
 
-export const verifySecretWord = async (secretWord: string): Promise<{ message: string; isValid: boolean }> => {
+export const verifySecretWord = async (secretWord: string, turnstileToken?: string): Promise<{ message: string; isValid: boolean }> => {
   try {
-    const response = await API.post(`/owner/${ownerId}/verify-secret-word`, { secretWord }, { headers: { Authorization: null } });
+    const response = await API.post(`/owner/${ownerId}/verify-secret-word`, { secretWord, turnstileToken }, { headers: { Authorization: null } });
     return response.data;
   } catch (error) {
     throw new Error(

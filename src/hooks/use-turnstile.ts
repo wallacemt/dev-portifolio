@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 /** A API recusa verificação feita com outra ação. As chaves de teste da Cloudflare não acusam a falta dela. */
-export const LEAD_ACTION = "lead";
+export const TURNSTILE_ACTIONS = { lead: "lead", ownerSecret: "owner-secret", ownerLogin: "owner-login" } as const;
+export type TurnstileAction = (typeof TURNSTILE_ACTIONS)[keyof typeof TURNSTILE_ACTIONS];
 /** Sem resposta nesse tempo, quem escreve recebe outra saída; se ela chegar depois, o envio libera. */
 const WAIT_MS = 15000;
 
@@ -34,14 +35,14 @@ function load(): Promise<TurnstileApi> {
   return loading;
 }
 
-/** Sem a chave pública não há como enviar pelo site: o formulário oferece o e-mail. */
+/** Sem a chave pública não há verificação: o contato oferece o e-mail e a entrada do painel segue sem ela. */
 export const canSend = Boolean(SITE_KEY);
 
 /** wait: a Cloudflare decide sozinha; click: ela pediu um clique; ready: pode enviar; failed: não respondeu ou recusou. */
 export type Check = "wait" | "click" | "ready" | "failed";
 
 /** Proteção contra robôs. Só aparece na tela se a Cloudflare precisar de um clique. Sem `ready`, não há token e o envio é recusado. */
-export function useTurnstile(active: boolean, language: string) {
+export function useTurnstile(active: boolean, language: string, action: TurnstileAction) {
   const box = useRef<HTMLDivElement>(null);
   const token = useRef("");
   const [check, setCheck] = useState<Check>("wait");
@@ -69,7 +70,7 @@ export function useTurnstile(active: boolean, language: string) {
     load().then((api) => {
       if (gone || !box.current) return;
       widget = api.render(box.current, {
-        sitekey: SITE_KEY, action: LEAD_ACTION, theme: "dark", size: "flexible", language: language.toLowerCase(), appearance: "interaction-only",
+        sitekey: SITE_KEY, action, theme: "dark", size: "flexible", language: language.toLowerCase(), appearance: "interaction-only",
         callback: (value: string) => move("ready", value),
         "before-interactive-callback": () => move("click"),
         "expired-callback": () => move("wait"),
@@ -83,7 +84,7 @@ export function useTurnstile(active: boolean, language: string) {
       token.current = "";
       if (widget) window.turnstile?.remove(widget);
     };
-  }, [active, language, attempt]);
+  }, [active, language, action, attempt]);
 
   /** Cada token vale um envio: monta a verificação de novo. */
   const renew = useCallback(() => setAttempt((current) => current + 1), []);

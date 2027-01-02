@@ -113,7 +113,7 @@ export const jaLegal: LegalText = {
         },
         {
           kind: "text",
-          text: "Cloudflare Turnstile はお問い合わせフォームだけで使います。確認のため、Cloudflare にIPアドレスとブラウザー情報が送信されます。",
+          text: "Cloudflare Turnstile はお問い合わせフォームと管理画面のログインで使います。確認のため、Cloudflare にIPアドレスとブラウザー情報が送信されます。",
         },
         {
           kind: "heading",
@@ -197,7 +197,7 @@ export const jaLegal: LegalText = {
           items: [
             {
               term: "Cloudflare",
-              text: "サイトを保護して配信します。お問い合わせフォームのTurnstileではIPアドレスとブラウザー情報を受け取ります。",
+              text: "サイトを保護して配信します。お問い合わせフォームと管理画面ログインのTurnstileではIPアドレスとブラウザー情報を受け取ります。",
             },
             {
               term: "MongoDB Atlas",

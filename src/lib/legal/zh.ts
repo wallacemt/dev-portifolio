@@ -113,7 +113,7 @@ export const zhLegal: LegalText = {
         },
         {
           kind: "text",
-          text: "Cloudflare Turnstile 仅用于联系表单。验证时 Cloudflare 会收到你的 IP 和浏览器数据。",
+          text: "Cloudflare Turnstile 用于联系表单和我的管理后台登录。验证时 Cloudflare 会收到你的 IP 和浏览器数据。",
         },
         {
           kind: "heading",
@@ -197,7 +197,7 @@ export const zhLegal: LegalText = {
           items: [
             {
               term: "Cloudflare",
-              text: "保护并交付网站。联系表单使用 Turnstile 时会收到你的 IP 和浏览器数据。",
+              text: "保护并交付网站。联系表单和后台登录使用 Turnstile 时会收到你的 IP 和浏览器数据。",
             },
             {
               term: "MongoDB Atlas",
