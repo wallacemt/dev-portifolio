@@ -113,7 +113,7 @@ export const koLegal: LegalText = {
         },
         {
           kind: "text",
-          text: "Cloudflare Turnstile은 문의 양식에서만 사용합니다. 확인을 위해 Cloudflare가 IP와 브라우저 정보를 받습니다.",
+          text: "Cloudflare Turnstile은 문의 양식과 관리자 로그인에서 사용합니다. 확인을 위해 Cloudflare가 IP와 브라우저 정보를 받습니다.",
         },
         {
           kind: "heading",
@@ -197,7 +197,7 @@ export const koLegal: LegalText = {
           items: [
             {
               term: "Cloudflare",
-              text: "사이트를 보호하고 전달합니다. 문의 양식의 Turnstile에서 IP와 브라우저 정보를 받습니다.",
+              text: "사이트를 보호하고 전달합니다. 문의 양식과 관리자 로그인의 Turnstile에서 IP와 브라우저 정보를 받습니다.",
             },
             {
               term: "MongoDB Atlas",

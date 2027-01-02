@@ -113,7 +113,7 @@ export const ptLegal: LegalText = {
         },
         {
           kind: "text",
-          text: "Uso Cloudflare Turnstile só no formulário de contato. Para essa verificação, a Cloudflare recebe o IP e dados do navegador.",
+          text: "Uso Cloudflare Turnstile no formulário de contato e na entrada do meu painel. Para essa verificação, a Cloudflare recebe o IP e dados do navegador.",
         },
         {
           kind: "heading",
@@ -197,7 +197,7 @@ export const ptLegal: LegalText = {
           items: [
             {
               term: "Cloudflare",
-              text: "Protege e entrega o site. No Turnstile do contato, recebe o IP e dados do navegador.",
+              text: "Protege e entrega o site. No Turnstile do contato e da entrada do painel, recebe o IP e dados do navegador.",
             },
             {
               term: "MongoDB Atlas",

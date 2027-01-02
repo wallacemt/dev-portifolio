@@ -9,6 +9,8 @@ import { verifySecretWord } from "@/services/ownerApi";
 import { useOwner } from "@/contexts/OwnerContext";
 import { Field, SubmitButton } from "../../owner-kit";
 import { PasswordInput } from "./password-input";
+import { useDoorCheck } from "./door-check";
+import { TURNSTILE_ACTIONS } from "@/hooks/use-turnstile";
 
 export function SecretWordVerification({ next, open }: { next: string | null; open: boolean }) {
   const [secretWord, setSecretWord] = useState("");
@@ -19,10 +21,11 @@ export function SecretWordVerification({ next, open }: { next: string | null; op
   const input = useRef<HTMLInputElement>(null);
   const ownerContext = useOwner();
   const router = useRouter();
+  const door = useDoorCheck(TURNSTILE_ACTIONS.ownerSecret);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (isLoading) return;
+    if (isLoading || door.held) return;
     setError("");
     if (!secretWord.trim()) {
       setError("Digite a palavra secreta");
@@ -31,13 +34,14 @@ export function SecretWordVerification({ next, open }: { next: string | null; op
     }
     setIsLoading(true);
     try {
-      const result = await verifySecretWord(secretWord);
+      const result = await verifySecretWord(secretWord, door.take());
       if (result.isValid) return onVerified(result.message);
       setError(result.message || "Palavra secreta incorreta");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao verificar palavra secreta");
     }
     setIsLoading(false);
+    door.renew();
     input.current?.focus();
   };
   function onVerified(message: string) {
@@ -66,11 +70,12 @@ export function SecretWordVerification({ next, open }: { next: string | null; op
       <Field label="Palavra secreta" error={error}>
         <PasswordInput ref={input} toggleLabel="Mostrar palavra secreta" autoComplete="off" value={secretWord} onChange={(e) => setSecretWord(e.target.value)} />
       </Field>
-      <div className="space-y-2">
-        <SubmitButton type="submit" variant="primary" className="h-11 w-full" pending={isLoading} disabled={!ready} aria-busy={isLoading}>
+      <div>
+        {door.view}
+        <SubmitButton type="submit" variant="primary" className="h-11 w-full" pending={isLoading} disabled={!ready || door.held} aria-busy={isLoading}>
           {isLoading ? "Verificando…" : "Verificar"}
         </SubmitButton>
-        <Button asChild variant="ghost" className="h-11 w-full">
+        <Button asChild variant="ghost" className="mt-2 h-11 w-full">
           <Link href="/">Voltar ao site</Link>
         </Button>
       </div>

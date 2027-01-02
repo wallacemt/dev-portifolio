@@ -2,6 +2,7 @@
 import { ArrowClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, EnvelopeSimpleIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { isAxiosError } from "axios";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { canSend, TURNSTILE_ACTIONS, useTurnstile } from "@/hooks/use-turnstile";
 import { htmlLang } from "@/lib/html-lang";
 import { legalLinkLabel } from "@/lib/legal-links";
 import type { ContactTexts } from "@/services/contact-texts";
@@ -14,7 +15,6 @@ import {
 } from "./lead-rules";
 import { LEAD_EVENT, type LeadRequest } from "./request-link";
 import { SendOff, type Receipt } from "./SendOff";
-import { canSend, useTurnstile } from "./turnstile";
 import "./contact.css";
 
 export interface LeadService {
@@ -69,7 +69,7 @@ export function LeadForm({ texts, services, email, language, source }: LeadFormP
   const last = step === steps.length - 1;
   const service = services.find(({ sId }) => sId === draft.service);
   const project = draft.kind === "project";
-  const { box, check, token: verified, renew } = useTurnstile(last && typeof state === "string", htmlLang(language));
+  const { box, check, token: verified, renew } = useTurnstile(last && typeof state === "string", htmlLang(language), TURNSTILE_ACTIONS.lead);
   /** A API descarta em silêncio o que chega rápido demais; com o rascunho pronto, uma pessoa consegue isso. */
   const [settled, setSettled] = useState(false);
   useEffect(() => {
